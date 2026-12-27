@@ -83,7 +83,7 @@ export default function ProjectAssistant() {
           role="dialog"
           aria-modal="false"
           aria-label="DRP Project Assistant"
-          className="popover-enter w-[calc(100vw-2.5rem)] max-w-sm rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-lg)]"
+          className="popover-enter max-h-[80vh] w-[calc(100vw-2.5rem)] max-w-sm overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-lg)]"
         >
           <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)] pb-3.5">
             <div>

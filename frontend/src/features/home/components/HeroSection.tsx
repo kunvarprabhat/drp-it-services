@@ -7,12 +7,14 @@ import {
   MagneticButton,
 } from '@/components/motion/MotionPrimitives';
 import StatisticsSection from '@/features/home/components/StatisticsSection';
+import HeroBackground from '@/features/home/components/HeroBackground';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function HeroSection() {
   return (
-    <section className="relative border-b border-slate-200 bg-white pb-14 pt-8 sm:pb-16 sm:pt-10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-b border-slate-200 bg-white pb-14 pt-8 sm:pb-16 sm:pt-10">
+      <HeroBackground />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <HeroStagger className="lg:col-span-7">
             <HeroItem>
@@ -23,7 +25,7 @@ export default function HeroSection() {
             </HeroItem>
 
             <HeroItem>
-              <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.35rem] lg:leading-[1.12]">
+              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:mt-6 sm:text-5xl lg:text-[3.35rem] lg:leading-[1.12]">
                 Reliable Software, Cloud &amp; Digital Systems Built for{' '}
                 <span className="text-[#e8533d]">Real Growth</span>
               </h1>
@@ -95,7 +97,7 @@ export default function HeroSection() {
                 </div>
 
                 <div className="mt-5 space-y-3 text-sm">
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 transition hover:border-[#3b8fd4]/50 hover:bg-white">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 transition hover:border-[#3b8fd4]/50 hover:bg-white">
                     <div>
                       <div className="font-semibold text-slate-900">Web, Mobile &amp; Portals</div>
                       <div className="text-xs text-slate-500">Custom UI, APIs &amp; Dashboards</div>
@@ -105,7 +107,7 @@ export default function HeroSection() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 transition hover:border-[#e8533d]/50 hover:bg-white">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 transition hover:border-[#e8533d]/50 hover:bg-white">
                     <div>
                       <div className="font-semibold text-slate-900">Workflow Automation</div>
                       <div className="text-xs text-slate-500">Lead Capture &amp; Instant Alerts</div>
@@ -115,7 +117,7 @@ export default function HeroSection() {
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 transition hover:border-slate-300 hover:bg-white">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 transition hover:border-slate-300 hover:bg-white">
                     <div>
                       <div className="font-semibold text-slate-900">Cloud, DevOps &amp; SEO</div>
                       <div className="text-xs text-slate-500">CI/CD, Security &amp; Speed</div>

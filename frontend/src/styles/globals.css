@@ -194,6 +194,51 @@ body {
   will-change: transform;
 }
 
+/* Architectural Hero Grid Beams (60fps transform + opacity only) */
+@keyframes gridBeamX {
+  0% {
+    transform: translateX(-20%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
+
+@keyframes gridBeamY {
+  0% {
+    transform: translateY(-20%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(120%);
+    opacity: 0;
+  }
+}
+
+.hero-beam-x {
+  animation: gridBeamX 7s linear infinite;
+  will-change: transform, opacity;
+}
+
+.hero-beam-y {
+  animation: gridBeamY 9s linear infinite;
+  will-change: transform, opacity;
+}
+
 /* Smooth CSS grid-row transition for <details> Accordion */
 .accordion-content {
   display: grid;
