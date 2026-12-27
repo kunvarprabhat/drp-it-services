@@ -1,38 +1,65 @@
-const TECH_ITEMS = [
-  'Next.js & React',
-  'TypeScript',
-  'Node.js & Express',
-  'PostgreSQL',
-  'Tailwind CSS',
-  'AWS & Docker',
-  'WhatsApp & CRM APIs',
-  'Razorpay & Stripe',
+import {
+  SectionReveal,
+  StaggerGroup,
+  StaggerItem,
+} from '@/components/motion/MotionPrimitives';
+
+const TECH_GROUPS = [
+  {
+    group: 'Frontend',
+    items: ['Next.js & React', 'Angular', 'TypeScript', 'Tailwind CSS'],
+  },
+  {
+    group: 'Backend & Enterprise',
+    items: ['.NET Web API', 'Node.js & Express', 'MS SQL Server', 'PostgreSQL'],
+  },
+  {
+    group: 'Cloud & DevOps',
+    items: ['AWS & Docker', 'CI/CD Pipelines', 'Linux & Nginx'],
+  },
+  {
+    group: 'Integrations',
+    items: ['WhatsApp API', 'CRM & Webhooks', 'Razorpay & Stripe'],
+  },
 ];
 
 export default function TechnologyStack() {
   return (
-    <section className="border-y border-slate-200 bg-white py-14">
+    <section className="border-y border-[var(--color-border)] bg-[var(--color-surface)] py-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[#2b7bba]">
-              Technology Stack
-            </p>
-            <h2 className="mt-1 text-2xl font-bold text-slate-900">
-              Proven Tools We Build With
-            </h2>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            {TECH_ITEMS.map((tech) => (
-              <span
-                key={tech}
-                className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#3b8fd4] hover:bg-white hover:text-[#2b7bba]"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </div>
+        <SectionReveal className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-secondary-dark)]">
+            Technology Stack
+          </p>
+          <h2 className="mt-1.5 text-3xl font-bold tracking-tight text-[var(--color-text)]">
+            Proven Tools We Build With
+          </h2>
+          <p className="mt-2 text-sm text-[var(--color-text-muted)]">
+            Modern web frameworks paired with enterprise-grade .NET, SQL, and cloud infrastructure.
+          </p>
+        </SectionReveal>
+
+        <StaggerGroup className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {TECH_GROUPS.map((category) => (
+            <StaggerItem key={category.group} className="flex">
+              <div className="hover-lift w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-5">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink)]">
+                  {category.group}
+                </h3>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {category.items.map((tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--color-text)] transition-colors duration-200 hover:border-[var(--color-secondary)]/60 hover:text-[var(--color-secondary-dark)]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
       </div>
     </section>
   );

@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import WebsiteLayout from '@/layouts/WebsiteLayout';
 import RevealOnScroll from '@/components/RevealOnScroll';
 import HeroSection from '@/features/home/components/HeroSection';
+import TrustComplianceStrip from '@/features/home/components/TrustComplianceStrip';
 import AboutPreview from '@/features/home/components/AboutPreview';
 import ServicesOverview from '@/features/services/components/ServicesOverview';
 import TechnologyStack from '@/features/home/components/TechnologyStack';
@@ -47,6 +48,7 @@ export default function HomePage() {
   return (
     <WebsiteLayout>
       <HeroSection />
+      <TrustComplianceStrip />
       <RevealOnScroll>
         <AboutPreview />
       </RevealOnScroll>
