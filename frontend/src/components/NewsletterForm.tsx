@@ -2,7 +2,7 @@
 
 import { useState, FormEvent } from 'react';
 import { SendIcon } from '@/components/Icons';
-import { subscribeNewsletter } from '@/services/websiteService';
+import { subscribeNewsletter } from '@/services/contactService';
 
 export default function NewsletterForm() {
   const [email, setEmail] = useState('');
