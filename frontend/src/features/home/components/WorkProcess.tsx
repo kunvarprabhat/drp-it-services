@@ -1,3 +1,4 @@
+import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import {
   SectionReveal,
   StaggerGroup,
@@ -39,8 +40,9 @@ const PROCESS_STEPS = [
 
 export default function WorkProcess() {
   return (
-    <section id="process" className="border-t border-slate-200 bg-slate-50 py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="process" className="relative overflow-hidden border-t border-slate-200 bg-slate-50 py-14 sm:py-20">
+      <SectionGridBackdrop subtle />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#2b7bba]">
             Our Work Process

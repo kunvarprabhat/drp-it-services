@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ServiceItem } from '@/types/website';
+import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import ServicesGrid from '@/features/services/components/ServicesGrid';
 
 const CATEGORIES = [
@@ -27,8 +28,9 @@ export default function ServicesOverview({
       : services.filter((item) => item.category === selected);
 
   return (
-    <section id="services" className="bg-slate-50 py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="services" className="relative overflow-hidden bg-slate-50 py-14 sm:py-20">
+      <SectionGridBackdrop subtle />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-[#e8533d]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#e8533d]">

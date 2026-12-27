@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function CallToAction({
@@ -13,8 +14,9 @@ export default function CallToAction({
   primaryHref?: string;
 }) {
   return (
-    <section className="border-t border-slate-200 bg-slate-50 py-16">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-t border-slate-200 bg-slate-50 py-14 sm:py-16">
+      <SectionGridBackdrop subtle />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 rounded-xl border border-slate-200 bg-white p-8 sm:flex-row sm:items-center sm:p-10">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">

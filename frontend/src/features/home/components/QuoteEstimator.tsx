@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
 const PROJECT_TYPES = [
@@ -39,8 +40,9 @@ export default function QuoteEstimator() {
   }
 
   return (
-    <section className="border-t border-slate-200 bg-slate-50 py-16">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-t border-slate-200 bg-slate-50 py-14 sm:py-16">
+      <SectionGridBackdrop subtle />
+      <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#e8533d]">
             Instant Estimator
