@@ -1,8 +1,14 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { submitInquiry } from '@/services/contactService';
 import { isValidEmail, isValidPhone } from '@/utils/formatters';
+
+export interface PrefillContactDetail {
+  service?: string;
+  budget?: string;
+  message?: string;
+}
 
 export function useContactForm(defaultService = 'Web & Mobile App Development') {
   const [name, setName] = useState('');
@@ -10,12 +16,41 @@ export function useContactForm(defaultService = 'Web & Mobile App Development') 
   const [phone, setPhone] = useState('');
   const [company, setCompany] = useState('');
   const [service, setService] = useState(defaultService);
-  const [budget, setBudget] = useState('₹25,000 – ₹75,000');
+  const [budget, setBudget] = useState('₹25k–₹70k');
   const [message, setMessage] = useState('');
-  const [honeypot, setHoneypot] = useState(''); // spam guard
+  const [honeypot, setHoneypot] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<{ message: string; id?: string } | null>(null);
+
+  useEffect(() => {
+    function applyPrefill(detail: PrefillContactDetail | null) {
+      if (!detail) return;
+      if (detail.service) setService(detail.service);
+      if (detail.budget) setBudget(detail.budget);
+      if (detail.message) setMessage(detail.message);
+      setSuccess(null);
+      setError(null);
+    }
+
+    try {
+      const saved = sessionStorage.getItem('drp_prefill_contact');
+      if (saved) {
+        sessionStorage.removeItem('drp_prefill_contact');
+        applyPrefill(JSON.parse(saved) as PrefillContactDetail);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
+    function onPrefill(e: Event) {
+      const custom = e as CustomEvent<PrefillContactDetail>;
+      applyPrefill(custom.detail);
+    }
+
+    window.addEventListener('drp:prefill-contact', onPrefill);
+    return () => window.removeEventListener('drp:prefill-contact', onPrefill);
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();

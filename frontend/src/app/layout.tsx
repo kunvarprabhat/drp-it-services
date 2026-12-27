@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import JsonLd from '@/components/JsonLd';
 import { ScrollProgress } from '@/components/motion/MotionPrimitives';
-import { SOCIAL_LINKS } from '@/data/websiteData';
+import { SITE_CONFIG } from '@/lib/site-config';
 import '@/styles/globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -54,17 +54,17 @@ export default function RootLayout({
         <JsonLd
           schema={{
             type: 'Organization',
-            name: 'DRP IT Services',
-            url: 'https://drpits.com',
-            email: 'contact@drpits.com',
-            telephone: '+91 98765 43210',
+            name: SITE_CONFIG.name,
+            url: SITE_CONFIG.siteUrl,
+            email: SITE_CONFIG.email,
+            telephone: SITE_CONFIG.phone,
             description:
               'Custom web & mobile apps, cloud infrastructure, workflow automation, and digital solutions.',
             sameAs: [
-              SOCIAL_LINKS.linkedin,
-              SOCIAL_LINKS.instagram,
-              SOCIAL_LINKS.facebook,
-              SOCIAL_LINKS.youtube,
+              SITE_CONFIG.social.linkedin,
+              SITE_CONFIG.social.instagram,
+              SITE_CONFIG.social.facebook,
+              SITE_CONFIG.social.youtube,
             ],
           }}
         />

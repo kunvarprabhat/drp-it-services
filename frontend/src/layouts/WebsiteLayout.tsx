@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import WebsiteHeader from '@/components/WebsiteHeader';
 import WebsiteFooter from '@/components/WebsiteFooter';
-import FloatingWhatsAppButton from '@/components/FloatingWhatsAppButton';
+import ProjectAssistant from '@/components/ui/ProjectAssistant';
 import SmoothScrollProvider from '@/components/SmoothScrollProvider';
 
 export default function WebsiteLayout({ children }: { children: ReactNode }) {
@@ -11,7 +11,7 @@ export default function WebsiteLayout({ children }: { children: ReactNode }) {
       <WebsiteHeader />
       <main className="page-enter flex-1">{children}</main>
       <WebsiteFooter />
-      <FloatingWhatsAppButton />
+      <ProjectAssistant />
     </div>
   );
 }

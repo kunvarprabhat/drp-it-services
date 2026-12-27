@@ -1,5 +1,5 @@
 import { MapPinIcon } from '@/components/Icons';
-import { COMPANY_INFO } from '@/data/websiteData';
+import { SITE_CONFIG } from '@/lib/site-config';
 
 export default function ContactMap() {
   return (
@@ -9,9 +9,10 @@ export default function ContactMap() {
         <span>Service Coverage</span>
       </div>
       <p className="mt-2 text-sm text-slate-600">
-        Headquartered in India — delivering remote &amp; on-site software engineering for clients worldwide.
+        Based in Noida / Delhi NCR — delivering remote &amp; on-site software engineering across
+        India and worldwide.
       </p>
-      <p className="mt-2 text-xs font-medium text-slate-500">{COMPANY_INFO.location}</p>
+      <p className="mt-2 text-xs font-medium text-slate-500">{SITE_CONFIG.location}</p>
     </div>
   );
 }

@@ -90,7 +90,7 @@ export default function ContactForm() {
                 type="tel"
                 value={fields.phone}
                 onChange={(e) => setters.setPhone(e.target.value)}
-                placeholder="+91 98765 43210"
+                placeholder="+91 88699 25907"
                 className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15"
               />
             </div>
@@ -138,10 +138,10 @@ export default function ContactForm() {
                 onChange={(e) => setters.setBudget(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15"
               >
-                <option>Under ₹25,000</option>
-                <option>₹25,000 – ₹75,000</option>
-                <option>₹75,000 – ₹2,00,000</option>
-                <option>₹2,00,000+ / Enterprise Retainer</option>
+                <option>Under ₹25k</option>
+                <option>₹25k–₹70k</option>
+                <option>₹70k–₹2L</option>
+                <option>₹2L+ / Enterprise</option>
               </select>
             </div>
           </div>

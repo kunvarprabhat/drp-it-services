@@ -1,3 +1,4 @@
+import { SITE_CONFIG } from '../lib/site-config.ts';
 import type {
   BlogPost,
   CareerOpening,
@@ -9,21 +10,16 @@ import type {
   TestimonialItem,
 } from '@/types/website';
 
-export const SOCIAL_LINKS = {
-  linkedin: 'https://www.linkedin.com/company/drpits/',
-  instagram: 'https://www.instagram.com/drpits.in',
-  facebook: 'https://www.facebook.com/profile.php?id=61566950137697',
-  youtube: 'https://www.youtube.com/@drpits_in',
-} as const;
+export const SOCIAL_LINKS = SITE_CONFIG.social;
 
 export const COMPANY_INFO: CompanyProfile = {
-  name: 'DRP IT Services',
+  name: SITE_CONFIG.name,
   tagline: 'All-in-One Technology, Cloud & Digital Solutions',
-  email: 'contact@drpits.com',
-  phone: '+91 98765 43210',
-  whatsapp: '919876543210',
-  location: 'India — Serving Clients Worldwide',
-  hours: 'Mon – Sat, 9:30 AM – 7:30 PM IST (24/7 Enterprise SLA)',
+  email: SITE_CONFIG.email,
+  phone: SITE_CONFIG.phone,
+  whatsapp: SITE_CONFIG.whatsapp,
+  location: SITE_CONFIG.location,
+  hours: SITE_CONFIG.hours,
   stats: [
     { label: 'Code Ownership', value: '100%' },
     { label: 'Sprint Visibility', value: 'Weekly' },
