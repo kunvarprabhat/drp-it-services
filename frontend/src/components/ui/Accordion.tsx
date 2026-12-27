@@ -9,7 +9,7 @@ export default function Accordion({ items }: { items: AccordionItem[] }) {
     <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
       {items.map((item) => (
         <details key={item.id} className="accordion-item group px-5 py-4">
-          <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-1 text-sm font-semibold text-slate-900 select-none">
+          <summary className="focus-ring flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 rounded-md py-1.5 text-sm font-semibold text-slate-900 select-none">
             <span>{item.question}</span>
             <span
               aria-hidden="true"

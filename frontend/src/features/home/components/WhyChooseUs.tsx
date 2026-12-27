@@ -22,7 +22,7 @@ const PILLARS = [
 
 export default function WhyChooseUs() {
   return (
-    <section id="solutions" className="relative overflow-hidden bg-white py-14 sm:py-20">
+    <section id="solutions" className="relative overflow-hidden bg-white py-12 sm:py-16 lg:py-24">
       <SectionGridBackdrop />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="max-w-2xl">

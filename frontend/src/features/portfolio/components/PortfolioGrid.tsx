@@ -39,7 +39,7 @@ export default function PortfolioGrid({
   return (
     <section
       id="portfolio"
-      className="relative overflow-hidden bg-[var(--color-surface)] py-14 sm:py-20"
+      className="relative overflow-hidden bg-[var(--color-surface)] py-12 sm:py-16 lg:py-24"
     >
       <SectionGridBackdrop />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

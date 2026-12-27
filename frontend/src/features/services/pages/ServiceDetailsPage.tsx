@@ -52,7 +52,7 @@ export default function ServiceDetailsPage({ slug }: { slug: string }) {
       />
 
       {/* Breadcrumb + Split Hero */}
-      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] py-12 sm:py-16">
+      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <nav aria-label="Breadcrumb" className="text-xs font-medium text-[var(--color-text-muted)]">
             <Link href={WEBSITE_ROUTES.home} className="hover:text-[var(--color-text)]">
@@ -121,7 +121,7 @@ export default function ServiceDetailsPage({ slug }: { slug: string }) {
       </section>
 
       {/* Key Deliverables Bento Grid */}
-      <section className="bg-[var(--color-surface)] py-14 sm:py-20">
+      <section className="bg-[var(--color-surface)] py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-secondary-dark)]">
@@ -148,7 +148,7 @@ export default function ServiceDetailsPage({ slug }: { slug: string }) {
       </section>
 
       {/* Real-World Use Cases & Tech Stack Strip */}
-      <section className="border-y border-[var(--color-border)] bg-[var(--color-surface-subtle)] py-14 sm:py-20">
+      <section className="border-y border-[var(--color-border)] bg-[var(--color-surface-subtle)] py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
@@ -197,7 +197,7 @@ export default function ServiceDetailsPage({ slug }: { slug: string }) {
       </section>
 
       {/* Delivery Process */}
-      <section className="bg-[var(--color-surface)] py-14 sm:py-16">
+      <section className="bg-[var(--color-surface)] py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl">
             How We Deliver {service.title}
@@ -224,7 +224,7 @@ export default function ServiceDetailsPage({ slug }: { slug: string }) {
       </section>
 
       {/* Service-Specific FAQs */}
-      <section className="border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] py-14 sm:py-16">
+      <section className="border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-center text-2xl font-bold tracking-tight text-[var(--color-text)] sm:text-3xl">
             Frequently Asked Questions
@@ -236,7 +236,7 @@ export default function ServiceDetailsPage({ slug }: { slug: string }) {
       </section>
 
       {/* Related Services */}
-      <section className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-14 sm:py-16">
+      <section className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-[var(--color-text)] sm:text-2xl">

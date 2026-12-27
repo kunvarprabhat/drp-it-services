@@ -21,10 +21,11 @@ export default function ParticleWaveSphere() {
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
-    // Build evenly distributed latitude/longitude sphere points
+    // Build lighter grid on mobile (<768px) for consistent 60fps
+    const isMobile = window.innerWidth < 768;
     const points: ParticlePoint[] = [];
-    const latSteps = 22;
-    const lonSteps = 44;
+    const latSteps = isMobile ? 16 : 22;
+    const lonSteps = isMobile ? 32 : 44;
 
     for (let i = 1; i < latSteps; i++) {
       const lat = (i / latSteps) * Math.PI - Math.PI / 2;
@@ -158,7 +159,7 @@ export default function ParticleWaveSphere() {
   }, []);
 
   return (
-    <div className="relative mx-auto flex aspect-square w-full max-w-[440px] items-center justify-center">
+    <div className="relative mx-auto flex aspect-square w-full max-w-[260px] items-center justify-center sm:max-w-[340px] lg:max-w-[440px]">
       {/* Subtle transparent ambient halo */}
       <div
         aria-hidden="true"

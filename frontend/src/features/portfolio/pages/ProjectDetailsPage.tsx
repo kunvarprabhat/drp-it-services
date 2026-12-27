@@ -12,7 +12,7 @@ export default function ProjectDetailsPage({ slug }: { slug: string }) {
 
   return (
     <WebsiteLayout>
-      <section className="border-b border-slate-200 bg-slate-50 py-16">
+      <section className="border-b border-slate-200 bg-slate-50 py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <Link
             href={WEBSITE_ROUTES.portfolio}
@@ -35,7 +35,7 @@ export default function ProjectDetailsPage({ slug }: { slug: string }) {
         </div>
       </section>
 
-      <section className="bg-white py-16">
+      <section className="bg-white py-12 sm:py-16 lg:py-24">
         <ProjectDetails project={project} />
       </section>
 

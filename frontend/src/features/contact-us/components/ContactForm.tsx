@@ -61,7 +61,7 @@ export default function ContactForm() {
                 value={fields.name}
                 onChange={(e) => setters.setName(e.target.value)}
                 placeholder="Your name"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15 sm:text-sm"
               />
             </div>
             <div>
@@ -75,7 +75,7 @@ export default function ContactForm() {
                 value={fields.email}
                 onChange={(e) => setters.setEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15 sm:text-sm"
               />
             </div>
           </div>
@@ -91,7 +91,7 @@ export default function ContactForm() {
                 value={fields.phone}
                 onChange={(e) => setters.setPhone(e.target.value)}
                 placeholder="+91 88699 25907"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15 sm:text-sm"
               />
             </div>
             <div>
@@ -104,7 +104,7 @@ export default function ContactForm() {
                 value={fields.company}
                 onChange={(e) => setters.setCompany(e.target.value)}
                 placeholder="Your company (optional)"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15"
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15 sm:text-sm"
               />
             </div>
           </div>
@@ -118,7 +118,7 @@ export default function ContactForm() {
                 id="contact-service"
                 value={fields.service}
                 onChange={(e) => setters.setService(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15 sm:text-sm"
               >
                 <option>Web & Mobile App Development</option>
                 <option>Cloud, DevOps & Cybersecurity</option>
@@ -136,7 +136,7 @@ export default function ContactForm() {
                 id="contact-budget"
                 value={fields.budget}
                 onChange={(e) => setters.setBudget(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15 sm:text-sm"
               >
                 <option>Under ₹25k</option>
                 <option>₹25k–₹70k</option>
@@ -157,7 +157,7 @@ export default function ContactForm() {
               value={fields.message}
               onChange={(e) => setters.setMessage(e.target.value)}
               placeholder="Tell us about your requirements, timeline, or goals..."
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15 sm:text-sm"
             />
           </div>
 

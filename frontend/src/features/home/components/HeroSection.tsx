@@ -40,20 +40,20 @@ export default function HeroSection() {
             </HeroItem>
 
             <HeroItem>
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <MagneticButton>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
+                <MagneticButton className="w-full sm:w-auto">
                   <Link
                     href="/#contact"
-                    className="group inline-flex items-center gap-2 rounded-lg bg-[#e8533d] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-[#d6432e]"
+                    className="group inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#e8533d] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-[#d6432e] sm:w-auto"
                   >
                     <span>Let&apos;s Talk</span>
                     <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </Link>
                 </MagneticButton>
-                <MagneticButton>
+                <MagneticButton className="w-full sm:w-auto">
                   <Link
                     href={WEBSITE_ROUTES.services}
-                    className="inline-block rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-xs transition-colors duration-200 hover:border-slate-400 hover:bg-slate-50"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-xs transition-colors duration-200 hover:border-slate-400 hover:bg-slate-50 sm:w-auto"
                   >
                     Explore Our Services
                   </Link>

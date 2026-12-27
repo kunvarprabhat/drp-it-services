@@ -39,7 +39,7 @@ export default function PortfolioPage() {
         }}
       />
 
-      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] py-14 sm:py-16">
+      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-secondary-dark)]">
             Portfolio &amp; Case Studies

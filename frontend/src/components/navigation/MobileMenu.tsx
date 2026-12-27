@@ -18,7 +18,7 @@ export default function MobileMenu({
       <Link
         href={WEBSITE_ROUTES.contactUs}
         onClick={onClose}
-        className="mt-4 block rounded-lg bg-[#e8533d] px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-[#d6432e]"
+        className="mt-4 flex min-h-[44px] items-center justify-center rounded-lg bg-[#e8533d] px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-[#d6432e]"
       >
         Get a Free Quote
       </Link>

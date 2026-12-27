@@ -10,7 +10,7 @@ import { WEBSITE_ROUTES } from '@/routes/routes';
 export default function WebsiteFooter() {
   return (
     <footer className="border-t-2 border-t-[#e8533d] bg-[#161e26] text-slate-300">
-      <SectionReveal className="mx-auto max-w-7xl px-4 pb-8 pt-14 sm:px-6 lg:px-8">
+      <SectionReveal className="mx-auto max-w-7xl px-4 pb-24 pt-14 sm:px-6 sm:pb-10 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-4">

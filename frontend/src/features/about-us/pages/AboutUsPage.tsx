@@ -31,7 +31,7 @@ const TECH_STACK = [
 export default function AboutUsPage() {
   return (
     <WebsiteLayout>
-      <section className="border-b border-slate-200 bg-slate-50 py-16 sm:py-20">
+      <section className="border-b border-slate-200 bg-slate-50 py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold uppercase tracking-wide text-[#e8533d]">
             About DRP IT Services
@@ -47,7 +47,7 @@ export default function AboutUsPage() {
         </div>
       </section>
 
-      <section className="bg-white py-16">
+      <section className="bg-white py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-6 md:grid-cols-3">
             {VALUES.map((item, idx) => (

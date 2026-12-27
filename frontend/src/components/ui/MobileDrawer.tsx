@@ -7,6 +7,7 @@ export interface MobileDrawerProps {
   open: boolean;
   onClose: () => void;
   title?: string;
+  id?: string;
   children: ReactNode;
 }
 
@@ -14,6 +15,7 @@ export default function MobileDrawer({
   open,
   onClose,
   title = 'Navigation Menu',
+  id = 'mobile-menu',
   children,
 }: MobileDrawerProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -23,6 +25,9 @@ export default function MobileDrawer({
 
     const drawer = drawerRef.current;
     const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const focusables = drawer?.querySelectorAll<HTMLElement>(
       'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'
     );
@@ -49,6 +54,7 @@ export default function MobileDrawer({
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
       previousFocus?.focus();
     };
   }, [open, onClose]);
@@ -70,11 +76,12 @@ export default function MobileDrawer({
 
       {/* Slide Panel */}
       <div
+        id={id}
         ref={drawerRef}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`fixed inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-slate-200 bg-white p-5 shadow-xl transition-transform duration-200 ease-out ${
+        className={`fixed top-0 right-0 flex h-[100dvh] w-72 max-w-[85vw] flex-col border-l border-slate-200 bg-white p-5 shadow-xl transition-transform duration-200 ease-out ${
           open ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -84,7 +91,7 @@ export default function MobileDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close navigation drawer"
-            className="focus-ring rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+            className="focus-ring inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
           >
             <CloseIcon className="h-5 w-5" />
           </button>

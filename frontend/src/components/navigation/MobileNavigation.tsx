@@ -21,7 +21,7 @@ export default function MobileNavigation({
           href={item.href}
           onClick={onNavigate}
           aria-current={isActive(item.href) ? 'page' : undefined}
-          className={`rounded-lg px-3 py-2 transition focus-visible:outline-2 focus-visible:outline-[#3b8fd4] ${
+          className={`flex min-h-[44px] items-center rounded-lg px-3 py-2 transition focus-visible:outline-2 focus-visible:outline-[#3b8fd4] ${
             isActive(item.href)
               ? 'bg-[#e8533d]/10 font-semibold text-[#e8533d]'
               : 'hover:bg-slate-50 hover:text-[#e8533d]'

@@ -33,10 +33,10 @@
   --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08);
   --shadow-lg: 0 12px 24px -4px rgb(15 23 42 / 0.1);
 
-  /* Fluid Typography Scale */
-  --text-hero: clamp(2.15rem, 3.8vw, 3.35rem);
-  --text-h2: clamp(1.75rem, 2.6vw, 2.25rem);
-  --text-h3: clamp(1.125rem, 1.5vw, 1.25rem);
+  /* Fluid Typography Scale (320px mobile -> 4K desktop) */
+  --text-hero: clamp(1.85rem, 4.2vw, 3.35rem);
+  --text-h2: clamp(1.5rem, 3vw, 2.25rem);
+  --text-h3: clamp(1.1rem, 1.6vw, 1.25rem);
   --text-body: 1rem;
   --text-small: 0.875rem;
 }

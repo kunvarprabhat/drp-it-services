@@ -44,7 +44,7 @@ export default function Dialog({
         if (e.target === dialogRef.current) onClose();
       }}
       aria-labelledby="ui-dialog-title"
-      className={`native-dialog m-auto w-[calc(100%-2rem)] ${maxWidthClass} rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl`}
+      className={`native-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto ${maxWidthClass} rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl`}
     >
       <div className="p-6">
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
