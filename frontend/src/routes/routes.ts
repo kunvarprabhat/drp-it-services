@@ -1,0 +1,15 @@
+export const WEBSITE_ROUTES = {
+  home: "/",
+  aboutUs: "/about-us",
+  services: "/services",
+  serviceDetails: (slug: string) => `/services/${slug}`,
+  portfolio: "/portfolio",
+  projectDetails: (slug: string) => `/portfolio/${slug}`,
+  industries: "/industries",
+  careers: "/careers",
+  blog: "/blog",
+  blogDetails: (slug: string) => `/blog/${slug}`,
+  contactUs: "/contact-us",
+  privacyPolicy: "/privacy-policy",
+  termsAndConditions: "/terms-and-conditions",
+} as const;

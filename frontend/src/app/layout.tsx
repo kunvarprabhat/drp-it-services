@@ -1,0 +1,58 @@
+import type { Metadata } from 'next';
+import '@/styles/globals.css';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://drpits.com'),
+  title: {
+    default: 'DRP IT Services (drpits.com) — Technology, Cloud & Business Solutions',
+    template: '%s | DRP IT Services',
+  },
+  description:
+    'Web & Mobile Apps, Custom Software, Cloud & DevOps, Workflow Automation, and Digital Growth by DRP IT Services.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: 'DRP IT Services',
+    title: 'DRP IT Services — Technology, Cloud & Digital Solutions',
+    description:
+      'Custom software, web & mobile apps, cloud infrastructure, and digital solutions by DRP IT Services.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'DRP IT Services — Technology, Cloud & Digital Solutions',
+    description:
+      'Custom software, web & mobile apps, cloud infrastructure, and digital solutions by DRP IT Services.',
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const orgJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'DRP IT Services',
+    url: 'https://drpits.com',
+    email: 'contact@drpits.com',
+    telephone: '+91 98765 43210',
+    description:
+      'Custom web & mobile apps, cloud infrastructure, workflow automation, and digital solutions.',
+  };
+
+  return (
+    <html lang="en" className="h-full scroll-smooth antialiased">
+      <body className="flex min-h-full flex-col bg-white font-sans text-slate-900">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        />
+        {children}
+      </body>
+    </html>
+  );
+}

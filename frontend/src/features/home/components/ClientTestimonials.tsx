@@ -1,0 +1,32 @@
+import type { TestimonialItem } from '@/types/website';
+import TestimonialCard from '@/features/home/components/TestimonialCard';
+
+export default function ClientTestimonials({
+  testimonials,
+}: {
+  testimonials: TestimonialItem[];
+}) {
+  return (
+    <section id="testimonials" className="bg-white py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+            Client Feedback (Sample Placeholder)
+          </p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            Built for Long-Term Client Trust
+          </h2>
+          <p className="mt-3 text-base text-slate-600">
+            Editable feedback section showcasing how DRP IT Services partners with clients.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
+          {testimonials.map((item) => (
+            <TestimonialCard key={item.id} item={item} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

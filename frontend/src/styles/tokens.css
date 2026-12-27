@@ -1,0 +1,24 @@
+:root {
+  /* Brand Colors (derived from official DRP IT Services logo) */
+  --color-primary: #e8533d;
+  --color-primary-hover: #d6432e;
+  --color-secondary: #3b8fd4;
+  --color-secondary-dark: #2b7bba;
+  --color-ink: #1e293b;
+  --color-ink-muted: #475569;
+
+  /* Surfaces */
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f8fafc;
+  --color-border: #e2e8f0;
+
+  /* Radii & Shadows */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08);
+
+  /* Fluid Typography */
+  --text-hero: clamp(2.15rem, 3.8vw, 3.35rem);
+  --text-section: clamp(1.75rem, 2.6vw, 2.25rem);
+}
