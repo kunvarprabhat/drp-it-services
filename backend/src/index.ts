@@ -14,7 +14,13 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 app.use(helmet());
 app.use(
   cors({
-    origin: [FRONTEND_URL, 'http://localhost:3000', 'http://127.0.0.1:3000'],
+    origin: [
+      FRONTEND_URL,
+      'https://drpits.com',
+      'https://www.drpits.com',
+      'http://localhost:3000',
+      'http://127.0.0.1:3000',
+    ],
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   })
 );
@@ -23,13 +29,17 @@ app.use(express.json());
 
 app.get('/', (_req, res) => {
   res.json({
-    name: 'Drpits.com Backend API',
+    name: 'DRP IT Services Backend API',
     docs: '/api/health',
   });
 });
 
 app.use('/api', apiRouter);
 
-app.listen(PORT, () => {
-  console.log(`Drpits.com backend running on http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`DRP IT Services backend running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
