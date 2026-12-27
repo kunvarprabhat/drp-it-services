@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CloseIcon, MenuIcon } from '@/components/Icons';
 import WebsiteLogo from '@/components/layout/WebsiteLogo';
 import DesktopNavigation from '@/components/navigation/DesktopNavigation';
-import MobileMenu from '@/components/navigation/MobileMenu';
+import MobileNavToggle from '@/components/navigation/MobileNavToggle';
+import MobileMenuDrawer from '@/components/navigation/MobileMenuDrawer';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function WebsiteHeader() {
@@ -39,19 +39,14 @@ export default function WebsiteHeader() {
           </Link>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label="Toggle Menu"
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b8fd4] lg:hidden"
-        >
-          {open ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
-        </button>
+        <MobileNavToggle
+          open={open}
+          onToggle={() => setOpen((prev) => !prev)}
+          controlsId="mobile-menu"
+        />
       </div>
 
-      <MobileMenu open={open} onClose={() => setOpen(false)} />
+      <MobileMenuDrawer open={open} onClose={() => setOpen(false)} id="mobile-menu" />
     </header>
   );
 }
