@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import JsonLd from '@/components/JsonLd';
+import { SOCIAL_LINKS } from '@/data/websiteData';
 import '@/styles/globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -57,6 +58,12 @@ export default function RootLayout({
             telephone: '+91 98765 43210',
             description:
               'Custom web & mobile apps, cloud infrastructure, workflow automation, and digital solutions.',
+            sameAs: [
+              SOCIAL_LINKS.linkedin,
+              SOCIAL_LINKS.instagram,
+              SOCIAL_LINKS.facebook,
+              SOCIAL_LINKS.youtube,
+            ],
           }}
         />
         <JsonLd

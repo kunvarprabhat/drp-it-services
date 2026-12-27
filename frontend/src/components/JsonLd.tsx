@@ -6,6 +6,7 @@ export type JsonLdSchema =
       email?: string;
       telephone?: string;
       description?: string;
+      sameAs?: string[];
     }
   | {
       type: 'WebSite';
@@ -32,6 +33,7 @@ function buildPayload(schema: JsonLdSchema): Record<string, unknown> {
         email: schema.email,
         telephone: schema.telephone,
         description: schema.description,
+        sameAs: schema.sameAs,
       };
     case 'WebSite':
       return {

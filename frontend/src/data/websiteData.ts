@@ -9,6 +9,13 @@ import type {
   TestimonialItem,
 } from '@/types/website';
 
+export const SOCIAL_LINKS = {
+  linkedin: 'https://www.linkedin.com/company/drpits/',
+  instagram: 'https://www.instagram.com/drpits.in',
+  facebook: 'https://www.facebook.com/profile.php?id=61566950137697',
+  youtube: 'https://www.youtube.com/@drpits_in',
+} as const;
+
 export const COMPANY_INFO: CompanyProfile = {
   name: 'DRP IT Services',
   tagline: 'All-in-One Technology, Cloud & Digital Solutions',
