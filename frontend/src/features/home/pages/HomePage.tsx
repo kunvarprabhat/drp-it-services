@@ -12,7 +12,6 @@ import PricingSection from '@/features/home/components/PricingSection';
 import FaqSection from '@/features/home/components/FaqSection';
 import WhyChooseUs from '@/features/home/components/WhyChooseUs';
 import QuoteEstimator from '@/features/home/components/QuoteEstimator';
-import CallToAction from '@/components/CallToAction';
 import ContactPreview from '@/features/home/components/ContactPreview';
 import {
   fetchPortfolio,
@@ -55,7 +54,6 @@ export default async function HomePage() {
       <RevealOnScroll>
         <QuoteEstimator />
       </RevealOnScroll>
-      <CallToAction />
       <ContactPreview />
     </WebsiteLayout>
   );

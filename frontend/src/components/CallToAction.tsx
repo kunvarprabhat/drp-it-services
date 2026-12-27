@@ -14,7 +14,7 @@ export default function CallToAction({
   primaryHref?: string;
 }) {
   return (
-    <section className="relative overflow-hidden border-t border-slate-200 bg-slate-50 py-12 sm:py-16 lg:py-24">
+    <section className="relative overflow-hidden border-t border-slate-200 bg-slate-50 py-8 sm:py-10">
       <SectionGridBackdrop subtle />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 rounded-xl border border-slate-200 bg-white p-8 sm:flex-row sm:items-center sm:p-10">

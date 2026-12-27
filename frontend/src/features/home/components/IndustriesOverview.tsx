@@ -9,7 +9,7 @@ import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function IndustriesOverview() {
   return (
-    <section className="bg-slate-50 py-12 sm:py-16 lg:py-24">
+    <section className="bg-slate-50 py-10 sm:py-12 lg:py-14">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>

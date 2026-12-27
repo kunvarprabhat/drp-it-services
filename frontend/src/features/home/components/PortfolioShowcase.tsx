@@ -15,7 +15,7 @@ export default function PortfolioShowcase({
   projects: PortfolioItem[];
 }) {
   return (
-    <section id="portfolio" className="relative overflow-hidden bg-white py-12 sm:py-16 lg:py-24">
+    <section id="portfolio" className="relative overflow-hidden bg-white py-10 sm:py-12 lg:py-14">
       <SectionGridBackdrop />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">

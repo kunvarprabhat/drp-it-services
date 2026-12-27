@@ -3,7 +3,7 @@ import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function AboutPreview() {
   return (
-    <section className="border-b border-slate-200 bg-slate-50 py-12 sm:py-16 lg:py-24">
+    <section className="border-b border-slate-200 bg-slate-50 py-10 sm:py-12 lg:py-14">
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
         <div className="lg:col-span-7">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#e8533d]">

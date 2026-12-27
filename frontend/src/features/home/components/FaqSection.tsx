@@ -34,7 +34,7 @@ export default function FaqSection() {
   return (
     <section
       id="faq"
-      className="relative overflow-hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] py-12 sm:py-16 lg:py-24"
+      className="relative overflow-hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] py-10 sm:py-12 lg:py-14"
     >
       <SectionGridBackdrop />
       <JsonLd
