@@ -27,18 +27,18 @@ export default function PricingSection({ tiers }: { tiers: PricingTier[] }) {
           </p>
         </SectionReveal>
 
-        <StaggerGroup className="mt-12 grid gap-6 lg:grid-cols-3">
+        <StaggerGroup className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
           {tiers.map((tier) => (
             <StaggerItem key={tier.id} className="flex">
               <InteractiveCard
-                className={`relative flex w-full flex-col justify-between rounded-2xl p-8 transition ${
+                className={`relative flex w-full flex-col justify-between rounded-2xl p-6 transition lg:p-8 ${
                   tier.popular
                     ? 'border-2 border-[#e8533d] bg-white text-slate-900 shadow-xl'
                     : 'border border-slate-200 bg-white text-slate-900 shadow-xs hover:shadow-md'
                 }`}
               >
                 {tier.popular && (
-                  <span className="absolute -top-3 right-6 rounded-md bg-[#e8533d] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-xs">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#e8533d] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-xs md:left-auto md:right-6 md:translate-x-0">
                     Most Popular
                   </span>
                 )}
@@ -72,7 +72,7 @@ export default function PricingSection({ tiers }: { tiers: PricingTier[] }) {
 
                 <Link
                   href={WEBSITE_ROUTES.contactUs}
-                  className={`mt-8 block rounded-lg px-5 py-3 text-center text-sm font-semibold transition-transform duration-200 active:scale-[0.98] ${
+                  className={`mt-8 flex min-h-[44px] w-full items-center justify-center rounded-lg px-5 py-3 text-center text-sm font-semibold transition-transform duration-200 active:scale-[0.98] ${
                     tier.popular
                       ? 'bg-[#e8533d] text-white shadow-sm hover:bg-[#d6432e]'
                       : 'border border-slate-300 bg-white text-slate-800 hover:border-slate-400 hover:bg-slate-50'

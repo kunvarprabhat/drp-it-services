@@ -17,7 +17,7 @@ export default function ContactForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8"
     >
       <h3 className="text-xl font-bold text-slate-900">
         Start Your Project with DRP IT Services
@@ -174,7 +174,7 @@ export default function ContactForm() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#e8533d] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#d6432e] disabled:opacity-60"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#e8533d] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#d6432e] disabled:opacity-60 sm:w-auto sm:flex-1"
             >
               <SendIcon className="h-4 w-4" />
               {loading ? 'Sending Inquiry...' : 'Send Inquiry'}
@@ -183,7 +183,7 @@ export default function ContactForm() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 sm:w-auto"
             >
               <WhatsAppIcon className="h-4 w-4" />
               WhatsApp Us
