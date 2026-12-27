@@ -1,24 +1,42 @@
 :root {
-  /* Brand Colors (derived from official DRP IT Services logo) */
+  /* Brand Colors (derived strictly from official DRP IT Services logo) */
   --color-primary: #e8533d;
   --color-primary-hover: #d6432e;
   --color-secondary: #3b8fd4;
   --color-secondary-dark: #2b7bba;
-  --color-ink: #1e293b;
-  --color-ink-muted: #475569;
+  --color-ink: #263238;
 
-  /* Surfaces */
-  --color-bg: #ffffff;
-  --color-bg-subtle: #f8fafc;
+  /* Semantic Text, Surface & Border Colors */
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8fafc;
   --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
 
-  /* Radii & Shadows */
+  /* Spacing Scale */
+  --space-section: clamp(4rem, 6vw, 5.5rem);
+  --space-section-sm: clamp(3rem, 4.5vw, 4rem);
+  --space-card: 1.5rem;
+  --space-gutter: 1.5rem;
+
+  /* Border Radii */
+  --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
-  --shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.05);
-  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08);
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
 
-  /* Fluid Typography */
+  /* Subtle Elevation Shadows */
+  --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+  --shadow-sm: 0 1px 3px 0 rgb(15 23 42 / 0.07), 0 1px 2px -1px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 4px 12px -2px rgb(15 23 42 / 0.08);
+  --shadow-lg: 0 12px 24px -4px rgb(15 23 42 / 0.1);
+
+  /* Fluid Typography Scale */
   --text-hero: clamp(2.15rem, 3.8vw, 3.35rem);
-  --text-section: clamp(1.75rem, 2.6vw, 2.25rem);
+  --text-h2: clamp(1.75rem, 2.6vw, 2.25rem);
+  --text-h3: clamp(1.125rem, 1.5vw, 1.25rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
 }

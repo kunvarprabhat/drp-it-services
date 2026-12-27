@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import WebsiteLayout from '@/layouts/WebsiteLayout';
+import RevealOnScroll from '@/components/RevealOnScroll';
 import HeroSection from '@/features/home/components/HeroSection';
 import AboutPreview from '@/features/home/components/AboutPreview';
 import ServicesOverview from '@/features/services/components/ServicesOverview';
@@ -46,7 +47,9 @@ export default function HomePage() {
   return (
     <WebsiteLayout>
       <HeroSection />
-      <AboutPreview />
+      <RevealOnScroll>
+        <AboutPreview />
+      </RevealOnScroll>
 
       <Suspense
         fallback={<ServicesOverview services={SERVICES_DATA} fromApi={false} />}
@@ -54,8 +57,12 @@ export default function HomePage() {
         <ServicesLoader />
       </Suspense>
 
-      <TechnologyStack />
-      <IndustriesOverview />
+      <RevealOnScroll>
+        <TechnologyStack />
+      </RevealOnScroll>
+      <RevealOnScroll>
+        <IndustriesOverview />
+      </RevealOnScroll>
 
       <Suspense
         fallback={
@@ -69,8 +76,12 @@ export default function HomePage() {
         <DynamicSectionsLoader />
       </Suspense>
 
-      <WhyChooseUs />
-      <QuoteEstimator />
+      <RevealOnScroll>
+        <WhyChooseUs />
+      </RevealOnScroll>
+      <RevealOnScroll>
+        <QuoteEstimator />
+      </RevealOnScroll>
       <CallToAction />
       <ContactPreview />
     </WebsiteLayout>
