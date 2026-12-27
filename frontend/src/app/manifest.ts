@@ -16,15 +16,15 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ['business', 'technology'],
     icons: [
       {
-        src: '/icon.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
+        src: '/drp-logo-mark.png',
+        sizes: '256x256',
+        type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/icon.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
+        src: '/drp-logo-mark.png',
+        sizes: '256x256',
+        type: 'image/png',
         purpose: 'maskable',
       },
     ],
