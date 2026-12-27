@@ -11,7 +11,7 @@ import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function HeroSection() {
   return (
-    <section className="relative border-b border-slate-200 bg-white py-16 sm:py-24">
+    <section className="relative border-b border-slate-200 bg-white pb-14 pt-8 sm:pb-16 sm:pt-10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <HeroStagger className="lg:col-span-7">
