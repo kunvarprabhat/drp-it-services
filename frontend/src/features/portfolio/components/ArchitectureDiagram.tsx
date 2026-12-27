@@ -8,7 +8,7 @@ export default function ArchitectureDiagram({
   title: string;
 }) {
   return (
-    <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3">
+    <div className="min-w-0 max-w-full overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink)]">
           Architecture Flow
@@ -20,7 +20,7 @@ export default function ArchitectureDiagram({
 
       <svg
         viewBox="0 0 420 68"
-        className="h-auto w-full"
+        className="h-auto w-full max-w-full"
         role="img"
         aria-label={`Architecture flow diagram for ${title}`}
       >

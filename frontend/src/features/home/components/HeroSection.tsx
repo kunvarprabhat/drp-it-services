@@ -15,7 +15,7 @@ export default function HeroSection() {
     <section className="relative overflow-hidden border-b border-slate-200 bg-white pb-12 pt-8 sm:pb-16 sm:pt-10">
       <HeroBackground />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8">
           <HeroStagger className="lg:col-span-7">
             <HeroItem>
               <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs">

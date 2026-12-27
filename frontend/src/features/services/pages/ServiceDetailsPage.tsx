@@ -84,11 +84,11 @@ export default function ServiceDetailsPage({ slug }: { slug: string }) {
                 {service.overview}
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-4">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                 <ServiceQuoteButton serviceTitle={service.title} />
                 <Link
                   href={WEBSITE_ROUTES.portfolio}
-                  className="rounded-lg border border-[var(--color-border-strong)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text)] transition hover:bg-slate-50"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[var(--color-border-strong)] bg-white px-5 py-3 text-sm font-semibold text-[var(--color-text)] transition hover:bg-slate-50 sm:w-auto"
                 >
                   View Blueprints
                 </Link>
@@ -132,7 +132,7 @@ export default function ServiceDetailsPage({ slug }: { slug: string }) {
             </h2>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {service.deliverables.map((item, idx) => (
               <SpotlightCard key={item}>
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-ink)] text-xs font-bold text-white">

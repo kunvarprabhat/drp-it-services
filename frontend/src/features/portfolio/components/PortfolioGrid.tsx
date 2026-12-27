@@ -117,12 +117,12 @@ export default function PortfolioGrid({
                     ))}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                     <button
                       type="button"
                       onClick={() => toggleArchitecture(project.id)}
                       aria-expanded={showArch}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-text)] transition hover:bg-[var(--color-surface-subtle)]"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[var(--color-border-strong)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--color-text)] transition hover:bg-[var(--color-surface-subtle)] sm:min-h-[36px]"
                     >
                       <LayersIcon className="h-3.5 w-3.5 text-[var(--color-secondary-dark)]" />
                       <span>{showArch ? 'Hide Architecture' : 'View Architecture'}</span>
@@ -130,7 +130,7 @@ export default function PortfolioGrid({
                     <button
                       type="button"
                       onClick={() => setActiveProject(project)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--color-primary-hover)]"
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--color-primary-hover)] sm:min-h-[36px]"
                     >
                       <span>Inspect Blueprint</span>
                       <ArrowRightIcon className="h-3.5 w-3.5" />

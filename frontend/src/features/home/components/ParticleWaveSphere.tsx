@@ -159,7 +159,7 @@ export default function ParticleWaveSphere() {
   }, []);
 
   return (
-    <div className="relative mx-auto flex aspect-square w-full max-w-[260px] items-center justify-center sm:max-w-[340px] lg:max-w-[440px]">
+    <div className="relative mx-auto flex aspect-square w-full max-w-[220px] items-center justify-center sm:max-w-[320px] lg:max-w-[440px]">
       {/* Subtle transparent ambient halo */}
       <div
         aria-hidden="true"

@@ -44,9 +44,9 @@ export default function Dialog({
         if (e.target === dialogRef.current) onClose();
       }}
       aria-labelledby="ui-dialog-title"
-      className={`native-dialog m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto ${maxWidthClass} rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl`}
+      className={`native-dialog m-auto max-h-[92dvh] w-[calc(100%-2rem)] overflow-y-auto ${maxWidthClass} rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl`}
     >
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
             {subtitle && (
@@ -62,7 +62,7 @@ export default function Dialog({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="focus-ring rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            className="focus-ring inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
           >
             <CloseIcon className="h-5 w-5" />
           </button>
