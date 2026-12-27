@@ -22,8 +22,8 @@ export default function WebsiteLogo({
         width={dim}
         height={dim}
         priority
-        className={`shrink-0 rounded-lg transition-transform duration-200 group-hover:scale-105 ${
-          dark ? 'bg-white p-0.5' : ''
+        className={`shrink-0 transition-transform duration-200 group-hover:scale-105 ${
+          dark ? 'rounded-xl bg-white p-1 shadow-xs' : ''
         }`}
       />
       <span className={`${textSize} font-bold tracking-tight text-[#e8533d]`}>
