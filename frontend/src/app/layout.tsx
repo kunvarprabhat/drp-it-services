@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import JsonLd from '@/components/JsonLd';
+import { ScrollProgress } from '@/components/motion/MotionPrimitives';
 import { SOCIAL_LINKS } from '@/data/websiteData';
 import '@/styles/globals.css';
 
@@ -49,6 +50,7 @@ export default function RootLayout({
       className={`${plusJakarta.variable} h-full scroll-smooth antialiased`}
     >
       <body className="flex min-h-full flex-col bg-white font-sans text-slate-900">
+        <ScrollProgress />
         <JsonLd
           schema={{
             type: 'Organization',

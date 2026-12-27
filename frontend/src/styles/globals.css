@@ -15,6 +15,7 @@
 }
 
 html {
+  scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent;
   overflow-x: clip;
@@ -67,12 +68,34 @@ body {
   outline-offset: 2px;
 }
 
-/* Hardware-Accelerated Smooth Transitions */
+/* Hardware-Accelerated Smooth Transitions & Hover Lift */
 .transition-smooth {
   transition-property: transform, box-shadow, border-color, background-color, color;
   transition-duration: 200ms;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+}
+
+.hover-lift {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-strong);
+}
+
+.navbar-glass {
+  background-color: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(8px);
+  transition:
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Pure CSS Page Entrance (@starting-style) */
