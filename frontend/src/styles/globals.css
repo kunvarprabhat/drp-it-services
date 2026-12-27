@@ -10,8 +10,9 @@
   --color-surface-subtle: var(--color-surface-subtle);
   --color-border: var(--color-border);
   --color-muted: var(--color-text-muted);
-  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-heading: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -30,8 +31,15 @@
   }
 
   h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.025em;
     overflow-wrap: break-word;
     word-break: break-word;
+  }
+
+  code, pre, kbd, samp, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   h1 {
@@ -332,6 +340,70 @@
 
 .animate-float-slow {
   animation: floatSlow 6s ease-in-out infinite;
+}
+
+/* Branded Splash Screen Animations (60fps transform + opacity only) */
+@keyframes splashLogoPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes splashTextUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splashRingPulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.86);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.26);
+  }
+}
+
+@keyframes splashProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.splash-logo-pop {
+  animation: splashLogoPop 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-text-up {
+  opacity: 0;
+  animation: splashTextUp 480ms cubic-bezier(0.22, 1, 0.36, 1) 140ms forwards;
+}
+
+.splash-ring {
+  animation: splashRingPulse 1100ms ease-out infinite;
+}
+
+.splash-ring-delay {
+  animation: splashRingPulse 1100ms ease-out 260ms infinite;
+}
+
+.splash-progress-bar {
+  animation: splashProgress 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
