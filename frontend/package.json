@@ -12,6 +12,7 @@
     "test": "node --test src/utils/formatters.test.ts src/lib/api/httpClient.test.ts src/data/websiteData.test.ts"
   },
   "dependencies": {
+    "lenis": "^1.3.32",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
