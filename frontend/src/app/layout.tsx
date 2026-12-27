@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
+import JsonLd from '@/components/JsonLd';
 import '@/styles/globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -41,26 +42,29 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const orgJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: 'DRP IT Services',
-    url: 'https://drpits.com',
-    email: 'contact@drpits.com',
-    telephone: '+91 98765 43210',
-    description:
-      'Custom web & mobile apps, cloud infrastructure, workflow automation, and digital solutions.',
-  };
-
   return (
     <html
       lang="en"
       className={`${plusJakarta.variable} h-full scroll-smooth antialiased`}
     >
       <body className="flex min-h-full flex-col bg-white font-sans text-slate-900">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        <JsonLd
+          schema={{
+            type: 'Organization',
+            name: 'DRP IT Services',
+            url: 'https://drpits.com',
+            email: 'contact@drpits.com',
+            telephone: '+91 98765 43210',
+            description:
+              'Custom web & mobile apps, cloud infrastructure, workflow automation, and digital solutions.',
+          }}
+        />
+        <JsonLd
+          schema={{
+            type: 'WebSite',
+            name: 'DRP IT Services',
+            url: 'https://drpits.com',
+          }}
         />
         {children}
       </body>
