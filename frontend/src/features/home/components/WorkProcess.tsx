@@ -1,3 +1,9 @@
+import {
+  SectionReveal,
+  StaggerGroup,
+  StaggerItem,
+} from '@/components/motion/MotionPrimitives';
+
 const PROCESS_STEPS = [
   {
     step: '01',
@@ -35,7 +41,7 @@ export default function WorkProcess() {
   return (
     <section id="process" className="border-t border-slate-200 bg-slate-50 py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <SectionReveal className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#2b7bba]">
             Our Work Process
           </p>
@@ -45,22 +51,21 @@ export default function WorkProcess() {
           <p className="mt-3 text-base text-slate-600">
             A predictable engineering workflow designed to eliminate surprises and deliver on schedule.
           </p>
-        </div>
+        </SectionReveal>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <StaggerGroup className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {PROCESS_STEPS.map((item) => (
-            <div
-              key={item.step}
-              className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-[#3b8fd4]/50 hover:shadow-md"
-            >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#263238] text-xs font-bold text-white">
-                {item.step}
-              </span>
-              <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
-            </div>
+            <StaggerItem key={item.step} className="flex">
+              <div className="hover-lift w-full rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#263238] text-xs font-bold text-white">
+                  {item.step}
+                </span>
+                <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
+              </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
     </section>
   );

@@ -77,7 +77,7 @@ export default function DesktopNavigation() {
               {servicesOpen && (
                 <div
                   role="menu"
-                  className="absolute left-0 top-full z-50 w-72 pt-2"
+                  className="popover-enter absolute left-0 top-full z-50 w-72 pt-2"
                 >
                   <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
                     {SERVICES_DATA.map((service) => (
@@ -118,10 +118,10 @@ export default function DesktopNavigation() {
             key={item.href}
             href={item.href}
             aria-current={isActive(item.href) ? 'page' : undefined}
-            className={`rounded-md px-1 py-0.5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b8fd4] ${
+            className={`relative rounded-md px-1 py-1 transition-colors duration-200 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-[#e8533d] after:transition-all after:duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b8fd4] ${
               isActive(item.href)
-                ? 'font-semibold text-[#e8533d]'
-                : 'hover:text-[#e8533d]'
+                ? 'font-semibold text-[#e8533d] after:w-full'
+                : 'after:w-0 hover:text-[#e8533d] hover:after:w-full'
             }`}
           >
             {item.label}

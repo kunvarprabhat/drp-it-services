@@ -1,3 +1,9 @@
+import {
+  SectionReveal,
+  StaggerGroup,
+  StaggerItem,
+} from '@/components/motion/MotionPrimitives';
+
 const PILLARS = [
   {
     title: 'Single Partner, Zero Friction',
@@ -17,7 +23,7 @@ export default function WhyChooseUs() {
   return (
     <section id="solutions" className="bg-white py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <SectionReveal className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#e8533d]">
             Why DRP IT Services
           </p>
@@ -27,22 +33,21 @@ export default function WhyChooseUs() {
           <p className="mt-3 text-base text-slate-600">
             Built to take your idea from concept to production—and scale it continuously.
           </p>
-        </div>
+        </SectionReveal>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <StaggerGroup className="mt-12 grid gap-6 md:grid-cols-3">
           {PILLARS.map((item, idx) => (
-            <div
-              key={item.title}
-              className="rounded-xl border border-slate-200 border-t-4 border-t-[#e8533d] bg-slate-50/50 p-6 shadow-xs transition hover:bg-white hover:shadow-md"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">
-                0{idx + 1}
+            <StaggerItem key={item.title} className="flex">
+              <div className="hover-lift w-full rounded-xl border border-slate-200 border-t-4 border-t-[#e8533d] bg-slate-50/50 p-6 shadow-xs">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">
+                  0{idx + 1}
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
               </div>
-              <h3 className="mt-4 text-lg font-bold text-slate-900">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.desc}</p>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
     </section>
   );

@@ -1,4 +1,9 @@
 import Link from 'next/link';
+import {
+  SectionReveal,
+  StaggerGroup,
+  StaggerItem,
+} from '@/components/motion/MotionPrimitives';
 import type { PortfolioItem } from '@/types/website';
 import ProjectCard from '@/features/home/components/ProjectCard';
 import { WEBSITE_ROUTES } from '@/routes/routes';
@@ -11,7 +16,7 @@ export default function PortfolioShowcase({
   return (
     <section id="portfolio" className="bg-white py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <SectionReveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#2b7bba]">
               Sample Case Studies (Demo Showcase)
@@ -29,13 +34,15 @@ export default function PortfolioShowcase({
           >
             View all case studies →
           </Link>
-        </div>
+        </SectionReveal>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <StaggerGroup className="mt-12 grid gap-6 md:grid-cols-3">
           {projects.map((project, idx) => (
-            <ProjectCard key={project.id} project={project} index={idx} />
+            <StaggerItem key={project.id} className="flex">
+              <ProjectCard project={project} index={idx} />
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
     </section>
   );

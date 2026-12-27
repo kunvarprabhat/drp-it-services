@@ -175,3 +175,51 @@ export function InteractiveCard({
     </motion.div>
   );
 }
+
+export function HeroStagger({
+  children,
+  staggerDelay = 0.08,
+  className = '',
+  ...props
+}: StaggerGroupProps) {
+  return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={{
+        hidden: {},
+        visible: {
+          transition: { staggerChildren: staggerDelay },
+        },
+      }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+export function HeroItem({
+  children,
+  yOffset = 10,
+  className = '',
+  ...props
+}: StaggerItemProps) {
+  return (
+    <motion.div
+      variants={{
+        hidden: { opacity: 0, y: yOffset },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.36, ease: EASE_OUT_EXPO },
+        },
+      }}
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.div>
+  );
+}
