@@ -12,7 +12,7 @@ import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function PricingSection({ tiers }: { tiers: PricingTier[] }) {
   return (
-    <section id="pricing" className="relative overflow-hidden bg-slate-50 py-14 sm:py-20">
+    <section id="packages" className="relative scroll-mt-20 overflow-hidden bg-slate-50 py-14 sm:py-20">
       <SectionGridBackdrop subtle />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="mx-auto max-w-2xl text-center">

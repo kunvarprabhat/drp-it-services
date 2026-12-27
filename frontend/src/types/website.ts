@@ -10,17 +10,30 @@ export interface ServiceItem {
   deliverables: string[];
 }
 
+export interface ArchitectureNode {
+  stage: 'Client' | 'API' | 'Database' | 'Integrations';
+  label: string;
+}
+
 export interface PortfolioItem {
   id: string;
   slug: string;
   title: string;
   client: string;
   category: string;
+  filterCategory:
+    | 'Enterprise ERP & Portals'
+    | 'Healthcare & Labs'
+    | 'E-Commerce & Payments'
+    | 'AI & WhatsApp Automation';
+  formService: string;
   summary: string;
   challenge: string;
   solution: string;
   impact: string;
   stack: string[];
+  architecture: ArchitectureNode[];
+  securityHighlights: string[];
 }
 
 export interface IndustryItem {

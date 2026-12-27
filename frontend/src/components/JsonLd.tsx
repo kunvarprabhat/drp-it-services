@@ -20,6 +20,20 @@ export type JsonLdSchema =
   | {
       type: 'FAQPage';
       items: { question: string; answer: string }[];
+    }
+  | {
+      type: 'ItemList';
+      name: string;
+      items: { name: string; url: string; description?: string }[];
+    }
+  | {
+      type: 'Service';
+      name: string;
+      description: string;
+      providerName: string;
+      providerUrl: string;
+      serviceType: string;
+      url: string;
     };
 
 function buildPayload(schema: JsonLdSchema): Record<string, unknown> {
@@ -65,6 +79,33 @@ function buildPayload(schema: JsonLdSchema): Record<string, unknown> {
             text: item.answer,
           },
         })),
+      };
+    case 'ItemList':
+      return {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: schema.name,
+        itemListElement: schema.items.map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          name: item.name,
+          url: item.url,
+          description: item.description,
+        })),
+      };
+    case 'Service':
+      return {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: schema.name,
+        description: schema.description,
+        serviceType: schema.serviceType,
+        url: schema.url,
+        provider: {
+          '@type': 'Organization',
+          name: schema.providerName,
+          url: schema.providerUrl,
+        },
       };
   }
 }

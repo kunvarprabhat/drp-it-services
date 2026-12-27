@@ -40,7 +40,7 @@ export default function QuoteEstimator() {
   }
 
   return (
-    <section className="relative overflow-hidden border-t border-slate-200 bg-slate-50 py-14 sm:py-16">
+    <section id="estimator" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-slate-50 py-14 sm:py-16">
       <SectionGridBackdrop subtle />
       <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">

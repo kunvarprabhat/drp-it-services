@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '../lib/site-config.ts';
+import { SERVICES_CATALOG } from '../lib/services-data.ts';
 import type {
   BlogPost,
   CareerOpening,
@@ -6,7 +7,6 @@ import type {
   IndustryItem,
   PortfolioItem,
   PricingTier,
-  ServiceItem,
   TestimonialItem,
 } from '@/types/website';
 
@@ -28,86 +28,7 @@ export const COMPANY_INFO: CompanyProfile = {
   ],
 };
 
-export const SERVICES_DATA: ServiceItem[] = [
-  {
-    id: 'web-app-dev',
-    slug: 'web-and-mobile-app-development',
-    title: 'Web & Mobile App Development',
-    category: 'IT & Software',
-    shortDescription:
-      'Custom Next.js, React, Angular, and mobile applications built for speed, security, and scale.',
-    fullDescription:
-      'We architect and engineer high-performance web applications, customer portals, and cross-platform mobile apps tailored to your exact workflows and business goals.',
-    timeline: '4 – 10 Weeks',
-    features: ['Full-Stack Web Apps', 'Android & iOS Apps', 'Custom ERP / CRM', 'API Integrations'],
-    deliverables: ['UI/UX Architecture', 'Production Source Code', 'Automated Testing', 'Deployment & Handover'],
-  },
-  {
-    id: 'cloud-devops',
-    slug: 'cloud-devops-and-cybersecurity',
-    title: 'Cloud, DevOps & Cybersecurity',
-    category: 'Cloud & AI',
-    shortDescription:
-      'Reliable cloud infrastructure, CI/CD automation, and security hardening for modern teams.',
-    fullDescription:
-      'Move from fragile manual deployments to resilient cloud infrastructure on AWS, Azure, or GCP with automated backups, zero-downtime CI/CD pipelines, and security monitoring.',
-    timeline: '2 – 6 Weeks',
-    features: ['AWS / Azure / GCP', 'Docker & Kubernetes', 'Automated Backups', 'Security Audits'],
-    deliverables: ['Infrastructure as Code', 'CI/CD Pipelines', 'Monitoring & Alerts', 'Security Hardening Report'],
-  },
-  {
-    id: 'ai-automation',
-    slug: 'ai-chatbots-and-workflow-automation',
-    title: 'AI Chatbots & Workflow Automation',
-    category: 'Cloud & AI',
-    shortDescription:
-      'Smart assistants, document processing, and business process automation to save hours daily.',
-    fullDescription:
-      'Automate repetitive lead qualification, WhatsApp customer support, invoice parsing, and CRM syncs with reliable, human-in-the-loop workflow automation.',
-    timeline: '2 – 5 Weeks',
-    features: ['Custom AI Agents', 'WhatsApp & Web Bots', 'Data Analytics', 'Lead Qualification'],
-    deliverables: ['Bot & Webhook Setup', 'CRM Integration', 'Admin Analytics View', 'Team Training'],
-  },
-  {
-    id: 'digital-growth',
-    slug: 'digital-marketing-and-brand-growth',
-    title: 'Digital Marketing & Brand Growth',
-    category: 'Digital & Marketing',
-    shortDescription:
-      'Result-driven SEO, performance ads, social media, and conversion-focused brand strategy.',
-    fullDescription:
-      'Drive qualified traffic and measurable revenue with technical SEO, landing page optimization, and targeted Meta & Google Ads campaigns.',
-    timeline: 'Ongoing / Monthly',
-    features: ['SEO & Content', 'Meta & Google Ads', 'UI/UX & Branding', 'Lead Generation'],
-    deliverables: ['Technical SEO Audit', 'Ad Creative & Funnels', 'Conversion Tracking', 'Monthly ROI Reports'],
-  },
-  {
-    id: 'ecommerce-solutions',
-    slug: 'ecommerce-and-payment-platforms',
-    title: 'E-Commerce & Payment Platforms',
-    category: 'Business Solutions',
-    shortDescription:
-      'End-to-end online stores with inventory, shipping, GST billing, and payment gateway setup.',
-    fullDescription:
-      'Launch fast, conversion-focused D2C stores and B2B ordering portals with Razorpay/Stripe checkout, shipping automation, and GST-ready invoicing.',
-    timeline: '3 – 8 Weeks',
-    features: ['Custom Storefronts', 'Multi-Vendor Portals', 'Payment Gateways', 'Order Tracking'],
-    deliverables: ['Storefront & Admin', 'Payment & Shipping Sync', 'GST Invoice Templates', 'Speed Optimization'],
-  },
-  {
-    id: 'it-consulting',
-    slug: 'dedicated-tech-teams-and-consulting',
-    title: 'Dedicated Tech Teams & Consulting',
-    category: 'Business Solutions',
-    shortDescription:
-      'On-demand engineers, architecture reviews, and long-term maintenance for growing businesses.',
-    fullDescription:
-      'Scale your engineering capacity immediately with vetted full-stack developers, technical architects, and 24/7 SLA support.',
-    timeline: 'Flexible Retainer',
-    features: ['Dedicated Developers', 'System Architecture', 'Legacy Modernization', '24/7 SLA Support'],
-    deliverables: ['Weekly Sprint Demos', 'Code Ownership', 'Architecture Reviews', 'Priority Support Desk'],
-  },
-];
+export const SERVICES_DATA = SERVICES_CATALOG;
 
 export const PORTFOLIO_DATA: PortfolioItem[] = [
   {
@@ -115,7 +36,9 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     slug: 'unified-healthcare-and-clinic-erp',
     title: 'Multi-Branch Clinic & Lab Management Blueprint',
     client: 'Solution Blueprint • Healthcare',
-    category: 'Custom Portals & Cloud',
+    category: 'Healthcare & Labs',
+    filterCategory: 'Healthcare & Labs',
+    formService: 'Web & Mobile App Development',
     summary:
       'End-to-end patient booking, lab reporting, GST billing, and staff attendance architecture designed for multi-branch clinics.',
     challenge:
@@ -124,13 +47,26 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
       'DRP IT Services architects a centralized cloud portal with role-based access, automated GST invoicing, and real-time branch reporting.',
     impact: 'Unified multi-branch billing & zero manual sheet reconciliation',
     stack: ['Next.js', 'Node.js', 'PostgreSQL', 'AWS'],
+    architecture: [
+      { stage: 'Client', label: 'Next.js Branch Portal' },
+      { stage: 'API', label: 'Node.js REST API' },
+      { stage: 'Database', label: 'PostgreSQL Multi-Tenant' },
+      { stage: 'Integrations', label: 'WhatsApp Reports & GST' },
+    ],
+    securityHighlights: [
+      'Role-based access for doctors, lab techs & admins',
+      'Encrypted patient report links with expiry',
+      'Automated daily cloud backups on AWS',
+    ],
   },
   {
     id: 'vastra-commerce',
     slug: 'omnichannel-d2c-fashion-storefront',
     title: 'Omnichannel D2C Commerce Blueprint',
     client: 'Solution Blueprint • Retail',
-    category: 'E-Commerce & Growth',
+    category: 'E-Commerce & Payments',
+    filterCategory: 'E-Commerce & Payments',
+    formService: 'E-Commerce & Payment Platforms',
     summary:
       'High-conversion storefront architecture with Razorpay checkout, shipping sync, WhatsApp order alerts, and technical SEO.',
     challenge:
@@ -139,13 +75,26 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
       'We engineer a fast React/Next.js storefront with instant product filtering, automated shipping labels, and WhatsApp order tracking.',
     impact: 'Fast mobile checkout & automated order-to-dispatch sync',
     stack: ['React', 'Tailwind CSS', 'Express', 'Razorpay'],
+    architecture: [
+      { stage: 'Client', label: 'React / Next.js Store' },
+      { stage: 'API', label: 'Express Order Engine' },
+      { stage: 'Database', label: 'PostgreSQL Inventory' },
+      { stage: 'Integrations', label: 'Razorpay & Shipping API' },
+    ],
+    securityHighlights: [
+      'Server-side webhook payment signature verification',
+      'Sub-1.5s Core Web Vitals mobile rendering',
+      'GST-compliant invoice PDF generation',
+    ],
   },
   {
     id: 'finassist-ai',
     slug: 'ai-whatsapp-lead-and-support-agent',
     title: 'Automated Lead & Support Workflow Blueprint',
     client: 'Solution Blueprint • Advisory',
-    category: 'Automation & APIs',
+    category: 'AI & WhatsApp Automation',
+    filterCategory: 'AI & WhatsApp Automation',
+    formService: 'AI Chatbots & Workflow Automation',
     summary:
       'Automated WhatsApp workflow that qualifies client inquiries, collects documents, and routes leads directly to your CRM.',
     challenge:
@@ -154,6 +103,101 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
       'We deploy a 24/7 WhatsApp workflow that captures requirements, answers FAQs, and routes qualified leads straight to advisors.',
     impact: 'Instant 24/7 lead capture & structured CRM routing',
     stack: ['TypeScript', 'Next.js', 'WhatsApp API', 'Webhooks'],
+    architecture: [
+      { stage: 'Client', label: 'WhatsApp & Web Widget' },
+      { stage: 'API', label: 'Webhook Orchestrator' },
+      { stage: 'Database', label: 'Lead State Store' },
+      { stage: 'Integrations', label: 'CRM & Email Alerts' },
+    ],
+    securityHighlights: [
+      'Signed webhook validation & rate limiting',
+      'Human handoff fallback for complex queries',
+      'Full inquiry audit trail and timestamps',
+    ],
+  },
+  {
+    id: 'studio-erp',
+    slug: 'photography-media-studio-erp',
+    title: 'Photography & Media Studio ERP & Smart Photo Selection Portal',
+    client: 'Solution Blueprint • Media & Events',
+    category: 'Enterprise ERP & Portals',
+    filterCategory: 'Enterprise ERP & Portals',
+    formService: 'Web & Mobile App Development',
+    summary:
+      'Event booking, crew scheduling, GST billing, and password-protected client photo selection galleries with album proofing.',
+    challenge:
+      'Studios lose weeks collecting client photo selections over chats and tracking shoots, payments, and freelancers manually.',
+    solution:
+      'A unified ERP & gallery portal where clients shortlist photos online while teams manage shoots, invoices, and album production.',
+    impact: 'Streamlined client proofing & real-time shoot tracking',
+    stack: ['.NET Web API', 'Angular / React', 'MS SQL Server', 'Cloud Storage'],
+    architecture: [
+      { stage: 'Client', label: 'Studio Admin & Gallery' },
+      { stage: 'API', label: '.NET Web API' },
+      { stage: 'Database', label: 'MS SQL Server' },
+      { stage: 'Integrations', label: 'CDN Thumbnails & Alerts' },
+    ],
+    securityHighlights: [
+      'Signed gallery access tokens & watermark previews',
+      'JWT auth with studio/client role isolation',
+      'Structured relational ledger for shoot milestones',
+    ],
+  },
+  {
+    id: 'edtech-admission',
+    slug: 'institutional-edtech-admission-fee-system',
+    title: 'Institutional & EdTech Admission + Fee Management System',
+    client: 'Solution Blueprint • Education',
+    category: 'Enterprise ERP & Portals',
+    filterCategory: 'Enterprise ERP & Portals',
+    formService: 'Web & Mobile App Development',
+    summary:
+      'Online admission forms, document verification, installment fee collection, automated receipts, and student/admin dashboards.',
+    challenge:
+      'Institutes face long queues, manual receipt books, and reconciliation headaches during peak admission seasons.',
+    solution:
+      'A responsive self-service portal for students with online Razorpay payments, instant receipt PDFs, and live fee defaulters reporting.',
+    impact: 'Paperless admissions & automated fee reconciliation',
+    stack: ['Next.js', 'Node.js', 'PostgreSQL', 'Razorpay'],
+    architecture: [
+      { stage: 'Client', label: 'Student & Admin Portal' },
+      { stage: 'API', label: 'Node.js API Layer' },
+      { stage: 'Database', label: 'PostgreSQL Ledger' },
+      { stage: 'Integrations', label: 'Razorpay & SMS / Email' },
+    ],
+    securityHighlights: [
+      'Transactional fee ledger preventing duplicate charges',
+      'Document upload validation & access-controlled storage',
+      'Role-scoped dashboards for accountants & principals',
+    ],
+  },
+  {
+    id: 'manufacturing-vendor',
+    slug: 'manufacturing-vendor-dispatch-tracking-portal',
+    title: 'Manufacturing Vendor & Dispatch Tracking Portal',
+    client: 'Solution Blueprint • Manufacturing',
+    category: 'Enterprise ERP & Portals',
+    filterCategory: 'Enterprise ERP & Portals',
+    formService: 'Dedicated Tech Teams & Consulting',
+    summary:
+      'Purchase order workflows, vendor invoice matching, gate-pass dispatch logs, and automated WhatsApp shipment alerts.',
+    challenge:
+      'Delayed supplier updates and paper dispatch slips reduce plant visibility and cause avoidable fulfillment bottlenecks.',
+    solution:
+      'An enterprise .NET 10 portal giving procurement, warehouse, and vendors real-time PO status and instant dispatch notifications.',
+    impact: 'End-to-end vendor visibility & faster dispatch clearance',
+    stack: ['.NET 10', 'MS SQL Server', 'AWS', 'WhatsApp Alerts'],
+    architecture: [
+      { stage: 'Client', label: 'Vendor & Plant Portal' },
+      { stage: 'API', label: '.NET 10 Web API' },
+      { stage: 'Database', label: 'MS SQL Server' },
+      { stage: 'Integrations', label: 'AWS & WhatsApp Alerts' },
+    ],
+    securityHighlights: [
+      'OWASP-hardened endpoints with strict RBAC',
+      'Immutable audit logs for PO & dispatch updates',
+      'SSL/TLS encryption and automated AWS snapshots',
+    ],
   },
 ];
 

@@ -28,7 +28,7 @@ export default function ServicesOverview({
       : services.filter((item) => item.category === selected);
 
   return (
-    <section id="services" className="relative overflow-hidden bg-slate-50 py-14 sm:py-20">
+    <section id="services" className="relative scroll-mt-20 overflow-hidden bg-slate-50 py-14 sm:py-20">
       <SectionGridBackdrop subtle />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">

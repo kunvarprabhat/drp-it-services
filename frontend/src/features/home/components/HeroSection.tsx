@@ -3,19 +3,19 @@ import { ArrowRightIcon, CheckIcon, ShieldIcon } from '@/components/Icons';
 import {
   HeroItem,
   HeroStagger,
-  InteractiveCard,
   MagneticButton,
 } from '@/components/motion/MotionPrimitives';
 import StatisticsSection from '@/features/home/components/StatisticsSection';
 import HeroBackground from '@/features/home/components/HeroBackground';
+import ParticleWaveSphere from '@/features/home/components/ParticleWaveSphere';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function HeroSection() {
   return (
-    <section className="relative overflow-hidden border-b border-slate-200 bg-white pb-14 pt-8 sm:pb-16 sm:pt-10">
+    <section className="relative overflow-hidden border-b border-slate-200 bg-white pb-12 pt-8 sm:pb-16 sm:pt-10">
       <HeroBackground />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-12">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
           <HeroStagger className="lg:col-span-7">
             <HeroItem>
               <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs">
@@ -32,7 +32,7 @@ export default function HeroSection() {
             </HeroItem>
 
             <HeroItem>
-              <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
                 We design and engineer custom web applications, business portals, cloud
                 infrastructure, and workflow automation—delivered with clean code and predictable
                 timelines.
@@ -43,7 +43,7 @@ export default function HeroSection() {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <MagneticButton>
                   <Link
-                    href={WEBSITE_ROUTES.contactUs}
+                    href="/#contact"
                     className="group inline-flex items-center gap-2 rounded-lg bg-[#e8533d] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-[#d6432e]"
                   >
                     <span>Let&apos;s Talk</span>
@@ -81,53 +81,7 @@ export default function HeroSection() {
 
           <HeroStagger className="lg:col-span-5" staggerDelay={0.1}>
             <HeroItem>
-              <InteractiveCard className="rounded-2xl border border-slate-200 bg-white p-6 shadow-md sm:p-7">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Core Delivery Capabilities
-                    </h2>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      One accountable team from architecture to launch.
-                    </p>
-                  </div>
-                  <span className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-700">
-                    End-to-End
-                  </span>
-                </div>
-
-                <div className="mt-5 space-y-3 text-sm">
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 transition hover:border-[#3b8fd4]/50 hover:bg-white">
-                    <div>
-                      <div className="font-semibold text-slate-900">Web, Mobile &amp; Portals</div>
-                      <div className="text-xs text-slate-500">Custom UI, APIs &amp; Dashboards</div>
-                    </div>
-                    <span className="rounded-md bg-[#3b8fd4]/10 px-2.5 py-1 text-xs font-semibold text-[#2b7bba]">
-                      Next.js / Node
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 transition hover:border-[#e8533d]/50 hover:bg-white">
-                    <div>
-                      <div className="font-semibold text-slate-900">Workflow Automation</div>
-                      <div className="text-xs text-slate-500">Lead Capture &amp; Instant Alerts</div>
-                    </div>
-                    <span className="rounded-md bg-[#e8533d]/10 px-2.5 py-1 text-xs font-semibold text-[#e8533d]">
-                      WhatsApp &amp; CRM
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3.5 transition hover:border-slate-300 hover:bg-white">
-                    <div>
-                      <div className="font-semibold text-slate-900">Cloud, DevOps &amp; SEO</div>
-                      <div className="text-xs text-slate-500">CI/CD, Security &amp; Speed</div>
-                    </div>
-                    <span className="rounded-md bg-slate-200/70 px-2.5 py-1 text-xs font-semibold text-slate-700">
-                      AWS / Managed
-                    </span>
-                  </div>
-                </div>
-              </InteractiveCard>
+              <ParticleWaveSphere />
             </HeroItem>
           </HeroStagger>
         </div>

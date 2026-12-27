@@ -4,7 +4,7 @@ import ContactInformation from '@/features/contact-us/components/ContactInformat
 
 export default function ContactPreview() {
   return (
-    <section id="contact" className="relative overflow-hidden bg-white py-14 sm:py-20">
+    <section id="contact" className="relative scroll-mt-20 overflow-hidden bg-white py-14 sm:py-20">
       <SectionGridBackdrop />
       <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8">
         <div className="flex flex-col justify-center">
