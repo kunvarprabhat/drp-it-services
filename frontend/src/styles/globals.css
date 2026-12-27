@@ -14,10 +14,36 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+  overflow-x: clip;
+}
+
 body {
   background: var(--color-surface);
   color: var(--color-text);
   font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Sleek Thin Scrollbar (Chrome, Edge, Safari) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
 }
 
 /* Reusable Corporate Surface & Elevation Patterns */
