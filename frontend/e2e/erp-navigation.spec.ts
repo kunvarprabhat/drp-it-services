@@ -33,8 +33,8 @@ test.describe('ERP Navigation & Public Website Regression', () => {
       'Requires dedicated test credentials via E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD.'
     );
 
-    const { consoleErrors, failedRequests } = trackConsoleAndNetworkErrors(page);
     await loginAs(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
+    const { consoleErrors, failedRequests } = trackConsoleAndNetworkErrors(page);
 
     const navTargets = [
       { label: /organization/i, url: /\/erp\/organization/, heading: /organization/i },

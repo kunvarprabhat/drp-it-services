@@ -95,8 +95,9 @@ test.describe('ERP Authentication & Route Protection', () => {
     await expect(page).toHaveURL(/\/erp\/?$/);
     await expect(page.getByText(E2E_ADMIN_EMAIL)).toBeVisible();
 
-    // Logout clears session and blocks protected routes
-    await page.getByRole('button', { name: /log out|sign out/i }).click();
+    // Logout clears session and blocks protected routes (open profile dropdown first)
+    await page.getByRole('button', { name: /company admin|erp staff/i }).click();
+    await page.getByRole('menuitem', { name: /logout|log out|sign out/i }).click();
     await expect(page).toHaveURL(/\/erp\/login/);
 
     await page.goto('/erp/employees');

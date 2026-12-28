@@ -20,6 +20,7 @@ test.describe('ERP CRUD, Search, Filters & Settings Workflows (Test DB Only)', (
     const code = `E2E${Date.now().toString().slice(-4)}`;
     await loginAs(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
     await page.goto('/erp/organization');
+    await page.getByRole('tab', { name: /branches/i }).or(page.getByRole('button', { name: /^branches$/i })).first().click();
 
     await page.getByRole('button', { name: /\+ add branch/i }).click();
     await page.getByLabel(/branch code/i).fill(code);
@@ -41,8 +42,8 @@ test.describe('ERP CRUD, Search, Filters & Settings Workflows (Test DB Only)', (
     await loginAs(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
     await page.goto('/erp/settings');
 
-    await page.getByLabel(/current password/i).fill('CurrentPass#1');
-    await page.getByLabel(/^new password$/i).fill('NewStrongPass#2');
+    await page.locator('#settings-current-pw').fill('CurrentPass#1');
+    await page.locator('#settings-new-pw').fill('NewStrongPass#2');
     await page.getByLabel(/confirm new password/i).fill('MismatchPass#3');
     await page.getByRole('button', { name: /update password/i }).click();
 
