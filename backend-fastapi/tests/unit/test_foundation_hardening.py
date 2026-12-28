@@ -27,7 +27,10 @@ from drp.shared.middleware.rate_limit import (
 )
 
 
-def test_production_config_rejects_default_or_short_jwt_secret():
+def test_production_config_rejects_default_or_short_jwt_secret(monkeypatch):
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
     with pytest.raises(ValidationError, match="JWT_SECRET_KEY"):
         Settings(
             _env_file=None,
@@ -44,7 +47,10 @@ def test_production_config_rejects_default_or_short_jwt_secret():
         )
 
 
-def test_production_config_rejects_empty_database_url():
+def test_production_config_rejects_empty_database_url(monkeypatch):
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
     with pytest.raises(ValidationError, match="DATABASE_URL"):
         Settings(
             _env_file=None,
@@ -54,7 +60,10 @@ def test_production_config_rejects_empty_database_url():
         )
 
 
-def test_production_config_accepts_valid_settings_and_preserves_dev():
+def test_production_config_accepts_valid_settings_and_preserves_dev(monkeypatch):
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
     prod = Settings(
         _env_file=None,
         environment="production",
