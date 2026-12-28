@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '@/features/erp/auth/AuthContext';
 import ErpEmptyState from '@/features/erp/components/ErpEmptyState';
 import {
@@ -45,6 +46,7 @@ function StatSkeleton() {
 }
 
 export default function ErpDashboardPage() {
+  const { showToast } = useToast();
   const { user, activeBranchId, branches, hasAnyPermission } = useAuth();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -62,6 +64,7 @@ export default function ErpDashboardPage() {
       });
       if (seq === requestSeqRef.current) {
         setData(result);
+        showToast('Dashboard refreshed.', 'info');
       }
     } finally {
       if (seq === requestSeqRef.current) {
@@ -69,7 +72,7 @@ export default function ErpDashboardPage() {
         setRefreshing(false);
       }
     }
-  }, [user, activeBranchId]);
+  }, [user, activeBranchId, showToast]);
 
   useEffect(() => {
     if (!user) return;
@@ -88,7 +91,7 @@ export default function ErpDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [user, activeBranchId]);
+  }, [user, activeBranchId, showToast]);
 
   const activeBranchObj = branches.find((b) => b.id === activeBranchId);
   const branchBadge = activeBranchObj

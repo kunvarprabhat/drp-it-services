@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { ToastProvider } from '@/components/ui/ToastProvider';
 import { AuthProvider } from '@/features/erp/auth/AuthContext';
 import ErpAuthGuard from '@/features/erp/auth/ErpAuthGuard';
 import ErpLayout from '@/layouts/ErpLayout';
@@ -18,10 +19,12 @@ export const metadata: Metadata = {
 
 export default function ErpRootLayout({ children }: { children: ReactNode }) {
   return (
-    <AuthProvider>
-      <ErpAuthGuard>
-        <ErpLayout>{children}</ErpLayout>
-      </ErpAuthGuard>
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <ErpAuthGuard>
+          <ErpLayout>{children}</ErpLayout>
+        </ErpAuthGuard>
+      </AuthProvider>
+    </ToastProvider>
   );
 }

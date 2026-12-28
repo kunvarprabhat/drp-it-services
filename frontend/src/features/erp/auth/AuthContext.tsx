@@ -9,7 +9,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { setErpAuthFailureHandler } from '@/features/erp/api/erpClient';
+import { useToast } from '@/components/ui/ToastProvider';
+import {
+  setErpApiErrorHandler,
+  setErpAuthFailureHandler,
+} from '@/features/erp/api/erpClient';
 import {
   fetchAuthorizedBranches,
   fetchMeRequest,
@@ -50,6 +54,7 @@ function deriveFallbackBranches(me: AuthMe): ErpBranchOption[] {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { showToast } = useToast();
   const [user, setUser] = useState<AuthMe | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [branches, setBranches] = useState<ErpBranchOption[]>([]);
@@ -94,9 +99,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setErpAuthFailureHandler(clearSessionState);
-    return () => setErpAuthFailureHandler(null);
-  }, [clearSessionState]);
+    setErpAuthFailureHandler(() => {
+      clearSessionState();
+      showToast('Session expired. Please sign in again.', 'error');
+    });
+    setErpApiErrorHandler((msg) => showToast(msg, 'error'));
+    return () => {
+      setErpAuthFailureHandler(null);
+      setErpApiErrorHandler(null);
+    };
+  }, [clearSessionState, showToast]);
 
   useEffect(() => {
     let mounted = true;
@@ -127,8 +139,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const me = await loginRequest(credentials);
       setUser(me);
       await hydrateBranches(me);
+      showToast('Signed in to DRP IT Services ERP.', 'success');
     },
-    [hydrateBranches]
+    [hydrateBranches, showToast]
   );
 
   const logout = useCallback(async () => {
@@ -136,8 +149,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await logoutRequest();
     } finally {
       clearSessionState();
+      showToast('Signed out successfully.', 'info');
     }
-  }, [clearSessionState]);
+  }, [clearSessionState, showToast]);
+
+  const handleSetActiveBranchId = useCallback(
+    (branchId: string | null) => {
+      setActiveBranchId(branchId);
+      const found = branches.find((b) => b.id === branchId);
+      if (found) {
+        showToast(`Active branch: ${found.code} — ${found.name}`, 'info');
+      }
+    },
+    [branches, showToast]
+  );
 
   const refreshUser = useCallback(async () => {
     const me = await fetchMeRequest();
@@ -171,7 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading,
       branches,
       activeBranchId,
-      setActiveBranchId,
+      setActiveBranchId: handleSetActiveBranchId,
       login,
       logout,
       refreshUser,
@@ -183,6 +208,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading,
       branches,
       activeBranchId,
+      handleSetActiveBranchId,
       login,
       logout,
       refreshUser,

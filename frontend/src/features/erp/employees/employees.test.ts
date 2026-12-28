@@ -73,6 +73,20 @@ test('employee validation enforces required fields, email format, self-manager c
   assert.ok(createErrors.joining_date);
   assert.ok(createErrors.primary_branch_id);
 
+  // employee_code is optional for backend auto-generation
+  const autoCodeErrors = validateEmployeeInput(
+    {
+      employee_code: '',
+      first_name: 'Aarav',
+      last_name: 'Sharma',
+      phone: '+919876543210',
+      joining_date: '2026-01-15',
+      primary_branch_id: 'b-1',
+    },
+    true
+  );
+  assert.equal(autoCodeErrors.employee_code, undefined);
+
   const selfManagerErrors = validateEmployeeInput(
     {
       first_name: 'Aarav',

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
@@ -29,6 +30,7 @@ const INPUT_CLASS =
   'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#2b7bba] focus:outline-none focus:ring-2 focus:ring-[#2b7bba]/15';
 
 export default function ErpRolesPage() {
+  const { showToast } = useToast();
   const { user: currentUser, hasPermission, refreshUser } = useAuth();
   const canManageRoles = hasPermission('roles:manage');
 
@@ -152,6 +154,7 @@ export default function ErpRolesPage() {
         scope_type: scopeType,
         description: description.trim() || null,
       });
+      showToast('Role created successfully.', 'success');
       setShowCreate(false);
       setCode('');
       setName('');
@@ -189,6 +192,7 @@ export default function ErpRolesPage() {
         Array.from(selectedCodes)
       );
       setPermResult(updated);
+      showToast('Role permissions updated.', 'success');
       setPermConfirmOpen(false);
       await refreshUser();
     } catch (err) {

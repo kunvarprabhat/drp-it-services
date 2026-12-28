@@ -69,6 +69,16 @@ class InMemoryEmployeeRepository:
         email = work_email.strip().lower()
         return next((e for e in self._employees.values() if e.work_email == email), None)
 
+    async def get_next_employee_code(self, company_code: str = "DRP") -> str:
+        prefix = f"{company_code.strip().upper()}-EMP-"
+        max_num = 0
+        for emp in self._employees.values():
+            if emp.employee_code.startswith(prefix):
+                suffix = emp.employee_code[len(prefix) :]
+                if suffix.isdigit():
+                    max_num = max(max_num, int(suffix))
+        return f"{prefix}{max_num + 1:04d}"
+
     def _filter(
         self,
         *,
@@ -198,6 +208,22 @@ class SqlAlchemyEmployeeRepository:
             )
         )
         return _to_employee(row) if row is not None else None
+
+    async def get_next_employee_code(self, company_code: str = "DRP") -> str:
+        prefix = f"{company_code.strip().upper()}-EMP-"
+        rows = (
+            await self._session.scalars(
+                select(EmployeeModel.employee_code).where(
+                    EmployeeModel.employee_code.like(f"{prefix}%")
+                )
+            )
+        ).all()
+        max_num = 0
+        for code in rows:
+            suffix = code[len(prefix) :]
+            if suffix.isdigit():
+                max_num = max(max_num, int(suffix))
+        return f"{prefix}{max_num + 1:04d}"
 
     def _apply_filters(
         self,

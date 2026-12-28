@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
@@ -35,6 +36,7 @@ const SELECT_CLASS =
   'rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#2b7bba] focus:outline-none focus:ring-2 focus:ring-[#2b7bba]/15';
 
 export default function ErpEmployeesPage() {
+  const { showToast } = useToast();
   const { hasPermission, activeBranchId, branches: userBranches } = useAuth();
   const canRead = hasPermission('employees:read');
   const canCreate = hasPermission('employees:create');
@@ -254,6 +256,7 @@ export default function ErpEmployeesPage() {
 
   const handleCreate = async (payload: CreateEmployeeInput) => {
     await employeeService.createEmployee(payload, activeBranchId);
+    showToast('Employee created successfully.', 'success');
     setShowCreate(false);
     setPage(1);
     await reload();
@@ -261,6 +264,7 @@ export default function ErpEmployeesPage() {
 
   const handleUpdate = async (id: string, payload: UpdateEmployeeInput) => {
     const updated = await employeeService.updateEmployee(id, payload, activeBranchId);
+    showToast('Employee updated successfully.', 'success');
     setEditingEmployee(null);
     if (selectedEmployee?.id === id) setSelectedEmployee(updated);
     await reload();
@@ -275,6 +279,7 @@ export default function ErpEmployeesPage() {
         confirmDeactivate.id,
         activeBranchId
       );
+      showToast('Employee deactivated.', 'success');
       if (selectedEmployee?.id === updated.id) setSelectedEmployee(updated);
       setConfirmDeactivate(null);
       await reload();
@@ -292,6 +297,7 @@ export default function ErpEmployeesPage() {
     setActionError(null);
     try {
       const updated = await employeeService.reactivateEmployee(emp.id, activeBranchId);
+      showToast('Employee reactivated.', 'success');
       setSelectedEmployee(updated);
       await reload();
     } catch (err) {
@@ -307,6 +313,7 @@ export default function ErpEmployeesPage() {
       payload,
       activeBranchId
     );
+    showToast('Employee terminated.', 'info');
     setSelectedEmployee(updated);
     await reload();
   };

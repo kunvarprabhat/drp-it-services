@@ -15,10 +15,9 @@ export function validateEmployeeInput(
 ): ValidationErrors {
   const errors: ValidationErrors = {};
 
-  if (isCreate) {
-    const code = input.employee_code?.trim() ?? '';
-    if (!code) errors.employee_code = 'Employee code is required.';
-    else if (code.length < 2 || code.length > 32) {
+  if (isCreate && input.employee_code?.trim()) {
+    const code = input.employee_code.trim();
+    if (code.length < 2 || code.length > 32) {
       errors.employee_code = 'Employee code must be 2–32 characters.';
     }
   }

@@ -49,7 +49,7 @@ export interface PaginatedEmployees {
 }
 
 export interface CreateEmployeeInput {
-  employee_code: string;
+  employee_code?: string | null;
   first_name: string;
   middle_name?: string | null;
   last_name: string;

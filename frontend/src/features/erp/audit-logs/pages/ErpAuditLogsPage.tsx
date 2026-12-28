@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 import { accessControlService } from '../../access-control/api/accessControlService';
 import type { ErpUser } from '../../access-control/types/accessControl.types';
 import { useAuth } from '../../auth/AuthContext';
@@ -23,6 +24,7 @@ const CONTROL_CLASS =
   'rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 placeholder:text-slate-400 focus:border-[#2b7bba] focus:outline-none focus:ring-2 focus:ring-[#2b7bba]/15';
 
 export default function ErpAuditLogsPage() {
+  const { showToast } = useToast();
   const { hasPermission, activeBranchId, branches: userBranches } = useAuth();
   const canRead = hasPermission('audit:read');
   const canReadUsers = hasPermission('users:read');
@@ -68,7 +70,10 @@ export default function ErpAuditLogsPage() {
         dateTo: dateTo || null,
         activeBranchId,
       });
-      if (seq === seqRef.current) setListData(res);
+      if (seq === seqRef.current) {
+        setListData(res);
+        showToast('Audit logs refreshed.', 'info');
+      }
     } catch (err) {
       if (seq === seqRef.current) {
         setError(err instanceof Error ? err.message : 'Failed to load audit logs.');
@@ -86,6 +91,7 @@ export default function ErpAuditLogsPage() {
     dateFrom,
     dateTo,
     activeBranchId,
+    showToast,
   ]);
 
   useEffect(() => {
@@ -130,6 +136,7 @@ export default function ErpAuditLogsPage() {
     dateFrom,
     dateTo,
     activeBranchId,
+    showToast,
   ]);
 
   useEffect(() => {

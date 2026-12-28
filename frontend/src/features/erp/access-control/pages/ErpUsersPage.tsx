@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
@@ -40,6 +41,7 @@ const INPUT_CLASS =
   'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#2b7bba] focus:outline-none focus:ring-2 focus:ring-[#2b7bba]/15';
 
 export default function ErpUsersPage() {
+  const { showToast } = useToast();
   const { user: currentUser, hasPermission, refreshUser, activeBranchId } = useAuth();
   const canRead = hasPermission('users:read');
   const canManageUsers = hasPermission('users:manage');
@@ -218,6 +220,7 @@ export default function ErpUsersPage() {
         employee_id: employeeId || null,
         is_company_admin: Boolean(currentUser?.is_company_admin && isCompanyAdmin),
       });
+      showToast('User account created successfully.', 'success');
       setShowCreate(false);
       setEmail('');
       setPassword('');
@@ -239,6 +242,10 @@ export default function ErpUsersPage() {
       const updated = await accessControlService.updateUserStatus(
         statusTarget.id,
         !statusTarget.is_active
+      );
+      showToast(
+        updated.is_active ? 'User activated.' : 'User deactivated.',
+        'success'
       );
       if (selectedUser?.id === updated.id) setSelectedUser(updated);
       setStatusTarget(null);
@@ -279,6 +286,7 @@ export default function ErpUsersPage() {
     try {
       const result = await accessControlService.assignUserRoles(selectedUser.id, roleRows);
       setSavedRoles(result);
+      showToast('User role assignments updated.', 'success');
       if (selectedUser.id === currentUser?.user_id) {
         await refreshUser();
       }
@@ -304,6 +312,7 @@ export default function ErpUsersPage() {
         branchRows
       );
       setSavedBranches(result);
+      showToast('User branch access updated.', 'success');
       if (selectedUser.id === currentUser?.user_id) {
         await refreshUser();
       }

@@ -11,12 +11,12 @@ from drp.modules.employees.domain.entities.employee import (
 
 @dataclass(frozen=True, slots=True)
 class CreateEmployeeCommand:
-    employee_code: str
     first_name: str
     last_name: str
     phone: str
     joining_date: date
     primary_branch_id: UUID
+    employee_code: str | None = None
     middle_name: str | None = None
     work_email: str | None = None
     personal_email: str | None = None

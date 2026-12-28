@@ -7,6 +7,7 @@ from drp.modules.access_control.presentation.routes import rbac_router
 from drp.modules.audit.presentation.routes import audit_router
 from drp.modules.auth.presentation.routes import auth_router, users_router
 from drp.modules.employees.presentation.routes import employees_router
+from drp.modules.geography.presentation.routes import geography_router
 from drp.modules.organization.presentation.routes import organization_router
 from drp.modules.website.presentation.routes import public_router as website_public_router
 
@@ -41,3 +42,6 @@ api_v1_router.include_router(employees_router)
 
 # Audit ERP endpoints
 api_v1_router.include_router(audit_router)
+
+# Geography master endpoints (Country, State, City)
+api_v1_router.include_router(geography_router)

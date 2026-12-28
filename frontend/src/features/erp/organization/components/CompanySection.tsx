@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
 import ErpEmptyState from '../../components/ErpEmptyState';
 import ErpErrorState from '../../components/ErpErrorState';
@@ -20,6 +21,7 @@ const INPUT_CLASS =
   'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#2b7bba] focus:outline-none focus:ring-2 focus:ring-[#2b7bba]/15';
 
 export default function CompanySection() {
+  const { showToast } = useToast();
   const { hasPermission } = useAuth();
   const canRead = hasPermission('company:read');
   const canUpdate = hasPermission('company:update');
@@ -122,6 +124,7 @@ export default function CompanySection() {
       setCompany(updated);
       setEditing(false);
       setSavedNotice('Company profile updated.');
+      showToast('Company profile updated.', 'success');
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : 'Failed to update company.');
     } finally {

@@ -98,9 +98,16 @@ class CreateEmployeeUseCase:
             if company is None:
                 raise NotFoundError("Company profile must be initialized first.")
 
+            raw_code = command.employee_code.strip() if command.employee_code else ""
+            resolved_code = (
+                raw_code
+                if raw_code
+                else await self._emp_repo.get_next_employee_code(company.code)
+            )
+
             employee = Employee.create(
                 company_id=company.id,
-                employee_code=command.employee_code,
+                employee_code=resolved_code,
                 first_name=command.first_name,
                 middle_name=command.middle_name,
                 last_name=command.last_name,

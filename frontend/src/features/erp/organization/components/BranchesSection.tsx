@@ -1,12 +1,14 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
 import ErpEmptyState from '../../components/ErpEmptyState';
 import ErpErrorState from '../../components/ErpErrorState';
 import ErpFormField from '../../components/ErpFormField';
+import GeographyFields from '../../geography/components/GeographyFields';
 import { ErpBuildingIcon } from '../../components/ErpIcons';
 import ErpLoadingState from '../../components/ErpLoadingState';
 import ErpPagination from '../../components/ErpPagination';
@@ -57,6 +59,7 @@ const EMPTY_FORM: BranchFormState = {
 };
 
 export default function BranchesSection() {
+  const { showToast } = useToast();
   const { hasPermission, refreshUser } = useAuth();
   const canRead = hasPermission('branches:read');
   const canCreate = hasPermission('branches:create');
@@ -168,6 +171,7 @@ export default function BranchesSection() {
           timezone: form.timezone.trim(),
         };
         await organizationService.createBranch(payload);
+        showToast('Branch created successfully.', 'success');
       } else if (editingBranch) {
         const payload: UpdateBranchInput = {
           name: form.name.trim(),
@@ -182,6 +186,7 @@ export default function BranchesSection() {
           timezone: form.timezone.trim(),
         };
         await organizationService.updateBranch(editingBranch.id, payload);
+        showToast('Branch updated successfully.', 'success');
       }
       closeForm();
       await Promise.all([reload(), refreshUser()]);
@@ -197,6 +202,7 @@ export default function BranchesSection() {
     setDeactivating(true);
     try {
       await organizationService.deactivateBranch(confirmDeactivate.id);
+      showToast('Branch deactivated.', 'success');
       setConfirmDeactivate(null);
       await Promise.all([reload(), refreshUser()]);
     } catch (err) {
@@ -371,33 +377,15 @@ export default function BranchesSection() {
                 className={INPUT_CLASS}
               />
             </ErpFormField>
-            <ErpFormField id="br-city" label="City">
-              <input
-                id="br-city"
-                type="text"
-                value={form.city}
-                onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-                className={INPUT_CLASS}
-              />
-            </ErpFormField>
-            <ErpFormField id="br-state" label="State">
-              <input
-                id="br-state"
-                type="text"
-                value={form.state}
-                onChange={(e) => setForm((f) => ({ ...f, state: e.target.value }))}
-                className={INPUT_CLASS}
-              />
-            </ErpFormField>
-            <ErpFormField id="br-country" label="Country">
-              <input
-                id="br-country"
-                type="text"
-                value={form.country}
-                onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))}
-                className={INPUT_CLASS}
-              />
-            </ErpFormField>
+            <GeographyFields
+              idPrefix="br"
+              country={form.country}
+              state={form.state}
+              city={form.city}
+              onChangeCountry={(val) => setForm((f) => ({ ...f, country: val }))}
+              onChangeState={(val) => setForm((f) => ({ ...f, state: val }))}
+              onChangeCity={(val) => setForm((f) => ({ ...f, city: val }))}
+            />
             <ErpFormField id="br-postal" label="Postal Code">
               <input
                 id="br-postal"

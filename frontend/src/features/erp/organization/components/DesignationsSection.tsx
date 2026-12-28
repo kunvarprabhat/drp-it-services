@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
@@ -29,6 +30,7 @@ const INPUT_CLASS =
   'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#2b7bba] focus:outline-none focus:ring-2 focus:ring-[#2b7bba]/15';
 
 export default function DesignationsSection() {
+  const { showToast } = useToast();
   const { hasPermission } = useAuth();
   const canRead = hasPermission('designations:read');
   const canManage = hasPermission('designations:manage');
@@ -124,12 +126,14 @@ export default function DesignationsSection() {
           level: parsedLevel,
         };
         await organizationService.createDesignation(payload);
+        showToast('Designation created successfully.', 'success');
       } else if (editing) {
         const payload: UpdateDesignationInput = {
           title: title.trim(),
           level: parsedLevel,
         };
         await organizationService.updateDesignation(editing.id, payload);
+        showToast('Designation updated successfully.', 'success');
       }
       closeForm();
       await reload();
@@ -145,6 +149,7 @@ export default function DesignationsSection() {
     setDeactivating(true);
     try {
       await organizationService.deactivateDesignation(confirmDeactivate.id);
+      showToast('Designation deactivated.', 'success');
       setConfirmDeactivate(null);
       await reload();
     } catch (err) {

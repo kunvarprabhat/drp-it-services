@@ -51,7 +51,7 @@ class EmployeeResponse(BaseModel):
 
 
 class CreateEmployeeRequest(BaseModel):
-    employee_code: str = Field(..., min_length=2, max_length=32)
+    employee_code: str | None = Field(default=None, min_length=2, max_length=32)
     first_name: str = Field(..., min_length=1, max_length=80)
     middle_name: str | None = Field(default=None, max_length=80)
     last_name: str = Field(..., min_length=1, max_length=80)

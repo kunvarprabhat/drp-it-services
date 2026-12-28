@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
@@ -37,6 +38,7 @@ interface DeptFormState {
 }
 
 export default function DepartmentsSection() {
+  const { showToast } = useToast();
   const { hasPermission, activeBranchId } = useAuth();
   const canRead = hasPermission('departments:read');
   const canManage = hasPermission('departments:manage');
@@ -182,6 +184,7 @@ export default function DepartmentsSection() {
           parent_department_id: form.parent_department_id || null,
         };
         await organizationService.createDepartment(payload, activeBranchId);
+        showToast('Department created successfully.', 'success');
       } else if (editingDept) {
         const payload: UpdateDepartmentInput = {
           name: form.name.trim(),
@@ -197,6 +200,7 @@ export default function DepartmentsSection() {
           payload,
           activeBranchId
         );
+        showToast('Department updated successfully.', 'success');
       }
       closeForm();
       await reload();
@@ -215,6 +219,7 @@ export default function DepartmentsSection() {
         confirmDeactivate.id,
         activeBranchId
       );
+      showToast('Department deactivated.', 'success');
       setConfirmDeactivate(null);
       await reload();
     } catch (err) {

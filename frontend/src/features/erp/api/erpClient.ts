@@ -6,14 +6,20 @@ export interface ErpRequestOptions extends RequestInit {
   timeoutMs?: number;
   branchId?: string | null;
   skipAuth?: boolean;
+  suppressErrorToast?: boolean;
   _retried?: boolean;
 }
 
 let _refreshInFlight: Promise<string | null> | null = null;
 let _onAuthFailure: (() => void) | null = null;
+let _onApiError: ((message: string) => void) | null = null;
 
 export function setErpAuthFailureHandler(handler: (() => void) | null): void {
   _onAuthFailure = handler;
+}
+
+export function setErpApiErrorHandler(handler: ((message: string) => void) | null): void {
+  _onApiError = handler;
 }
 
 function parseErrorMessage(body: unknown, status: number): string {
@@ -78,6 +84,7 @@ export async function erpFetch<T>(
     timeoutMs = 8000,
     branchId,
     skipAuth = false,
+    suppressErrorToast = false,
     _retried = false,
     headers: customHeaders,
     ...fetchInit
@@ -118,7 +125,9 @@ export async function erpFetch<T>(
 
     if (!res.ok) {
       const errBody = await res.json().catch(() => ({}));
-      throw new ApiError(parseErrorMessage(errBody, res.status), res.status);
+      const msg = parseErrorMessage(errBody, res.status);
+      if (!suppressErrorToast) _onApiError?.(msg);
+      throw new ApiError(msg, res.status);
     }
 
     return (await res.json()) as T;
@@ -127,6 +136,9 @@ export async function erpFetch<T>(
     if (err instanceof ApiError) {
       throw err;
     }
-    throw err instanceof Error ? err : new Error('Network request failed');
+    const networkErr =
+      err instanceof Error ? err : new Error('Network request failed');
+    if (!suppressErrorToast) _onApiError?.(networkErr.message);
+    throw networkErr;
   }
 }

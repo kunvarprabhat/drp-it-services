@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import ErpErrorState from '../../components/ErpErrorState';
 import ErpFormField from '../../components/ErpFormField';
+import GeographyFields from '../../geography/components/GeographyFields';
 import type {
   Branch,
   Department,
@@ -160,7 +161,7 @@ export default function EmployeeForm({
     try {
       if (isCreate) {
         await onSubmitCreate({
-          employee_code: employeeCode.trim(),
+          employee_code: employeeCode.trim() || null,
           first_name: firstName.trim(),
           middle_name: middleName.trim() || null,
           last_name: lastName.trim(),
@@ -263,8 +264,8 @@ export default function EmployeeForm({
           {isCreate && (
             <ErpFormField
               id="emp-code"
-              label="Employee Code"
-              required
+              label="Employee Code (Auto)"
+              hint="Leave blank to auto-generate (e.g. DRP-EMP-0001)."
               error={fieldErrors.employee_code}
             >
               <input
@@ -272,7 +273,7 @@ export default function EmployeeForm({
                 type="text"
                 value={employeeCode}
                 onChange={(e) => setEmployeeCode(e.target.value)}
-                placeholder="e.g. DRP-EMP-010"
+                placeholder="Auto-generated (e.g. DRP-EMP-0001)"
                 className={INPUT_CLASS}
               />
             </ErpFormField>
@@ -395,33 +396,15 @@ export default function EmployeeForm({
               className={INPUT_CLASS}
             />
           </ErpFormField>
-          <ErpFormField id="emp-city" label="City">
-            <input
-              id="emp-city"
-              type="text"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className={INPUT_CLASS}
-            />
-          </ErpFormField>
-          <ErpFormField id="emp-state" label="State">
-            <input
-              id="emp-state"
-              type="text"
-              value={stateVal}
-              onChange={(e) => setStateVal(e.target.value)}
-              className={INPUT_CLASS}
-            />
-          </ErpFormField>
-          <ErpFormField id="emp-country" label="Country">
-            <input
-              id="emp-country"
-              type="text"
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              className={INPUT_CLASS}
-            />
-          </ErpFormField>
+          <GeographyFields
+            idPrefix="emp"
+            country={country}
+            state={stateVal}
+            city={city}
+            onChangeCountry={setCountry}
+            onChangeState={setStateVal}
+            onChangeCity={setCity}
+          />
           <ErpFormField id="emp-postal" label="Postal Code">
             <input
               id="emp-postal"
