@@ -18,7 +18,7 @@ _session_factory: async_sessionmaker[AsyncSession] | None = None
 
 def _build_connect_args(database_url: str) -> dict[str, Any]:
     """Build asyncpg connect_args for Supabase/Neon cloud PostgreSQL."""
-    args: dict[str, Any] = {}
+    args: dict[str, Any] = {"timeout": 15}
     lowered = database_url.lower()
     if "supabase." in lowered or "neon.tech" in lowered:
         args["ssl"] = "require"
@@ -42,12 +42,13 @@ def get_engine() -> AsyncEngine | None:
     if not settings.is_database_configured:
         return None
     if _engine is None:
+        use_null_pool = should_use_null_pool()
         engine_kwargs: dict[str, Any] = {
-            "pool_pre_ping": True,
+            "pool_pre_ping": not use_null_pool,
             "echo": settings.environment == "development",
             "connect_args": _build_connect_args(settings.database_url),
         }
-        if should_use_null_pool():
+        if use_null_pool:
             engine_kwargs["poolclass"] = NullPool
         else:
             engine_kwargs["pool_size"] = settings.db_pool_size

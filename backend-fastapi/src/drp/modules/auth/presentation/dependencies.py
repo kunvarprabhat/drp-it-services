@@ -59,7 +59,7 @@ _in_memory_auth_repo = InMemoryAuthRepository()
 _in_memory_rbac_repo = InMemoryAccessControlRepository()
 
 
-def get_auth_uow() -> UnitOfWork:
+async def get_auth_uow() -> AsyncGenerator[UnitOfWork, None]:
     session_factory = get_session_factory()
     if session_factory is None:
         if settings.is_production:
@@ -67,8 +67,10 @@ def get_auth_uow() -> UnitOfWork:
                 "Database connection is not configured for production.",
                 details={"code": "DATABASE_UNAVAILABLE"},
             )
-        return InMemoryUnitOfWork()
-    return SqlAlchemyUnitOfWork(session_factory())
+        yield InMemoryUnitOfWork()
+        return
+    async with session_factory() as session:
+        yield SqlAlchemyUnitOfWork(session)
 
 
 def get_auth_repository(uow: UnitOfWork = Depends(get_auth_uow)) -> AuthRepository:
@@ -113,6 +115,7 @@ def get_auth_org_repository(
 
 async def get_current_principal(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+    auth_uow: UnitOfWork = Depends(get_auth_uow),
     auth_repo: AuthRepository = Depends(get_auth_repository),
     rbac_repo: AccessControlRepository = Depends(get_auth_rbac_repository),
 ) -> AsyncGenerator[AuthPrincipal, None]:
@@ -168,6 +171,8 @@ async def get_current_principal(
         default_branch_id=default_branch,
         is_company_wide=is_company_wide,
     )
+    if isinstance(auth_uow, SqlAlchemyUnitOfWork):
+        await auth_uow.session.close()
     token = set_actor_id(user.id)
     try:
         yield principal
