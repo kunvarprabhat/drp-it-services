@@ -1,4 +1,4 @@
-import time
+from uuid import uuid4
 
 from drp.modules.website.application.dto.inquiry_dto import (
     InquiryResultDTO,
@@ -24,7 +24,7 @@ class SubmitInquiryUseCase:
 
     async def execute(self, command: SubmitInquiryCommand) -> InquiryResultDTO:
         inquiry = ContactInquiry.create(
-            inquiry_id=f"INQ-{int(time.time() * 1000)}",
+            inquiry_id=f"INQ-{uuid4().hex[:16].upper()}",
             name=command.name,
             email=command.email,
             phone=command.phone,

@@ -1,3 +1,5 @@
+import html
+
 import httpx
 
 from drp.core.config import settings
@@ -7,8 +9,27 @@ from drp.modules.website.domain.entities.inquiry import ContactInquiry
 logger = get_logger("drp.website.alerts")
 
 
+def _esc(value: str | None, fallback: str = "N/A") -> str:
+    return html.escape(value if value is not None else fallback, quote=True)
+
+
 class ResendLeadAlertService:
     """Async Resend email & webhook notification service for incoming leads."""
+
+    @staticmethod
+    def build_html_body(inquiry: ContactInquiry) -> str:
+        safe_message = _esc(inquiry.message, "").replace("\n", "<br/>")
+        return (
+            "<h2>New Inquiry on drpits.com</h2>"
+            f"<p><strong>Ref:</strong> {_esc(inquiry.id)}</p>"
+            f"<p><strong>Name:</strong> {_esc(inquiry.name)}</p>"
+            f"<p><strong>Email:</strong> {_esc(inquiry.email)}</p>"
+            f"<p><strong>Phone:</strong> {_esc(inquiry.phone)}</p>"
+            f"<p><strong>Company:</strong> {_esc(inquiry.company)}</p>"
+            f"<p><strong>Service:</strong> {_esc(inquiry.service)}</p>"
+            f"<p><strong>Budget:</strong> {_esc(inquiry.budget, 'Not specified')}</p>"
+            f"<p><strong>Message:</strong><br/>{safe_message}</p>"
+        )
 
     async def notify_new_inquiry(self, inquiry: ContactInquiry) -> None:
         if not settings.resend_api_key and not settings.lead_webhook_url:
@@ -29,18 +50,7 @@ class ResendLeadAlertService:
                             "subject": (
                                 f"New DRP IT Services Lead: {inquiry.name} ({inquiry.service})"
                             ),
-                            "html": (
-                                "<h2>New Inquiry on drpits.com</h2>"
-                                f"<p><strong>Ref:</strong> {inquiry.id}</p>"
-                                f"<p><strong>Name:</strong> {inquiry.name}</p>"
-                                f"<p><strong>Email:</strong> {inquiry.email}</p>"
-                                f"<p><strong>Phone:</strong> {inquiry.phone or 'N/A'}</p>"
-                                f"<p><strong>Company:</strong> {inquiry.company or 'N/A'}</p>"
-                                f"<p><strong>Service:</strong> {inquiry.service}</p>"
-                                f"<p><strong>Budget:</strong> "
-                                f"{inquiry.budget or 'Not specified'}</p>"
-                                f"<p><strong>Message:</strong><br/>{inquiry.message}</p>"
-                            ),
+                            "html": self.build_html_body(inquiry),
                         },
                     )
                 except httpx.HTTPError as exc:

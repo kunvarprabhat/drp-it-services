@@ -1,6 +1,7 @@
 from collections.abc import AsyncGenerator
 from typing import Any
 
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -45,17 +46,39 @@ def get_engine() -> AsyncEngine | None:
     return _engine
 
 
+def _mark_session_writes(session: AsyncSession) -> None:
+    """Track whether ORM writes/flushes occurred in the current session."""
+    session.info["_has_writes"] = False
+
+    @event.listens_for(session.sync_session, "after_flush")
+    def _on_after_flush(sync_session, _flush_context) -> None:
+        sync_session.info["_has_writes"] = True
+
+
+def _session_has_writes(session: AsyncSession) -> bool:
+    return bool(
+        session.info.get("_has_writes")
+        or session.new
+        or session.dirty
+        or session.deleted
+    )
+
+
 async def get_db_session() -> AsyncGenerator[AsyncSession | None, None]:
-    """Yield an AsyncSession with transaction rollback safety, or None if DB is unconfigured."""
+    """Yield an AsyncSession, committing only when writes occurred."""
     get_engine()
     if _session_factory is None:
         yield None
         return
 
     async with _session_factory() as session:
+        _mark_session_writes(session)
         try:
             yield session
-            await session.commit()
+            if _session_has_writes(session):
+                await session.commit()
+            elif session.in_transaction():
+                await session.rollback()
         except Exception:
             await session.rollback()
             raise

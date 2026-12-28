@@ -11,6 +11,7 @@ from drp.shared.middleware.security_headers import SecurityHeadersMiddleware
 
 def create_application() -> FastAPI:
     """Create and configure the DRP IT Services FastAPI application."""
+    settings.validate_production_readiness()
     configure_logging()
 
     application = FastAPI(

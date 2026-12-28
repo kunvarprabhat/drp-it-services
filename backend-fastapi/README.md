@@ -26,3 +26,10 @@ pytest -v
 ```bash
 docker compose up --build
 ```
+
+## Production Security Notes
+
+When `ENVIRONMENT=production`:
+- `JWT_SECRET_KEY` must be set to a strong secret of at least 32 characters (the default placeholder is rejected on startup).
+- `DATABASE_URL` must be configured (the in-memory repository fallback is disabled in production).
+- Set `TRUST_PROXY_HEADERS=true` only when running behind a trusted reverse proxy (such as Vercel or Nginx) so `X-Forwarded-For` is used safely for rate limiting.
