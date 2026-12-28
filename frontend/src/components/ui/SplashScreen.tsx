@@ -3,35 +3,23 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 
-const SPLASH_SESSION_KEY = 'drp_splash_shown';
-const SHOW_DURATION_MS = 1050;
-const EXIT_DURATION_MS = 420;
+const SHOW_DURATION_MS = 950;
+const EXIT_DURATION_MS = 400;
 
 export default function SplashScreen() {
-  const [phase, setPhase] = useState<'visible' | 'exiting' | 'hidden'>('hidden');
+  const [phase, setPhase] = useState<'visible' | 'exiting' | 'hidden'>('visible');
 
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem(SPLASH_SESSION_KEY)) {
-        return;
-      }
-      sessionStorage.setItem(SPLASH_SESSION_KEY, '1');
-    } catch {
-      // Proceed even if storage is unavailable
-    }
-
     const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
     if (prefersReduced) {
-      return;
+      const immediateTimer = window.setTimeout(() => {
+        setPhase('hidden');
+      }, 0);
+      return () => window.clearTimeout(immediateTimer);
     }
-
-    // Activate on next frame to keep initial hydration clean
-    const startTimer = window.setTimeout(() => {
-      setPhase('visible');
-    }, 0);
 
     const exitTimer = window.setTimeout(() => {
       setPhase('exiting');
@@ -42,7 +30,6 @@ export default function SplashScreen() {
     }, SHOW_DURATION_MS + EXIT_DURATION_MS);
 
     return () => {
-      window.clearTimeout(startTimer);
       window.clearTimeout(exitTimer);
       window.clearTimeout(hideTimer);
     };
@@ -55,7 +42,7 @@ export default function SplashScreen() {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white transition-all duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white transition-all duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         isExiting
           ? 'pointer-events-none scale-[1.02] opacity-0'
           : 'pointer-events-auto scale-100 opacity-100'
