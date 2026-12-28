@@ -59,3 +59,27 @@ test('fetchWithRetry throws ApiError on 400 without retrying', async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test('fetchWithRetry extracts FastAPI nested error.message envelope', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(
+      JSON.stringify({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Request validation failed.' },
+      }),
+      { status: 422 }
+    );
+
+  try {
+    await assert.rejects(
+      () => fetchWithRetry('https://example.com/api', { retries: 0 }),
+      (err: unknown) =>
+        err instanceof ApiError &&
+        err.status === 422 &&
+        err.message === 'Request validation failed.'
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

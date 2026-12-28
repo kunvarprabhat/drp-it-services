@@ -1,5 +1,8 @@
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === 'production'
+    ? 'https://api.drpits.com/api/v1'
+    : 'http://127.0.0.1:8000/api/v1');
 
 export class ApiError extends Error {
   status: number;
@@ -14,6 +17,23 @@ export class ApiError extends Error {
 export interface FetchOptions extends RequestInit {
   timeoutMs?: number;
   retries?: number;
+}
+
+function extractErrorMessage(body: unknown, status: number): string {
+  if (body && typeof body === 'object') {
+    const record = body as {
+      error?: string | { message?: string };
+      detail?: string;
+      message?: string;
+    };
+    if (typeof record.error === 'string' && record.error) return record.error;
+    if (record.error && typeof record.error === 'object' && record.error.message) {
+      return record.error.message;
+    }
+    if (typeof record.detail === 'string' && record.detail) return record.detail;
+    if (typeof record.message === 'string' && record.message) return record.message;
+  }
+  return `Request failed (${status})`;
 }
 
 export async function fetchWithRetry<T>(
@@ -40,10 +60,7 @@ export async function fetchWithRetry<T>(
           continue;
         }
         const errBody = await res.json().catch(() => ({}));
-        throw new ApiError(
-          (errBody as { error?: string }).error || `Request failed (${res.status})`,
-          res.status
-        );
+        throw new ApiError(extractErrorMessage(errBody, res.status), res.status);
       }
 
       return (await res.json()) as T;
