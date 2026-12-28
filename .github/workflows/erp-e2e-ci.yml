@@ -1,0 +1,140 @@
+name: ERP CI & E2E Verification
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  erp-full-verification:
+    name: Backend, Frontend & Playwright E2E (PostgreSQL 16)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: drp_test
+          POSTGRES_PASSWORD: drp_test_password
+          POSTGRES_DB: drp_erp_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U drp_test -d drp_erp_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      ENVIRONMENT: development
+      TEST_DATABASE_URL: postgresql+asyncpg://drp_test:drp_test_password@127.0.0.1:5432/drp_erp_test
+      USE_TEST_DATABASE_URL: "true"
+      JWT_SECRET_KEY: ci-only-ephemeral-jwt-secret-key-minimum-32-chars
+      CORS_ORIGINS: http://127.0.0.1:3210,http://localhost:3210
+      E2E_BASE_URL: http://127.0.0.1:3210
+      E2E_API_URL: http://127.0.0.1:8000/api/v1
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api/v1
+      E2E_ADMIN_EMAIL: ci-admin@drpits.test
+      E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD || 'CiAdminStrong#2026!' }}
+      E2E_STAFF_EMAIL: ci-staff@drpits.test
+      E2E_STAFF_PASSWORD: ${{ secrets.E2E_STAFF_PASSWORD || 'CiStaffStrong#2026!' }}
+      E2E_ALLOW_MUTATIONS: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend dependencies
+        working-directory: backend-fastapi
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest ruff httpx
+
+      - name: Run Alembic migrations on isolated test PostgreSQL
+        working-directory: backend-fastapi
+        env:
+          PYTHONPATH: src
+        run: alembic upgrade head
+
+      - name: Seed isolated test environment
+        working-directory: backend-fastapi
+        env:
+          PYTHONPATH: src
+        run: python scripts/seed_test_env.py
+
+      - name: Run backend Ruff & Pytest (including live PostgreSQL test)
+        working-directory: backend-fastapi
+        env:
+          PYTHONPATH: src
+        run: |
+          ruff check src tests
+          pytest -q
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run frontend lint, unit tests, typecheck & build
+        working-directory: frontend
+        run: |
+          npm run lint
+          npm test
+          npx tsc --noEmit
+          npm run build
+
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Start isolated FastAPI backend & run Playwright E2E
+        env:
+          DATABASE_URL: postgresql+asyncpg://drp_test:drp_test_password@127.0.0.1:5432/drp_erp_test
+        run: |
+          cd backend-fastapi
+          PYTHONPATH=src uvicorn drp.main:app --host 127.0.0.1 --port 8000 &
+          BACKEND_PID=$!
+          trap "kill $BACKEND_PID 2>/dev/null || true" EXIT
+
+          READY=0
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/api/v1/health > /dev/null; then
+              READY=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$READY" -ne 1 ]; then
+            echo "ERROR: Isolated FastAPI backend failed health check at /api/v1/health" >&2
+            exit 1
+          fi
+
+          cd ../frontend
+          npx playwright test
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          retention-days: 7

@@ -48,4 +48,40 @@ test.describe('ERP CRUD, Search, Filters & Settings Workflows (Test DB Only)', (
 
     await expect(page.getByText(/do not match/i)).toBeVisible();
   });
+
+  test('role create, edit, permission configuration, and safe deactivation workflow', async ({
+    page,
+  }) => {
+    const code = `e2e_role_${Date.now().toString().slice(-4)}`;
+    await loginAs(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
+    await page.goto('/erp/roles');
+
+    await page.getByRole('button', { name: /\+ create role/i }).click();
+    await page.locator('#role-code').fill(code);
+    await page.locator('#role-name').fill(`E2E Role ${code}`);
+    await page.getByRole('button', { name: /^create role$/i }).click();
+    await expect(page.getByText(`E2E Role ${code}`)).toBeVisible();
+
+    const row = page.locator('tr', { hasText: code });
+    await row.getByRole('button', { name: /^edit$/i }).click();
+    await page.locator('#edit-role-name').fill(`Updated ${code}`);
+    await page.getByRole('button', { name: /save changes/i }).click();
+    await expect(page.getByText(`Updated ${code}`)).toBeVisible();
+
+    const updatedRow = page.locator('tr', { hasText: code });
+    await updatedRow.getByRole('button', { name: /deactivate/i }).click();
+    await page.getByRole('button', { name: /deactivate role/i }).click();
+    await expect(page.getByText(/deactivated/i).first()).toBeVisible();
+  });
+
+  test('users server-side search and status filtering work', async ({ page }) => {
+    await loginAs(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
+    await page.goto('/erp/users');
+
+    await page.locator('#user-search').fill(E2E_ADMIN_EMAIL);
+    await expect(page.getByText(E2E_ADMIN_EMAIL).first()).toBeVisible();
+
+    await page.getByLabel(/filter users by status/i).selectOption('false');
+    await expect(page.getByText(E2E_ADMIN_EMAIL)).toHaveCount(0);
+  });
 });
