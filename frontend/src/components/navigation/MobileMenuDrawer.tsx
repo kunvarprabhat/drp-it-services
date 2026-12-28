@@ -120,7 +120,7 @@ export default function MobileMenuDrawer({
     <div
       aria-hidden={!open}
       className={`fixed inset-0 z-50 lg:hidden ${
-        open ? 'pointer-events-auto' : 'pointer-events-none'
+        open ? 'pointer-events-auto' : 'pointer-events-none invisible'
       }`}
     >
       {/* Dimmed Backdrop */}
@@ -240,7 +240,7 @@ export default function MobileMenuDrawer({
                             href={WEBSITE_ROUTES.services}
                             onClick={onClose}
                             tabIndex={servicesExpanded ? 0 : -1}
-                            className="flex min-h-[40px] items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5"
+                            className="flex min-h-[44px] items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/5"
                           >
                             <span>View All Services</span>
                             <ArrowRightIcon className="h-3.5 w-3.5" />

@@ -64,6 +64,7 @@ export default function QuoteEstimator() {
                   <button
                     key={type.id}
                     type="button"
+                    aria-pressed={selectedType === type.id}
                     onClick={() => setSelectedType(type.id)}
                     className={`min-h-[48px] rounded-lg border p-3 text-left text-sm transition ${
                       selectedType === type.id
@@ -91,6 +92,7 @@ export default function QuoteEstimator() {
                     <button
                       key={addon.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => toggleAddon(addon.id)}
                       className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-3.5 py-2 text-left text-xs font-medium transition ${
                         active

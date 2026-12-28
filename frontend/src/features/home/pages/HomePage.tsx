@@ -11,7 +11,9 @@ import WorkProcess from '@/features/home/components/WorkProcess';
 import PricingSection from '@/features/home/components/PricingSection';
 import FaqSection from '@/features/home/components/FaqSection';
 import WhyChooseUs from '@/features/home/components/WhyChooseUs';
+import ComparisonSection from '@/features/home/components/ComparisonSection';
 import QuoteEstimator from '@/features/home/components/QuoteEstimator';
+import FreeAuditBanner from '@/features/home/components/FreeAuditBanner';
 import ContactPreview from '@/features/home/components/ContactPreview';
 import {
   fetchPortfolio,
@@ -51,9 +53,11 @@ export default async function HomePage() {
       <RevealOnScroll>
         <WhyChooseUs />
       </RevealOnScroll>
+      <ComparisonSection />
       <RevealOnScroll>
         <QuoteEstimator />
       </RevealOnScroll>
+      <FreeAuditBanner />
       <ContactPreview />
     </WebsiteLayout>
   );

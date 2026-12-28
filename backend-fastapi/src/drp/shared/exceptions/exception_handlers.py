@@ -1,0 +1,54 @@
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from drp.core.exceptions import AppError
+from drp.core.logging import get_logger
+from drp.shared.responses.api_response import ErrorDetail, ErrorResponse
+
+logger = get_logger("drp.exceptions")
+
+
+def register_exception_handlers(app: FastAPI) -> None:
+    """Register centralized exception handlers on the FastAPI app."""
+
+    @app.exception_handler(AppError)
+    async def handle_app_error(_request: Request, exc: AppError) -> JSONResponse:
+        payload = ErrorResponse(
+            error=ErrorDetail(
+                code=exc.error_code,
+                message=exc.message,
+                details=exc.details or None,
+            )
+        )
+        return JSONResponse(status_code=exc.status_code, content=payload.model_dump())
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_validation_error(
+        _request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        payload = ErrorResponse(
+            error=ErrorDetail(
+                code="VALIDATION_ERROR",
+                message="Request validation failed.",
+                details={"errors": exc.errors()},
+            )
+        )
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content=payload.model_dump(),
+        )
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(_request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled application error: %s", exc)
+        payload = ErrorResponse(
+            error=ErrorDetail(
+                code="INTERNAL_ERROR",
+                message="An unexpected internal error occurred.",
+            )
+        )
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content=payload.model_dump(),
+        )

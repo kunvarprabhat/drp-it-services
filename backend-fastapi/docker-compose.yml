@@ -1,0 +1,37 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: drp-backend-api
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://drp:drp_dev_password@postgres:5432/drp_db
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: drp-backend-postgres
+    environment:
+      POSTGRES_USER: drp
+      POSTGRES_PASSWORD: drp_dev_password
+      POSTGRES_DB: drp_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - drp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drp -d drp_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  drp_pgdata:

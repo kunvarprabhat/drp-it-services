@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { CloseIcon, SendIcon, WhatsAppIcon } from '@/components/Icons';
 import { SITE_CONFIG } from '@/lib/site-config';
@@ -31,6 +31,7 @@ export default function ProjectAssistant() {
   const [needIndex, setNeedIndex] = useState(0);
   const [timeline, setTimeline] = useState<string>(TIMELINE_OPTIONS[1]);
   const [budget, setBudget] = useState<string>(BUDGET_OPTIONS[0]);
+  const toggleButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -45,7 +46,10 @@ export default function ProjectAssistant() {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') {
+        setOpen(false);
+        toggleButtonRef.current?.focus();
+      }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -117,8 +121,9 @@ export default function ProjectAssistant() {
                   <button
                     key={opt.label}
                     type="button"
+                    aria-pressed={needIndex === idx}
                     onClick={() => setNeedIndex(idx)}
-                    className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                    className={`inline-flex min-h-[36px] items-center rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition ${
                       needIndex === idx
                         ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10 font-semibold text-[var(--color-primary)]'
                         : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:border-[var(--color-border-strong)]'
@@ -139,8 +144,9 @@ export default function ProjectAssistant() {
                   <button
                     key={opt}
                     type="button"
+                    aria-pressed={timeline === opt}
                     onClick={() => setTimeline(opt)}
-                    className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                    className={`inline-flex min-h-[36px] items-center rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition ${
                       timeline === opt
                         ? 'border-[var(--color-secondary)] bg-[var(--color-secondary)]/10 font-semibold text-[var(--color-secondary-dark)]'
                         : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:border-[var(--color-border-strong)]'
@@ -161,8 +167,9 @@ export default function ProjectAssistant() {
                   <button
                     key={opt}
                     type="button"
+                    aria-pressed={budget === opt}
                     onClick={() => setBudget(opt)}
-                    className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                    className={`inline-flex min-h-[36px] items-center rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition ${
                       budget === opt
                         ? 'border-[var(--color-ink)] bg-[var(--color-ink)] text-white font-semibold'
                         : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:border-[var(--color-border-strong)]'
@@ -203,6 +210,7 @@ export default function ProjectAssistant() {
       )}
 
       <button
+        ref={toggleButtonRef}
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}

@@ -31,7 +31,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://drpits.com'),
+  metadataBase: new URL(SITE_CONFIG.siteUrl),
   title: {
     default: 'DRP IT Services (drpits.com) — Technology, Cloud & Business Solutions',
     template: '%s | DRP IT Services',
@@ -91,7 +91,7 @@ export default function RootLayout({
           schema={{
             type: 'WebSite',
             name: 'DRP IT Services',
-            url: 'https://drpits.com',
+            url: SITE_CONFIG.siteUrl,
           }}
         />
         {children}

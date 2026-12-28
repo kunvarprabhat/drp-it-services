@@ -39,6 +39,8 @@ export interface PortfolioItem {
 export interface IndustryItem {
   id: string;
   name: string;
+  badge?: string;
+  timeline?: string;
   summary: string;
   solutions: string[];
 }
