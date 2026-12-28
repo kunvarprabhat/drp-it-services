@@ -28,14 +28,17 @@ test.describe('ERP CRUD, Search, Filters & Settings Workflows (Test DB Only)', (
     await page.getByRole('button', { name: /create branch/i }).click();
 
     await page.getByLabel(/search branches/i).fill(code);
-    await expect(page.getByText(`E2E Branch ${code}`, { exact: true })).toBeVisible();
+    const branchRow = page.getByRole('table').locator('tbody tr', { hasText: code });
+    await expect(branchRow).toHaveCount(1);
+    await expect(branchRow.getByText(`E2E Branch ${code}`, { exact: true })).toBeVisible();
 
-    await page.getByRole('table').getByRole('button', { name: /deactivate/i }).first().click();
+    await branchRow.getByRole('button', { name: /^deactivate$/i }).click();
     await page.getByRole('dialog').getByRole('button', { name: /^deactivate$/i }).click();
-    await expect(page.getByRole('table').getByRole('button', { name: /reactivate/i }).first()).toBeVisible();
+    await expect(branchRow.getByRole('button', { name: /^reactivate$/i })).toBeVisible();
 
-    await page.getByRole('table').getByRole('button', { name: /reactivate/i }).first().click();
+    await branchRow.getByRole('button', { name: /^reactivate$/i }).click();
     await expect(page.getByText(/reactivated/i).first()).toBeVisible();
+    await expect(branchRow.getByRole('button', { name: /^deactivate$/i })).toBeVisible();
   });
 
   test('settings change password form validates mismatch cleanly', async ({ page }) => {
