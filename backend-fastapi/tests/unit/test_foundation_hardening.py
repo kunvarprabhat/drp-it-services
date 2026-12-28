@@ -19,6 +19,7 @@ from drp.modules.website.infrastructure.services.resend_alert_service import (
 )
 from drp.modules.website.presentation import dependencies as website_deps
 from drp.shared.database import session as db_session
+from drp.shared.database.uow import InMemoryUnitOfWork
 from drp.shared.middleware.rate_limit import (
     InMemoryRateLimiter,
     _resolve_client_ip,
@@ -68,12 +69,17 @@ def test_production_config_accepts_valid_settings_and_preserves_dev():
 
 
 def test_website_repository_fails_safely_without_db_in_production(monkeypatch):
+    monkeypatch.setattr(website_deps, "get_session_factory", lambda: None)
     monkeypatch.setattr(website_deps.settings, "environment", "production")
     with pytest.raises(AppError, match="Database connection is not configured"):
-        website_deps.get_website_repository(session=None)
+        website_deps.get_website_uow()
+    with pytest.raises(AppError, match="Database connection is not configured"):
+        website_deps.get_website_repository(uow=InMemoryUnitOfWork())
 
     monkeypatch.setattr(website_deps.settings, "environment", "development")
-    repo = website_deps.get_website_repository(session=None)
+    uow = website_deps.get_website_uow()
+    assert isinstance(uow, InMemoryUnitOfWork)
+    repo = website_deps.get_website_repository(uow=uow)
     assert isinstance(repo, InMemoryWebsiteRepository)
 
 

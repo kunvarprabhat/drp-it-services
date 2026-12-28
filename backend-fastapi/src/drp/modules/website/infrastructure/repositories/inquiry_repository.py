@@ -1,4 +1,5 @@
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from drp.modules.website.domain.entities.inquiry import (
@@ -48,17 +49,35 @@ class SqlAlchemyWebsiteRepository:
         )
         self._session.add(record)
         await self._session.flush()
-        return inquiry
+        return ContactInquiry(
+            id=record.reference_id,
+            name=record.name,
+            email=record.email,
+            phone=record.phone,
+            company=record.company,
+            service=record.service,
+            budget=record.budget,
+            message=record.message,
+            created_at=record.created_at,
+        )
 
     async def save_newsletter(
         self, subscription: NewsletterSubscription
     ) -> NewsletterSubscription:
+        stmt = (
+            pg_insert(NewsletterSubscriberModel)
+            .values(email=subscription.email)
+            .on_conflict_do_nothing(index_elements=["email"])
+        )
+        await self._session.execute(stmt)
         existing = await self._session.scalar(
             select(NewsletterSubscriberModel).where(
                 NewsletterSubscriberModel.email == subscription.email
             )
         )
-        if existing is None:
-            self._session.add(NewsletterSubscriberModel(email=subscription.email))
-            await self._session.flush()
+        if existing is not None:
+            return NewsletterSubscription(
+                email=existing.email,
+                subscribed_at=existing.created_at,
+            )
         return subscription

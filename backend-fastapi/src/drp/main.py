@@ -6,6 +6,7 @@ from drp.core.config import settings
 from drp.core.constants import API_V1_PREFIX
 from drp.core.logging import configure_logging
 from drp.shared.exceptions.exception_handlers import register_exception_handlers
+from drp.shared.middleware.request_context import RequestAuditMiddleware
 from drp.shared.middleware.security_headers import SecurityHeadersMiddleware
 
 
@@ -30,6 +31,7 @@ def create_application() -> FastAPI:
         allow_headers=["*"],
     )
     application.add_middleware(SecurityHeadersMiddleware)
+    application.add_middleware(RequestAuditMiddleware)
 
     register_exception_handlers(application)
     application.include_router(api_v1_router, prefix=API_V1_PREFIX)

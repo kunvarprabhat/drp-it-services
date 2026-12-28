@@ -311,6 +311,27 @@ export default function MobileMenuDrawer({
               <span>WhatsApp Us</span>
             </a>
           </div>
+          <Link
+            href="/erp/login"
+            onClick={onClose}
+            className="mt-2.5 inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.9}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4 text-slate-600"
+            >
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            <span>ERP Staff Login</span>
+          </Link>
         </div>
       </div>
     </div>

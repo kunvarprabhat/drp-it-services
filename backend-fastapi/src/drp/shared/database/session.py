@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
+from sqlalchemy.pool import NullPool
 
 from drp.core.config import settings
 
@@ -26,24 +27,46 @@ def _build_connect_args(database_url: str) -> dict[str, Any]:
     return args
 
 
+def should_use_null_pool() -> bool:
+    """Use NullPool on serverless (Vercel) or when explicitly configured."""
+    if settings.db_pool_mode == "null":
+        return True
+    if settings.db_pool_mode == "queue":
+        return False
+    return settings.is_serverless
+
+
 def get_engine() -> AsyncEngine | None:
     """Lazily initialize async SQLAlchemy engine when DATABASE_URL is configured."""
     global _engine, _session_factory
     if not settings.is_database_configured:
         return None
     if _engine is None:
-        _engine = create_async_engine(
-            settings.database_url,
-            pool_pre_ping=True,
-            echo=settings.environment == "development",
-            connect_args=_build_connect_args(settings.database_url),
-        )
+        engine_kwargs: dict[str, Any] = {
+            "pool_pre_ping": True,
+            "echo": settings.environment == "development",
+            "connect_args": _build_connect_args(settings.database_url),
+        }
+        if should_use_null_pool():
+            engine_kwargs["poolclass"] = NullPool
+        else:
+            engine_kwargs["pool_size"] = settings.db_pool_size
+            engine_kwargs["max_overflow"] = settings.db_max_overflow
+            engine_kwargs["pool_recycle"] = settings.db_pool_recycle
+
+        _engine = create_async_engine(settings.database_url, **engine_kwargs)
         _session_factory = async_sessionmaker(
             bind=_engine,
             class_=AsyncSession,
             expire_on_commit=False,
         )
     return _engine
+
+
+def get_session_factory() -> async_sessionmaker[AsyncSession] | None:
+    """Return the configured async session factory, or None if DB is unconfigured."""
+    get_engine()
+    return _session_factory
 
 
 def _mark_session_writes(session: AsyncSession) -> None:

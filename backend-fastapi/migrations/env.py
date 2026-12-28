@@ -5,11 +5,7 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from drp.core.config import settings
-from drp.modules.website.infrastructure.models.inquiry_model import (  # noqa: F401
-    ContactInquiryModel,
-    NewsletterSubscriberModel,
-)
-from drp.shared.database.base import Base
+from drp.shared.database.model_registry import Base  # noqa: F401
 from drp.shared.database.session import _build_connect_args
 
 config = context.config

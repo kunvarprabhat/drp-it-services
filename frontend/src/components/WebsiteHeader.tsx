@@ -30,7 +30,29 @@ export default function WebsiteHeader() {
 
         <DesktopNavigation />
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
+          <Link
+            href="/erp/login"
+            aria-label="ERP Staff Login"
+            title="ERP Staff Login"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b8fd4]"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.9}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4 text-slate-600"
+            >
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            <span>Login</span>
+          </Link>
           <Link
             href={WEBSITE_ROUTES.contactUs}
             className="rounded-lg bg-[#e8533d] px-4 py-2 text-sm font-semibold text-white transition-transform duration-200 hover:bg-[#d6432e] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8533d]"

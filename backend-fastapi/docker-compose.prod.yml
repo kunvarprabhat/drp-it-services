@@ -1,0 +1,42 @@
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: drp-backend-migrate
+    env_file:
+      - .env
+    environment:
+      ENVIRONMENT: production
+      DB_POOL_MODE: null
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: drp-backend-api
+    env_file:
+      - .env
+    environment:
+      ENVIRONMENT: production
+      DB_POOL_MODE: queue
+      TRUST_PROXY_HEADERS: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped

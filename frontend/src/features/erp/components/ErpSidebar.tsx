@@ -1,0 +1,196 @@
+'use client';
+
+import { useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { CloseIcon } from '@/components/Icons';
+import WebsiteLogo from '@/components/layout/WebsiteLogo';
+import { useAuth } from '@/features/erp/auth/AuthContext';
+import {
+  ERP_NAV_ITEMS,
+  ERP_ROUTES,
+  filterNavItemsForUser,
+} from '@/features/erp/navigation';
+import type { ErpNavItem } from '@/features/erp/types';
+import {
+  ErpAuditIcon,
+  ErpBuildingIcon,
+  ErpDashboardIcon,
+  ErpSettingsIcon,
+  ErpShieldIcon,
+  ErpUserCogIcon,
+  ErpUsersIcon,
+} from '@/features/erp/components/ErpIcons';
+
+function NavIcon({ icon }: { icon: ErpNavItem['icon'] }) {
+  switch (icon) {
+    case 'dashboard':
+      return <ErpDashboardIcon className="h-4 w-4 shrink-0" />;
+    case 'organization':
+      return <ErpBuildingIcon className="h-4 w-4 shrink-0" />;
+    case 'employees':
+      return <ErpUsersIcon className="h-4 w-4 shrink-0" />;
+    case 'users':
+      return <ErpUserCogIcon className="h-4 w-4 shrink-0" />;
+    case 'roles':
+      return <ErpShieldIcon className="h-4 w-4 shrink-0" />;
+    case 'audit':
+      return <ErpAuditIcon className="h-4 w-4 shrink-0" />;
+    case 'settings':
+      return <ErpSettingsIcon className="h-4 w-4 shrink-0" />;
+  }
+}
+
+export interface ErpSidebarProps {
+  collapsed: boolean;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}
+
+export default function ErpSidebar({
+  collapsed,
+  mobileOpen,
+  onCloseMobile,
+}: ErpSidebarProps) {
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const visibleNavItems = filterNavItemsForUser(ERP_NAV_ITEMS, user);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen, onCloseMobile]);
+
+  const isActive = (href: string) =>
+    href === ERP_ROUTES.dashboard ? pathname === ERP_ROUTES.dashboard : pathname.startsWith(href);
+
+  const renderNavLinks = (isMobile: boolean) => (
+    <nav aria-label="ERP Navigation" className="flex-1 space-y-1 px-2.5 py-4">
+      {visibleNavItems.map((item) => {
+        const active = isActive(item.href);
+        const showText = isMobile || !collapsed;
+        return (
+          <Link
+            key={item.id}
+            href={item.href}
+            onClick={isMobile ? onCloseMobile : undefined}
+            title={!showText ? item.label : undefined}
+            className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+              active
+                ? 'bg-[#263238] text-white'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            } ${!showText ? 'justify-center px-2' : ''}`}
+          >
+            {active && (
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-[#e8533d]"
+              />
+            )}
+            <NavIcon icon={item.icon} />
+            {showText && <span className="truncate">{item.label}</span>}
+
+            {!showText && (
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute left-full z-50 ml-2.5 hidden whitespace-nowrap rounded-md border border-slate-200 bg-slate-900 px-2.5 py-1 text-xs font-medium text-white shadow-md group-hover:block"
+              >
+                {item.label}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside
+        className={`hidden shrink-0 flex-col border-r border-slate-200 bg-white transition-[width] duration-200 lg:flex ${
+          collapsed ? 'w-[72px]' : 'w-64'
+        }`}
+      >
+        <div
+          className={`flex h-16 items-center border-b border-slate-200 px-4 ${
+            collapsed ? 'justify-center px-2' : 'justify-between'
+          }`}
+        >
+          {collapsed ? (
+            <Link
+              href={ERP_ROUTES.dashboard}
+              title="DRP IT Services ERP"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-[#e8533d]"
+            >
+              DRP
+            </Link>
+          ) : (
+            <div className="flex items-center gap-2.5">
+              <WebsiteLogo />
+              <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-700">
+                ERP
+              </span>
+            </div>
+          )}
+        </div>
+
+        {renderNavLinks(false)}
+
+        <div className="border-t border-slate-200 p-3">
+          {!collapsed ? (
+            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Organization
+              </p>
+              <p className="mt-0.5 truncate text-xs font-semibold text-slate-800">
+                DRP IT Services
+              </p>
+            </div>
+          ) : (
+            <div
+              title="DRP IT Services"
+              className="mx-auto flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-700"
+            >
+              HO
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            aria-hidden="true"
+            onClick={onCloseMobile}
+            className="fixed inset-0 bg-slate-900/40"
+          />
+          <aside className="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white shadow-xl">
+            <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4">
+              <div className="flex items-center gap-2">
+                <WebsiteLogo />
+                <span className="rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-700">
+                  ERP
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label="Close ERP menu"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              >
+                <CloseIcon className="h-5 w-5" />
+              </button>
+            </div>
+            {renderNavLinks(true)}
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}

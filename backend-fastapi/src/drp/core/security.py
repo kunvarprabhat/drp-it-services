@@ -1,5 +1,7 @@
+import hashlib
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from uuid import uuid4
 
 import jwt
 from argon2 import PasswordHasher as _Argon2Hasher
@@ -27,41 +29,60 @@ class PasswordService:
 
 
 class TokenService:
-    """Stateless JWT access & refresh token service."""
+    """JWT access & refresh token service with iss/aud validation and token hashing."""
+
+    @staticmethod
+    def hash_token(raw_token: str) -> str:
+        return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
 
     @staticmethod
     def create_access_token(
         subject: str,
         *,
-        tenant_id: str | None = None,
+        jti: str | None = None,
         roles: list[str] | None = None,
+        branch_ids: list[str] | None = None,
+        default_branch_id: str | None = None,
+        is_company_wide: bool = False,
         permissions: list[str] | None = None,
     ) -> str:
         now = datetime.now(UTC)
         payload: dict[str, Any] = {
+            "jti": jti or str(uuid4()),
             "sub": subject,
+            "iss": settings.jwt_issuer,
+            "aud": settings.jwt_audience,
             "type": "access",
             "iat": now,
             "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
-            "roles": roles or [],
-            "permissions": permissions or [],
         }
-        if tenant_id:
-            payload["tenant_id"] = tenant_id
+        if roles:
+            payload["roles"] = roles
+        if permissions:
+            payload["permissions"] = permissions
+        if branch_ids:
+            payload["branch_ids"] = branch_ids
+        if default_branch_id:
+            payload["default_branch_id"] = default_branch_id
+        if is_company_wide:
+            payload["is_company_wide"] = True
         return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
 
     @staticmethod
-    def create_refresh_token(subject: str, *, tenant_id: str | None = None) -> str:
+    def create_refresh_token(subject: str, *, jti: str | None = None) -> tuple[str, str]:
         now = datetime.now(UTC)
+        token_jti = jti or str(uuid4())
         payload: dict[str, Any] = {
+            "jti": token_jti,
             "sub": subject,
+            "iss": settings.jwt_issuer,
+            "aud": settings.jwt_audience,
             "type": "refresh",
             "iat": now,
             "exp": now + timedelta(days=settings.refresh_token_expire_days),
         }
-        if tenant_id:
-            payload["tenant_id"] = tenant_id
-        return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+        encoded = jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+        return encoded, token_jti
 
     @staticmethod
     def decode_token(token: str, *, expected_type: str = "access") -> dict[str, Any]:
@@ -70,6 +91,9 @@ class TokenService:
                 token,
                 settings.jwt_secret_key,
                 algorithms=[settings.jwt_algorithm],
+                issuer=settings.jwt_issuer,
+                audience=settings.jwt_audience,
+                options={"require": ["sub", "jti", "iss", "aud", "iat", "exp", "type"]},
             )
         except jwt.PyJWTError as exc:
             raise UnauthorizedError("Invalid or expired authentication token.") from exc

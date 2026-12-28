@@ -1,8 +1,13 @@
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+
+import jwt
 import pytest
 
-from drp.core.exceptions import ForbiddenError, UnauthorizedError
+from drp.core.config import settings
+from drp.core.exceptions import DomainError, UnauthorizedError
 from drp.core.security import PasswordService, TokenService
-from drp.modules.tenants.domain.tenant_context import TenantContext
+from drp.modules.organization.domain.branch_context import BranchContext
 
 
 def test_argon2_password_hashing_and_verification():
@@ -12,26 +17,88 @@ def test_argon2_password_hashing_and_verification():
     assert PasswordService.verify_password("WrongPass", hashed) is False
 
 
-def test_jwt_access_and_refresh_tokens():
+def test_jwt_access_refresh_issuer_audience_and_expiration():
+    ho_id = str(uuid4())
     access = TokenService.create_access_token(
         "usr-123",
-        tenant_id="ten-001",
-        roles=["admin"],
-        permissions=["hr:read"],
+        branch_ids=[ho_id],
+        default_branch_id=ho_id,
+        is_company_wide=False,
+        roles=["branch_manager"],
     )
     decoded = TokenService.decode_token(access, expected_type="access")
     assert decoded["sub"] == "usr-123"
-    assert decoded["tenant_id"] == "ten-001"
-    assert "admin" in decoded["roles"]
+    assert decoded["iss"] == settings.jwt_issuer
+    assert decoded["aud"] == settings.jwt_audience
+    assert "jti" in decoded
 
     with pytest.raises(UnauthorizedError):
         TokenService.decode_token(access, expected_type="refresh")
 
+    # Wrong issuer rejected
+    bad_iss = jwt.encode(
+        {
+            "sub": "usr-123",
+            "jti": "j1",
+            "iss": "evil-issuer",
+            "aud": settings.jwt_audience,
+            "type": "access",
+            "iat": datetime.now(UTC),
+            "exp": datetime.now(UTC) + timedelta(minutes=5),
+        },
+        settings.jwt_secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
+    with pytest.raises(UnauthorizedError):
+        TokenService.decode_token(bad_iss, expected_type="access")
 
-def test_tenant_context_requires_tenant_for_erp():
-    public_visitor = TenantContext(tenant_id=None)
-    with pytest.raises(ForbiddenError):
-        public_visitor.require_tenant()
+    # Wrong audience rejected
+    bad_aud = jwt.encode(
+        {
+            "sub": "usr-123",
+            "jti": "j2",
+            "iss": settings.jwt_issuer,
+            "aud": "wrong-aud",
+            "type": "access",
+            "iat": datetime.now(UTC),
+            "exp": datetime.now(UTC) + timedelta(minutes=5),
+        },
+        settings.jwt_secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
+    with pytest.raises(UnauthorizedError):
+        TokenService.decode_token(bad_aud, expected_type="access")
 
-    erp_member = TenantContext(tenant_id="ten-drp")
-    assert erp_member.require_tenant() == "ten-drp"
+    # Expired token rejected
+    expired = jwt.encode(
+        {
+            "sub": "usr-123",
+            "jti": "j3",
+            "iss": settings.jwt_issuer,
+            "aud": settings.jwt_audience,
+            "type": "access",
+            "iat": datetime.now(UTC) - timedelta(minutes=10),
+            "exp": datetime.now(UTC) - timedelta(minutes=1),
+        },
+        settings.jwt_secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
+    with pytest.raises(UnauthorizedError):
+        TokenService.decode_token(expired, expected_type="access")
+
+
+def test_branch_context_enforces_branch_access():
+    b1, b2 = uuid4(), uuid4()
+    no_branch = BranchContext(active_branch_id=None, allowed_branch_ids=frozenset([b1]))
+    with pytest.raises(DomainError):
+        no_branch.require_branch()
+
+    denied = BranchContext(active_branch_id=b2, allowed_branch_ids=frozenset([b1]))
+    with pytest.raises(DomainError):
+        denied.require_branch()
+
+    allowed = BranchContext(active_branch_id=b1, allowed_branch_ids=frozenset([b1]))
+    assert allowed.require_branch() == b1
+
+    company_wide = BranchContext(active_branch_id=b2, is_company_wide=True)
+    assert company_wide.require_branch() == b2

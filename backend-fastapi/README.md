@@ -21,10 +21,30 @@ ruff check src tests
 pytest -v
 ```
 
-## Docker (API + PostgreSQL)
+## Docker (Local Dev: API + PostgreSQL)
 
 ```bash
 docker compose up --build
+```
+
+## Production Deployment (Vercel & Docker)
+
+### 1. Vercel (Development / Staging Serverless)
+- Uses [vercel.json](vercel.json) and [api/index.py](api/index.py) (Python 3.12).
+- Set `ENVIRONMENT=production`, a strong 32+ char `JWT_SECRET_KEY`, a pooled `DATABASE_URL` (e.g., Supabase `:6543` or Neon pooler), `TRUST_PROXY_HEADERS=true`, and `DB_POOL_MODE=auto` (auto-selects `NullPool` when `VERCEL=1`).
+
+### 2. Docker (Production Server)
+- Uses [Dockerfile](Dockerfile) (`python:3.12-slim`, non-root user, healthcheck) and [docker-compose.prod.yml](docker-compose.prod.yml).
+- Provide secrets via `.env` (never commit `.env`), then run migrations and start the API:
+
+```bash
+docker compose -f docker-compose.prod.yml up --build -d
+```
+
+### 3. Database Migrations (Alembic)
+
+```powershell
+alembic upgrade head
 ```
 
 ## Production Security Notes

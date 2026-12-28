@@ -3,6 +3,11 @@ from datetime import UTC, datetime
 from fastapi import APIRouter
 
 from drp.core.config import settings
+from drp.modules.access_control.presentation.routes import rbac_router
+from drp.modules.audit.presentation.routes import audit_router
+from drp.modules.auth.presentation.routes import auth_router, users_router
+from drp.modules.employees.presentation.routes import employees_router
+from drp.modules.organization.presentation.routes import organization_router
 from drp.modules.website.presentation.routes import public_router as website_public_router
 
 api_v1_router = APIRouter()
@@ -22,3 +27,17 @@ async def health_check() -> dict:
 
 # Website public endpoints
 api_v1_router.include_router(website_public_router)
+
+# Auth, Users & RBAC ERP endpoints
+api_v1_router.include_router(auth_router)
+api_v1_router.include_router(users_router)
+api_v1_router.include_router(rbac_router)
+
+# Organization ERP endpoints
+api_v1_router.include_router(organization_router)
+
+# Employee ERP endpoints
+api_v1_router.include_router(employees_router)
+
+# Audit ERP endpoints
+api_v1_router.include_router(audit_router)

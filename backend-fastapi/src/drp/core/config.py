@@ -1,3 +1,6 @@
+import os
+from typing import Literal
+
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -18,10 +21,16 @@ class Settings(BaseSettings):
 
     # PostgreSQL async DSN (e.g. postgresql+asyncpg://user:pass@host:5432/db)
     database_url: str = ""
+    db_pool_mode: Literal["auto", "null", "queue"] = "auto"
+    db_pool_size: int = 5
+    db_max_overflow: int = 10
+    db_pool_recycle: int = 1800
 
     # JWT & Password Security
     jwt_secret_key: str = DEFAULT_JWT_SECRET_KEY
     jwt_algorithm: str = "HS256"
+    jwt_issuer: str = "drp-erp-api"
+    jwt_audience: str = "drp-erp-clients"
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7
 
@@ -40,6 +49,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment.strip().lower() in {"prod", "production"}
+
+    @property
+    def is_serverless(self) -> bool:
+        return bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
 
     @property
     def cors_origin_list(self) -> list[str]:
