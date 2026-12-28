@@ -23,6 +23,9 @@ def create_application() -> FastAPI:
         openapi_url=f"{API_V1_PREFIX}/openapi.json",
     )
 
+    application.add_middleware(SecurityHeadersMiddleware)
+    application.add_middleware(RequestAuditMiddleware)
+    # Keep CORSMiddleware outermost so error responses also carry CORS headers.
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -30,8 +33,6 @@ def create_application() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["*"],
     )
-    application.add_middleware(SecurityHeadersMiddleware)
-    application.add_middleware(RequestAuditMiddleware)
 
     register_exception_handlers(application)
     application.include_router(api_v1_router, prefix=API_V1_PREFIX)
