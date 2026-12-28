@@ -42,6 +42,7 @@ from drp.modules.access_control.presentation.schemas import (
     UserRoleAssignmentResponse,
 )
 from drp.modules.auth.presentation.dependencies import require_permissions
+from drp.shared.middleware.rate_limit import rate_limit
 from drp.shared.permissions.rbac import AuthPrincipal
 from drp.shared.responses.api_response import ApiResponse
 
@@ -129,6 +130,7 @@ async def get_role_permissions(
 @rbac_router.put(
     "/roles/{role_id}/permissions",
     response_model=ApiResponse[list[PermissionResponse]],
+    dependencies=[Depends(rate_limit(max_requests=20, window_seconds=60))],
 )
 async def update_role_permissions(
     role_id: UUID,
@@ -182,6 +184,7 @@ async def get_user_roles(
 @rbac_router.put(
     "/users/{user_id}/roles",
     response_model=ApiResponse[list[UserRoleAssignmentResponse]],
+    dependencies=[Depends(rate_limit(max_requests=20, window_seconds=60))],
 )
 async def assign_user_roles(
     user_id: UUID,
@@ -230,6 +233,7 @@ async def get_user_branches(
 @rbac_router.put(
     "/users/{user_id}/branches",
     response_model=ApiResponse[list[UserBranchAccessResponse]],
+    dependencies=[Depends(rate_limit(max_requests=20, window_seconds=60))],
 )
 async def assign_user_branches(
     user_id: UUID,

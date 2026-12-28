@@ -30,7 +30,7 @@ test('filterNavItemsForUser enforces RBAC permissions and company admin bypass',
   );
 });
 
-test('loginRequest stores tokens in memory, fetches /auth/me, and logoutRequest clears tokens', async () => {
+test('loginRequest stores only access token in memory, fetches /auth/me, and logoutRequest clears token', async () => {
   tokenStore.clear();
   const originalFetch = globalThis.fetch;
   let logoutCalled = false;
@@ -43,7 +43,6 @@ test('loginRequest stores tokens in memory, fetches /auth/me, and logoutRequest 
           success: true,
           data: {
             access_token: 'acc-1',
-            refresh_token: 'ref-1',
             token_type: 'bearer',
           },
         }),
@@ -85,20 +84,18 @@ test('loginRequest stores tokens in memory, fetches /auth/me, and logoutRequest 
     const me = await loginRequest({ email: 'admin@drpits.com', password: 'Secret' });
     assert.equal(me.email, 'admin@drpits.com');
     assert.equal(tokenStore.getAccessToken(), 'acc-1');
-    assert.equal(tokenStore.getRefreshToken(), 'ref-1');
 
     await logoutRequest();
     assert.equal(logoutCalled, true);
     assert.equal(tokenStore.getAccessToken(), null);
-    assert.equal(tokenStore.getRefreshToken(), null);
   } finally {
     globalThis.fetch = originalFetch;
     tokenStore.clear();
   }
 });
 
-test('erpFetch performs single-flight refresh on concurrent 401s and avoids infinite loops', async () => {
-  tokenStore.setTokens('expired-acc', 'ref-valid');
+test('erpFetch performs single-flight cookie refresh on concurrent 401s and avoids infinite loops', async () => {
+  tokenStore.setAccessToken('expired-acc');
   const originalFetch = globalThis.fetch;
   let refreshCount = 0;
 
@@ -106,13 +103,14 @@ test('erpFetch performs single-flight refresh on concurrent 401s and avoids infi
     const url = String(input);
     if (url.endsWith('/auth/refresh')) {
       refreshCount += 1;
+      assert.equal(init?.credentials, 'include');
+      assert.equal(init?.body, '{}');
       await new Promise((r) => setTimeout(r, 15));
       return new Response(
         JSON.stringify({
           success: true,
           data: {
             access_token: 'acc-fresh',
-            refresh_token: 'ref-fresh',
             token_type: 'bearer',
           },
         }),
@@ -138,7 +136,7 @@ test('erpFetch performs single-flight refresh on concurrent 401s and avoids infi
     assert.equal(r1.ok, true);
     assert.equal(r2.ok, true);
     assert.equal(refreshCount, 1);
-    assert.equal(tokenStore.getRefreshToken(), 'ref-fresh');
+    assert.equal(tokenStore.getAccessToken(), 'acc-fresh');
   } finally {
     globalThis.fetch = originalFetch;
     tokenStore.clear();
@@ -163,7 +161,6 @@ test('erpFetch clears tokens and invokes auth failure handler when refresh fails
     await assert.rejects(() => erpFetch('/auth/me'), /Unauthorized/);
     assert.equal(failureHandled, true);
     assert.equal(tokenStore.getAccessToken(), null);
-    assert.equal(tokenStore.getRefreshToken(), null);
   } finally {
     setErpAuthFailureHandler(null);
     globalThis.fetch = originalFetch;

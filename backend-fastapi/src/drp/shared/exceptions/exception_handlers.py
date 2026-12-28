@@ -41,7 +41,6 @@ def register_exception_handlers(app: FastAPI) -> None:
             error=ErrorDetail(
                 code="DATABASE_UNAVAILABLE",
                 message="Database is temporarily unavailable. Please try again shortly.",
-                details={"reason": reason},
             )
         )
         return JSONResponse(
@@ -64,11 +63,14 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def handle_validation_error(
         _request: Request, exc: RequestValidationError
     ) -> JSONResponse:
+        sanitized_errors = [
+            {k: v for k, v in err.items() if k != "input"} for err in exc.errors()
+        ]
         payload = ErrorResponse(
             error=ErrorDetail(
                 code="VALIDATION_ERROR",
                 message="Request validation failed.",
-                details={"errors": exc.errors()},
+                details={"errors": sanitized_errors},
             )
         )
         return JSONResponse(

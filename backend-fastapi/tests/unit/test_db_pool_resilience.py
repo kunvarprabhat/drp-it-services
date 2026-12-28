@@ -62,6 +62,8 @@ def test_database_checkout_timeout_returns_controlled_503_without_secrets() -> N
     body = resp.json()
     assert body["success"] is False
     assert body["error"]["code"] == "DATABASE_UNAVAILABLE"
-    assert body["error"]["details"]["reason"] == "pool_checkout_timeout"
+    assert body["error"]["details"] is None
+    assert "super-secret-value" not in resp.text
+    assert "pool_checkout_timeout" not in resp.text
     assert "super-secret-value" not in resp.text
     assert "SELECT * FROM users" not in resp.text

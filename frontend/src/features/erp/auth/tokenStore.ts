@@ -1,26 +1,25 @@
 /**
- * Strictly in-memory token store for ERP sessions.
+ * Strictly in-memory access token store for ERP sessions.
  *
- * Security note: The FastAPI backend returns JWTs in JSON bodies rather than
- * HttpOnly cookies. To avoid exposing refresh tokens to XSS via localStorage or
- * sessionStorage, tokens are held only in JavaScript memory.
+ * Security note: Refresh tokens are managed exclusively by FastAPI inside an
+ * HttpOnly cookie (drp_refresh_token) and are never stored in JavaScript memory,
+ * localStorage, or sessionStorage.
  */
 let _accessToken: string | null = null;
-let _refreshToken: string | null = null;
 
 export const tokenStore = {
   getAccessToken(): string | null {
     return _accessToken;
   },
-  getRefreshToken(): string | null {
-    return _refreshToken;
-  },
-  setTokens(accessToken: string, refreshToken: string): void {
+  setAccessToken(accessToken: string): void {
     _accessToken = accessToken;
-    _refreshToken = refreshToken;
+  },
+  // Backward-compatible helper for callers/tests; ignores any second argument.
+  setTokens(accessToken: string, _ignoredRefreshToken?: string): void {
+    void _ignoredRefreshToken;
+    _accessToken = accessToken;
   },
   clear(): void {
     _accessToken = null;
-    _refreshToken = null;
   },
 };

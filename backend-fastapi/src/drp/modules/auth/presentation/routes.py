@@ -4,7 +4,10 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 
 from drp.core.config import settings
-from drp.core.exceptions import UnauthorizedError
+from drp.core.exceptions import ForbiddenError, UnauthorizedError
+from drp.modules.access_control.domain.interfaces.rbac_repository import (
+    AccessControlRepository,
+)
 from drp.modules.auth.application.use_cases.auth_use_cases import (
     ChangePasswordUseCase,
     CreateUserUseCase,
@@ -19,6 +22,7 @@ from drp.modules.auth.application.use_cases.auth_use_cases import (
 from drp.modules.auth.presentation.dependencies import (
     change_password_uc,
     create_user_uc,
+    get_auth_rbac_repository,
     get_current_principal,
     get_user_uc,
     list_users_uc,
@@ -75,12 +79,59 @@ def _clear_refresh_cookie(response: Response) -> None:
     )
 
 
+def _verify_csrf_origin(request: Request, *, uses_cookie: bool = False) -> None:
+    """Validate Origin header on cookie-authenticated mutations to mitigate CSRF.
+
+    - When an Origin header is present (including ``Origin: null``), it must match
+      an allowed origin in ``settings.cors_origin_list``.
+    - When Origin is absent AND the request relies on the HttpOnly refresh cookie
+      (no explicit JSON body refresh_token), reject with 403.
+    """
+    origin = request.headers.get("origin")
+    if not origin:
+        if uses_cookie:
+            raise ForbiddenError(
+                "Cross-site request rejected: Origin header required for cookie auth."
+            )
+        return
+    normalized_origin = origin.strip().rstrip("/").lower()
+    allowed = {o.strip().rstrip("/").lower() for o in settings.cors_origin_list}
+    if normalized_origin not in allowed:
+        raise ForbiddenError("Cross-site request rejected: untrusted Origin.")
+
+
+async def _assert_user_branch_scope(
+    target_user_id: UUID,
+    principal: AuthPrincipal,
+    rbac_repo: AccessControlRepository,
+    action: str,
+) -> None:
+    if principal.is_company_wide or str(target_user_id) == principal.user_id:
+        return
+    target_branches = {
+        str(b.branch_id) for b in await rbac_repo.get_user_branch_access(target_user_id)
+    }
+    if not target_branches.intersection(principal.branch_ids):
+        raise ForbiddenError(
+            f"Cannot {action} user outside your authorized branches."
+        )
+
+
+def _is_browser_client(request: Request) -> bool:
+    """Detect browser clients so refresh_token is kept exclusively in HttpOnly cookies."""
+    return bool(request.headers.get("origin")) or (
+        request.headers.get("x-client-type", "").strip().lower() == "browser"
+    )
+
+
 @auth_router.post(
     "/login",
     response_model=ApiResponse[TokenPairResponse],
+    response_model_exclude_none=True,
     dependencies=[Depends(rate_limit(max_requests=10, window_seconds=60))],
 )
 async def login(
+    request: Request,
     payload: LoginRequest,
     response: Response,
     use_case: LoginUseCase = Depends(login_uc),
@@ -89,14 +140,16 @@ async def login(
         email=str(payload.email), password=payload.password
     )
     _set_refresh_cookie(response, refresh_token)
+    body_refresh = None if _is_browser_client(request) else refresh_token
     return ApiResponse(
-        data=TokenPairResponse(access_token=access_token, refresh_token=refresh_token)
+        data=TokenPairResponse(access_token=access_token, refresh_token=body_refresh)
     )
 
 
 @auth_router.post(
     "/refresh",
     response_model=ApiResponse[TokenPairResponse],
+    response_model_exclude_none=True,
     dependencies=[Depends(rate_limit(max_requests=20, window_seconds=60))],
 )
 async def refresh_tokens(
@@ -105,15 +158,17 @@ async def refresh_tokens(
     payload: RefreshRequest | None = None,
     use_case: RefreshTokenUseCase = Depends(refresh_uc),
 ) -> ApiResponse[TokenPairResponse]:
-    raw_token = (
-        payload.refresh_token if payload and payload.refresh_token else None
-    ) or request.cookies.get(REFRESH_COOKIE_NAME)
+    body_token = payload.refresh_token if payload and payload.refresh_token else None
+    cookie_token = request.cookies.get(REFRESH_COOKIE_NAME)
+    _verify_csrf_origin(request, uses_cookie=bool(cookie_token and not body_token))
+    raw_token = body_token or cookie_token
     if not raw_token:
         raise UnauthorizedError("Refresh token not provided.")
     access_token, refresh_token = await use_case.execute(raw_refresh_token=raw_token)
     _set_refresh_cookie(response, refresh_token)
+    body_refresh = None if _is_browser_client(request) else refresh_token
     return ApiResponse(
-        data=TokenPairResponse(access_token=access_token, refresh_token=refresh_token)
+        data=TokenPairResponse(access_token=access_token, refresh_token=body_refresh)
     )
 
 
@@ -125,9 +180,10 @@ async def logout(
     _principal: AuthPrincipal = Depends(get_current_principal),
     use_case: LogoutUseCase = Depends(logout_uc),
 ) -> ApiResponse[None]:
-    raw_token = (
-        payload.refresh_token if payload and payload.refresh_token else None
-    ) or request.cookies.get(REFRESH_COOKIE_NAME)
+    body_token = payload.refresh_token if payload and payload.refresh_token else None
+    cookie_token = request.cookies.get(REFRESH_COOKIE_NAME)
+    _verify_csrf_origin(request, uses_cookie=bool(cookie_token and not body_token))
+    raw_token = body_token or cookie_token
     if raw_token:
         await use_case.execute(raw_refresh_token=raw_token)
     _clear_refresh_cookie(response)
@@ -153,7 +209,11 @@ async def get_me(
     )
 
 
-@auth_router.post("/change-password", response_model=ApiResponse[None])
+@auth_router.post(
+    "/change-password",
+    response_model=ApiResponse[None],
+    dependencies=[Depends(rate_limit(max_requests=10, window_seconds=60))],
+)
 async def change_password(
     payload: ChangePasswordRequest,
     response: Response,
@@ -207,6 +267,7 @@ async def list_users(
     "",
     status_code=status.HTTP_201_CREATED,
     response_model=ApiResponse[UserResponse],
+    dependencies=[Depends(rate_limit(max_requests=20, window_seconds=60))],
 )
 async def create_user(
     payload: CreateUserRequest,
@@ -230,9 +291,12 @@ async def create_user(
 )
 async def get_user(
     user_id: UUID,
+    principal: AuthPrincipal = Depends(get_current_principal),
+    rbac_repo: AccessControlRepository = Depends(get_auth_rbac_repository),
     use_case: GetUserUseCase = Depends(get_user_uc),
 ) -> ApiResponse[UserResponse]:
     user = await use_case.execute(user_id)
+    await _assert_user_branch_scope(user.id, principal, rbac_repo, "view")
     return ApiResponse(data=UserResponse.model_validate(user))
 
 
@@ -241,8 +305,10 @@ async def update_user(
     user_id: UUID,
     payload: UpdateUserRequest,
     principal: AuthPrincipal = Depends(require_permissions("users:manage")),
+    rbac_repo: AccessControlRepository = Depends(get_auth_rbac_repository),
     use_case: UpdateUserUseCase = Depends(update_user_uc),
 ) -> ApiResponse[UserResponse]:
+    await _assert_user_branch_scope(user_id, principal, rbac_repo, "update")
     user = await use_case.execute(
         target_user_id=user_id,
         email=str(payload.email) if payload.email is not None else None,
@@ -259,8 +325,14 @@ async def update_user_status(
     user_id: UUID,
     payload: UpdateUserStatusRequest,
     principal: AuthPrincipal = Depends(require_permissions("users:manage")),
+    rbac_repo: AccessControlRepository = Depends(get_auth_rbac_repository),
+    get_uc: GetUserUseCase = Depends(get_user_uc),
     use_case: UpdateUserStatusUseCase = Depends(update_user_status_uc),
 ) -> ApiResponse[UserResponse]:
+    target = await get_uc.execute(user_id)
+    if target.is_company_admin and not principal.is_company_admin:
+        raise ForbiddenError("Only a Company Admin can change a Company Admin account status.")
+    await _assert_user_branch_scope(user_id, principal, rbac_repo, "change status for")
     user = await use_case.execute(
         target_user_id=user_id,
         is_active=payload.is_active,

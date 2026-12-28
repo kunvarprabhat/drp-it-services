@@ -57,7 +57,7 @@ class LoginUseCase:
                         after_data={"email": cleaned_email, "reason": "inactive_user"},
                     )
                     await self._uow.commit()
-                raise UnauthorizedError("User account is inactive.")
+                raise UnauthorizedError("Invalid email or password.")
 
             now = datetime.now(UTC)
             updated_user = await self._auth_repo.update_user(

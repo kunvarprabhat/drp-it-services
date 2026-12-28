@@ -7,6 +7,7 @@ from drp.core.config import settings
 from drp.core.exceptions import ForbiddenError
 from drp.modules.auth.presentation.dependencies import (
     get_current_principal,
+    require_branch_access,
     require_permissions,
 )
 from drp.modules.organization.application.dto.organization_dto import (
@@ -48,6 +49,7 @@ from drp.modules.organization.application.use_cases.designation_use_cases import
     ReactivateDesignationUseCase,
     UpdateDesignationUseCase,
 )
+from drp.modules.organization.domain.branch_context import BranchContext
 from drp.modules.organization.presentation.dependencies import (
     bootstrap_org_uc,
     create_branch_uc,
@@ -93,6 +95,19 @@ organization_router = APIRouter(
     tags=["Organization"],
     dependencies=[Depends(get_current_principal)],
 )
+
+
+def _assert_department_branch_scope(
+    branch_id: UUID | None, branch_ctx: BranchContext, action: str
+) -> None:
+    if branch_ctx.is_company_wide:
+        return
+    if branch_id is None:
+        raise ForbiddenError(
+            f"Only company-wide users can {action} company-wide departments."
+        )
+    if not branch_ctx.can_access_branch(branch_id):
+        raise ForbiddenError(f"Cannot {action} department in an unauthorized branch.")
 
 
 # --- Company & Bootstrap ---
@@ -252,8 +267,11 @@ async def get_branch(
 async def update_branch(
     branch_id: UUID,
     payload: UpdateBranchRequest,
+    branch_ctx: BranchContext = Depends(require_branch_access),
     use_case: UpdateBranchUseCase = Depends(update_branch_uc),
 ) -> ApiResponse[BranchResponse]:
+    if not branch_ctx.can_access_branch(branch_id):
+        raise ForbiddenError("Cannot update an unauthorized branch.")
     branch = await use_case.execute(
         branch_id,
         UpdateBranchCommand(
@@ -312,12 +330,18 @@ async def list_departments(
     active_only: bool = Query(default=False),
     search: str | None = Query(default=None, max_length=120),
     is_active: bool | None = Query(default=None),
+    branch_ctx: BranchContext = Depends(require_branch_access),
     use_case: ListDepartmentsUseCase = Depends(list_departments_uc),
 ) -> ApiResponse[PaginatedResponse[DepartmentResponse]]:
+    if branch_id is not None and not branch_ctx.can_access_branch(branch_id):
+        raise ForbiddenError("Access to departments in this branch is not permitted.")
+    effective_branch_id = branch_id
+    if not branch_ctx.is_company_wide and effective_branch_id is None:
+        effective_branch_id = branch_ctx.active_branch_id
     items, total = await use_case.execute(
         offset=pagination.offset,
         limit=pagination.page_size,
-        branch_id=branch_id,
+        branch_id=effective_branch_id,
         active_only=active_only,
         search=search,
         is_active=is_active,
@@ -342,8 +366,10 @@ async def list_departments(
 )
 async def create_department(
     payload: CreateDepartmentRequest,
+    branch_ctx: BranchContext = Depends(require_branch_access),
     use_case: CreateDepartmentUseCase = Depends(create_department_uc),
 ) -> ApiResponse[DepartmentResponse]:
+    _assert_department_branch_scope(payload.branch_id, branch_ctx, "create")
     dept = await use_case.execute(
         CreateDepartmentCommand(
             code=payload.code,
@@ -362,9 +388,16 @@ async def create_department(
 )
 async def get_department(
     department_id: UUID,
+    branch_ctx: BranchContext = Depends(require_branch_access),
     use_case: GetDepartmentUseCase = Depends(get_department_uc),
 ) -> ApiResponse[DepartmentResponse]:
     dept = await use_case.execute(department_id)
+    if (
+        not branch_ctx.is_company_wide
+        and dept.branch_id is not None
+        and not branch_ctx.can_access_branch(dept.branch_id)
+    ):
+        raise ForbiddenError("Access to department in this branch is not permitted.")
     return ApiResponse(data=DepartmentResponse.model_validate(dept))
 
 
@@ -376,8 +409,18 @@ async def get_department(
 async def update_department(
     department_id: UUID,
     payload: UpdateDepartmentRequest,
+    branch_ctx: BranchContext = Depends(require_branch_access),
+    get_uc: GetDepartmentUseCase = Depends(get_department_uc),
     use_case: UpdateDepartmentUseCase = Depends(update_department_uc),
 ) -> ApiResponse[DepartmentResponse]:
+    existing = await get_uc.execute(department_id)
+    _assert_department_branch_scope(existing.branch_id, branch_ctx, "update")
+    if payload.clear_branch and not branch_ctx.is_company_wide:
+        raise ForbiddenError(
+            "Only company-wide users can convert a department to company-wide."
+        )
+    if payload.branch_id is not None:
+        _assert_department_branch_scope(payload.branch_id, branch_ctx, "move")
     dept = await use_case.execute(
         department_id,
         UpdateDepartmentCommand(
@@ -398,8 +441,12 @@ async def update_department(
 )
 async def deactivate_department(
     department_id: UUID,
+    branch_ctx: BranchContext = Depends(require_branch_access),
+    get_uc: GetDepartmentUseCase = Depends(get_department_uc),
     use_case: DeactivateDepartmentUseCase = Depends(deactivate_department_uc),
 ) -> ApiResponse[DepartmentResponse]:
+    existing = await get_uc.execute(department_id)
+    _assert_department_branch_scope(existing.branch_id, branch_ctx, "deactivate")
     dept = await use_case.execute(department_id)
     return ApiResponse(data=DepartmentResponse.model_validate(dept))
 
@@ -411,8 +458,12 @@ async def deactivate_department(
 )
 async def reactivate_department(
     department_id: UUID,
+    branch_ctx: BranchContext = Depends(require_branch_access),
+    get_uc: GetDepartmentUseCase = Depends(get_department_uc),
     use_case: ReactivateDepartmentUseCase = Depends(reactivate_department_uc),
 ) -> ApiResponse[DepartmentResponse]:
+    existing = await get_uc.execute(department_id)
+    _assert_department_branch_scope(existing.branch_id, branch_ctx, "reactivate")
     dept = await use_case.execute(department_id)
     return ApiResponse(data=DepartmentResponse.model_validate(dept))
 

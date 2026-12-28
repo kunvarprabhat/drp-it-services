@@ -36,16 +36,11 @@ function parseErrorMessage(body: unknown, status: number): string {
 }
 
 async function performSingleFlightRefresh(
-  options: { notifyFailure?: boolean; allowCookieOnly?: boolean } = {}
+  options: { notifyFailure?: boolean } = {}
 ): Promise<string | null> {
-  const { notifyFailure = true, allowCookieOnly = false } = options;
+  const { notifyFailure = true } = options;
   if (_refreshInFlight) {
     return _refreshInFlight;
-  }
-
-  const refreshToken = tokenStore.getRefreshToken();
-  if (!refreshToken && !allowCookieOnly) {
-    return null;
   }
 
   _refreshInFlight = (async () => {
@@ -55,8 +50,8 @@ async function performSingleFlightRefresh(
       const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(refreshToken ? { refresh_token: refreshToken } : {}),
+        headers: { 'Content-Type': 'application/json', 'X-Client-Type': 'browser' },
+        body: JSON.stringify({}),
         signal: controller.signal,
       });
       if (!res.ok) {
@@ -65,7 +60,7 @@ async function performSingleFlightRefresh(
         return null;
       }
       const envelope = (await res.json()) as ApiEnvelope<TokenPair>;
-      tokenStore.setTokens(envelope.data.access_token, envelope.data.refresh_token);
+      tokenStore.setAccessToken(envelope.data.access_token);
       return envelope.data.access_token;
     } catch {
       tokenStore.clear();
@@ -83,7 +78,6 @@ async function performSingleFlightRefresh(
 export async function refreshSessionSilent(): Promise<boolean> {
   const token = await performSingleFlightRefresh({
     notifyFailure: false,
-    allowCookieOnly: true,
   });
   return token !== null;
 }
@@ -106,6 +100,7 @@ export async function erpFetch<T>(
   if (!headers.has('Content-Type') && fetchInit.body) {
     headers.set('Content-Type', 'application/json');
   }
+  headers.set('X-Client-Type', 'browser');
 
   if (!skipAuth) {
     const accessToken = tokenStore.getAccessToken();

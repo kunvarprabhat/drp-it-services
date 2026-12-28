@@ -29,7 +29,7 @@ export async function loginRequest(credentials: LoginCredentials): Promise<AuthM
     }),
     skipAuth: true,
   });
-  tokenStore.setTokens(res.data.access_token, res.data.refresh_token);
+  tokenStore.setAccessToken(res.data.access_token);
   try {
     return await fetchMeRequest();
   } catch (err) {
@@ -46,12 +46,11 @@ export async function fetchMeRequest(): Promise<AuthMe> {
 }
 
 export async function logoutRequest(): Promise<void> {
-  const refreshToken = tokenStore.getRefreshToken();
   try {
     if (tokenStore.getAccessToken()) {
       await erpFetch<ApiEnvelope<null>>('/auth/logout', {
         method: 'POST',
-        body: JSON.stringify(refreshToken ? { refresh_token: refreshToken } : {}),
+        body: JSON.stringify({}),
         suppressErrorToast: true,
       });
     }
