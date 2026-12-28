@@ -68,7 +68,7 @@ export default function CareerApplyModal({
             </div>
             <p className="mt-2 text-sm text-emerald-800">
               Thank you, {fullName}. Please also email your resume to{' '}
-              <span className="font-semibold">contact@drpits.com</span> with subject &ldquo;
+              <span className="font-semibold">contactdrpits@gmail.com</span> with subject &ldquo;
               {job.title}&rdquo;.
             </p>
             <button

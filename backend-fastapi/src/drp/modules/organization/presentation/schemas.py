@@ -35,7 +35,7 @@ class BootstrapOrganizationRequest(BaseModel):
     company_code: str = Field(default="DRP", min_length=2, max_length=32)
     company_name: str = Field(default="DRP IT Services", min_length=2, max_length=160)
     legal_name: str = Field(default="DRP IT Services", min_length=2, max_length=200)
-    email: str | None = Field(default="contact@drpits.com", max_length=254)
+    email: str | None = Field(default="contactdrpits@gmail.com", max_length=254)
     phone: str | None = Field(default="+91 88699 25907", max_length=32)
     website: str | None = Field(default="https://drpits.com", max_length=255)
     head_office_code: str = Field(default="HO", min_length=2, max_length=32)

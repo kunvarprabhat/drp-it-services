@@ -2,7 +2,7 @@ export const SITE_CONFIG = {
   name: 'DRP IT Services',
   domain: 'drpits.com',
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || 'https://drpits.com',
-  email: 'contact@drpits.com',
+  email: 'contactdrpits@gmail.com',
   phone: '+91 88699 25907',
   whatsapp: '918869925907',
   location: 'Noida / Delhi NCR — Serving Pan-India & Global Clients',

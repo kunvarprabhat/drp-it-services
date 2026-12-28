@@ -28,7 +28,7 @@ def test_company_profile_v1():
     assert response.status_code == 200
     body = response.json()
     assert body["success"] is True
-    assert body["data"]["email"] == "contact@drpits.com"
+    assert body["data"]["email"] == "contactdrpits@gmail.com"
     assert body["data"]["phone"] == "+91 88699 25907"
 
 

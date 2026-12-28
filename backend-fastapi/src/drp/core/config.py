@@ -36,7 +36,7 @@ class Settings(BaseSettings):
 
     # External Lead Notifications
     resend_api_key: str = ""
-    alert_email_to: str = "contact@drpits.com"
+    alert_email_to: str = "contactdrpits@gmail.com"
     alert_email_from: str = "DRP IT Services <onboarding@resend.dev>"
     lead_webhook_url: str = ""
 

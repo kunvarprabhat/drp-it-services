@@ -138,7 +138,7 @@ def test_organization_bootstrap_and_crud_endpoints_authenticated(monkeypatch, re
     # 5. Public website /api/v1/company remains accessible without auth
     public_company = client.get("/api/v1/company")
     assert public_company.status_code == 200
-    assert public_company.json()["data"]["email"] == "contact@drpits.com"
+    assert public_company.json()["data"]["email"] == "contactdrpits@gmail.com"
 
 
 def test_f12_organization_reactivation_endpoints(monkeypatch, request):
