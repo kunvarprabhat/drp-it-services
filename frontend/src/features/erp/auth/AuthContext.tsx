@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { useToast } from '@/components/ui/ToastProvider';
 import {
+  refreshSessionSilent,
   setErpApiErrorHandler,
   setErpAuthFailureHandler,
 } from '@/features/erp/api/erpClient';
@@ -114,8 +115,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let mounted = true;
     async function init() {
       if (!tokenStore.getAccessToken()) {
-        if (mounted) setIsLoading(false);
-        return;
+        const restored = await refreshSessionSilent();
+        if (!restored) {
+          if (mounted) setIsLoading(false);
+          return;
+        }
       }
       try {
         const me = await fetchMeRequest();

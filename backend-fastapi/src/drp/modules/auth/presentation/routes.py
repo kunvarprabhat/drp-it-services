@@ -1,8 +1,10 @@
 import math
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, Response, status
 
+from drp.core.config import settings
+from drp.core.exceptions import UnauthorizedError
 from drp.modules.auth.application.use_cases.auth_use_cases import (
     ChangePasswordUseCase,
     CreateUserUseCase,
@@ -44,6 +46,31 @@ from drp.shared.responses.api_response import ApiResponse
 auth_router = APIRouter(prefix="/auth", tags=["Auth"])
 users_router = APIRouter(prefix="/users", tags=["Users"])
 
+REFRESH_COOKIE_NAME = "drp_refresh_token"
+REFRESH_COOKIE_PATH = "/api/v1/auth"
+
+
+def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
+    response.set_cookie(
+        key=REFRESH_COOKIE_NAME,
+        value=refresh_token,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="none" if settings.is_production else "lax",
+        path=REFRESH_COOKIE_PATH,
+        max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
+    )
+
+
+def _clear_refresh_cookie(response: Response) -> None:
+    response.delete_cookie(
+        key=REFRESH_COOKIE_NAME,
+        httponly=True,
+        secure=settings.is_production,
+        samesite="none" if settings.is_production else "lax",
+        path=REFRESH_COOKIE_PATH,
+    )
+
 
 @auth_router.post(
     "/login",
@@ -52,11 +79,13 @@ users_router = APIRouter(prefix="/users", tags=["Users"])
 )
 async def login(
     payload: LoginRequest,
+    response: Response,
     use_case: LoginUseCase = Depends(login_uc),
 ) -> ApiResponse[TokenPairResponse]:
     access_token, refresh_token, _ = await use_case.execute(
         email=str(payload.email), password=payload.password
     )
+    _set_refresh_cookie(response, refresh_token)
     return ApiResponse(
         data=TokenPairResponse(access_token=access_token, refresh_token=refresh_token)
     )
@@ -68,12 +97,18 @@ async def login(
     dependencies=[Depends(rate_limit(max_requests=20, window_seconds=60))],
 )
 async def refresh_tokens(
-    payload: RefreshRequest,
+    request: Request,
+    response: Response,
+    payload: RefreshRequest | None = None,
     use_case: RefreshTokenUseCase = Depends(refresh_uc),
 ) -> ApiResponse[TokenPairResponse]:
-    access_token, refresh_token = await use_case.execute(
-        raw_refresh_token=payload.refresh_token
-    )
+    raw_token = (
+        payload.refresh_token if payload and payload.refresh_token else None
+    ) or request.cookies.get(REFRESH_COOKIE_NAME)
+    if not raw_token:
+        raise UnauthorizedError("Refresh token not provided.")
+    access_token, refresh_token = await use_case.execute(raw_refresh_token=raw_token)
+    _set_refresh_cookie(response, refresh_token)
     return ApiResponse(
         data=TokenPairResponse(access_token=access_token, refresh_token=refresh_token)
     )
@@ -81,11 +116,18 @@ async def refresh_tokens(
 
 @auth_router.post("/logout", response_model=ApiResponse[None])
 async def logout(
-    payload: LogoutRequest,
+    request: Request,
+    response: Response,
+    payload: LogoutRequest | None = None,
     _principal: AuthPrincipal = Depends(get_current_principal),
     use_case: LogoutUseCase = Depends(logout_uc),
 ) -> ApiResponse[None]:
-    await use_case.execute(raw_refresh_token=payload.refresh_token)
+    raw_token = (
+        payload.refresh_token if payload and payload.refresh_token else None
+    ) or request.cookies.get(REFRESH_COOKIE_NAME)
+    if raw_token:
+        await use_case.execute(raw_refresh_token=raw_token)
+    _clear_refresh_cookie(response)
     return ApiResponse(message="Logged out successfully.")
 
 
@@ -111,6 +153,7 @@ async def get_me(
 @auth_router.post("/change-password", response_model=ApiResponse[None])
 async def change_password(
     payload: ChangePasswordRequest,
+    response: Response,
     principal: AuthPrincipal = Depends(get_current_principal),
     use_case: ChangePasswordUseCase = Depends(change_password_uc),
 ) -> ApiResponse[None]:
@@ -119,6 +162,7 @@ async def change_password(
         current_password=payload.current_password,
         new_password=payload.new_password,
     )
+    _clear_refresh_cookie(response)
     return ApiResponse(message="Password changed successfully. Please log in again.")
 
 

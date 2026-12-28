@@ -35,13 +35,16 @@ function parseErrorMessage(body: unknown, status: number): string {
   return `Request failed (${status})`;
 }
 
-async function performSingleFlightRefresh(): Promise<string | null> {
+async function performSingleFlightRefresh(
+  options: { notifyFailure?: boolean; allowCookieOnly?: boolean } = {}
+): Promise<string | null> {
+  const { notifyFailure = true, allowCookieOnly = false } = options;
   if (_refreshInFlight) {
     return _refreshInFlight;
   }
 
   const refreshToken = tokenStore.getRefreshToken();
-  if (!refreshToken) {
+  if (!refreshToken && !allowCookieOnly) {
     return null;
   }
 
@@ -51,13 +54,14 @@ async function performSingleFlightRefresh(): Promise<string | null> {
     try {
       const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: refreshToken }),
+        body: JSON.stringify(refreshToken ? { refresh_token: refreshToken } : {}),
         signal: controller.signal,
       });
       if (!res.ok) {
         tokenStore.clear();
-        _onAuthFailure?.();
+        if (notifyFailure) _onAuthFailure?.();
         return null;
       }
       const envelope = (await res.json()) as ApiEnvelope<TokenPair>;
@@ -65,7 +69,7 @@ async function performSingleFlightRefresh(): Promise<string | null> {
       return envelope.data.access_token;
     } catch {
       tokenStore.clear();
-      _onAuthFailure?.();
+      if (notifyFailure) _onAuthFailure?.();
       return null;
     } finally {
       clearTimeout(timer);
@@ -74,6 +78,14 @@ async function performSingleFlightRefresh(): Promise<string | null> {
   })();
 
   return _refreshInFlight;
+}
+
+export async function refreshSessionSilent(): Promise<boolean> {
+  const token = await performSingleFlightRefresh({
+    notifyFailure: false,
+    allowCookieOnly: true,
+  });
+  return token !== null;
 }
 
 export async function erpFetch<T>(
@@ -111,6 +123,7 @@ export async function erpFetch<T>(
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       ...fetchInit,
+      credentials: fetchInit.credentials ?? 'include',
       headers,
       signal: controller.signal,
     });

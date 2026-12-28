@@ -48,10 +48,11 @@ export async function fetchMeRequest(): Promise<AuthMe> {
 export async function logoutRequest(): Promise<void> {
   const refreshToken = tokenStore.getRefreshToken();
   try {
-    if (refreshToken && tokenStore.getAccessToken()) {
+    if (tokenStore.getAccessToken()) {
       await erpFetch<ApiEnvelope<null>>('/auth/logout', {
         method: 'POST',
-        body: JSON.stringify({ refresh_token: refreshToken }),
+        body: JSON.stringify(refreshToken ? { refresh_token: refreshToken } : {}),
+        suppressErrorToast: true,
       });
     }
   } finally {

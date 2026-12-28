@@ -10,11 +10,11 @@ class LoginRequest(BaseModel):
 
 
 class RefreshRequest(BaseModel):
-    refresh_token: str = Field(..., min_length=10)
+    refresh_token: str | None = Field(default=None, min_length=10)
 
 
 class LogoutRequest(BaseModel):
-    refresh_token: str = Field(..., min_length=10)
+    refresh_token: str | None = Field(default=None, min_length=10)
 
 
 class ChangePasswordRequest(BaseModel):
