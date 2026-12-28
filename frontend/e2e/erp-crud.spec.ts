@@ -28,7 +28,7 @@ test.describe('ERP CRUD, Search, Filters & Settings Workflows (Test DB Only)', (
     await page.getByRole('button', { name: /create branch/i }).click();
 
     await page.getByLabel(/search branches/i).fill(code);
-    await expect(page.getByText(`E2E Branch ${code}`)).toBeVisible();
+    await expect(page.getByText(`E2E Branch ${code}`, { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: /deactivate/i }).first().click();
     await page.getByRole('button', { name: /^deactivate$/i }).click();
