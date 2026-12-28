@@ -1,3 +1,5 @@
+from collections.abc import AsyncGenerator
+
 from fastapi import BackgroundTasks, Depends
 
 from drp.core.config import settings
@@ -24,7 +26,7 @@ from drp.shared.tasks.dispatcher import FastAPIBackgroundDispatcher, TaskDispatc
 _in_memory_repo = InMemoryWebsiteRepository()
 
 
-def get_website_uow() -> UnitOfWork:
+async def get_website_uow() -> AsyncGenerator[UnitOfWork, None]:
     session_factory = get_session_factory()
     if session_factory is None:
         if settings.is_production:
@@ -32,8 +34,10 @@ def get_website_uow() -> UnitOfWork:
                 "Database connection is not configured for production.",
                 details={"code": "DATABASE_UNAVAILABLE"},
             )
-        return InMemoryUnitOfWork()
-    return SqlAlchemyUnitOfWork(session_factory())
+        yield InMemoryUnitOfWork()
+        return
+    async with session_factory() as session:
+        yield SqlAlchemyUnitOfWork(session)
 
 
 def get_website_repository(

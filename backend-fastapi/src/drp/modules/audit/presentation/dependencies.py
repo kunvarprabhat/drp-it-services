@@ -1,3 +1,5 @@
+from collections.abc import AsyncGenerator
+
 from fastapi import Depends
 
 from drp.core.config import settings
@@ -15,7 +17,7 @@ from drp.shared.database.uow import InMemoryUnitOfWork, SqlAlchemyUnitOfWork, Un
 _in_memory_audit_repo = InMemoryAuditRepository()
 
 
-def get_audit_uow() -> UnitOfWork:
+async def get_audit_uow() -> AsyncGenerator[UnitOfWork, None]:
     session_factory = get_session_factory()
     if session_factory is None:
         if settings.is_production:
@@ -23,8 +25,10 @@ def get_audit_uow() -> UnitOfWork:
                 "Database connection is not configured for production.",
                 details={"code": "DATABASE_UNAVAILABLE"},
             )
-        return InMemoryUnitOfWork()
-    return SqlAlchemyUnitOfWork(session_factory())
+        yield InMemoryUnitOfWork()
+        return
+    async with session_factory() as session:
+        yield SqlAlchemyUnitOfWork(session)
 
 
 def get_audit_repository(

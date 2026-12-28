@@ -18,7 +18,7 @@ _session_factory: async_sessionmaker[AsyncSession] | None = None
 
 def _build_connect_args(database_url: str) -> dict[str, Any]:
     """Build asyncpg connect_args for Supabase/Neon cloud PostgreSQL."""
-    args: dict[str, Any] = {"timeout": 15}
+    args: dict[str, Any] = {"timeout": 15, "command_timeout": 20}
     lowered = database_url.lower()
     if "supabase." in lowered or "neon.tech" in lowered:
         args["ssl"] = "require"

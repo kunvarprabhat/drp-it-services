@@ -69,15 +69,24 @@ def test_production_config_accepts_valid_settings_and_preserves_dev():
 
 
 def test_website_repository_fails_safely_without_db_in_production(monkeypatch):
+    import asyncio
+
+    async def _next_uow():
+        gen = website_deps.get_website_uow()
+        try:
+            return await gen.__anext__()
+        finally:
+            await gen.aclose()
+
     monkeypatch.setattr(website_deps, "get_session_factory", lambda: None)
     monkeypatch.setattr(website_deps.settings, "environment", "production")
     with pytest.raises(AppError, match="Database connection is not configured"):
-        website_deps.get_website_uow()
+        asyncio.run(_next_uow())
     with pytest.raises(AppError, match="Database connection is not configured"):
         website_deps.get_website_repository(uow=InMemoryUnitOfWork())
 
     monkeypatch.setattr(website_deps.settings, "environment", "development")
-    uow = website_deps.get_website_uow()
+    uow = asyncio.run(_next_uow())
     assert isinstance(uow, InMemoryUnitOfWork)
     repo = website_deps.get_website_repository(uow=uow)
     assert isinstance(repo, InMemoryWebsiteRepository)
