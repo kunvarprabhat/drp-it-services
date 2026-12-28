@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -59,6 +59,57 @@ class ListPermissionsUseCase:
             return await self._rbac_repo.list_permissions()
 
 
+class GetRolePermissionsUseCase:
+    def __init__(self, rbac_repo: AccessControlRepository, uow: UnitOfWork | None = None) -> None:
+        self._rbac_repo = rbac_repo
+        self._uow = uow or InMemoryUnitOfWork()
+
+    async def execute(self, role_id: UUID) -> list[Permission]:
+        async with self._uow:
+            role = await self._rbac_repo.get_role_by_id(role_id)
+            if role is None:
+                raise NotFoundError("Role not found.")
+            return await self._rbac_repo.get_role_permissions(role_id)
+
+
+class GetUserRolesUseCase:
+    def __init__(
+        self,
+        auth_repo: AuthRepository,
+        rbac_repo: AccessControlRepository,
+        uow: UnitOfWork | None = None,
+    ) -> None:
+        self._auth_repo = auth_repo
+        self._rbac_repo = rbac_repo
+        self._uow = uow or InMemoryUnitOfWork()
+
+    async def execute(self, user_id: UUID) -> list[tuple[UserRoleAssignment, Role]]:
+        async with self._uow:
+            user = await self._auth_repo.get_user_by_id(user_id)
+            if user is None:
+                raise NotFoundError("User not found.")
+            return await self._rbac_repo.get_user_roles(user_id)
+
+
+class GetUserBranchesUseCase:
+    def __init__(
+        self,
+        auth_repo: AuthRepository,
+        rbac_repo: AccessControlRepository,
+        uow: UnitOfWork | None = None,
+    ) -> None:
+        self._auth_repo = auth_repo
+        self._rbac_repo = rbac_repo
+        self._uow = uow or InMemoryUnitOfWork()
+
+    async def execute(self, user_id: UUID) -> list[UserBranchAccess]:
+        async with self._uow:
+            user = await self._auth_repo.get_user_by_id(user_id)
+            if user is None:
+                raise NotFoundError("User not found.")
+            return await self._rbac_repo.get_user_branch_access(user_id)
+
+
 class CreateRoleUseCase:
     def __init__(
         self,
@@ -102,6 +153,113 @@ class CreateRoleUseCase:
             await self._uow.commit()
             logger.info("Role created code=%s by user_id=%s", saved.code, actor.user_id)
             return saved
+
+
+class UpdateRoleUseCase:
+    """Update editable fields (name, description) on non-system roles."""
+
+    def __init__(
+        self,
+        rbac_repo: AccessControlRepository,
+        uow: UnitOfWork | None = None,
+        audit_service: AuditService | None = None,
+    ) -> None:
+        self._rbac_repo = rbac_repo
+        self._uow = uow or InMemoryUnitOfWork()
+        self._audit = audit_service
+
+    async def execute(
+        self,
+        *,
+        role_id: UUID,
+        name: str | None = None,
+        description: str | None = None,
+        clear_description: bool = False,
+        actor: AuthPrincipal,
+    ) -> Role:
+        async with self._uow:
+            role = await self._rbac_repo.get_role_by_id(role_id)
+            if role is None:
+                raise NotFoundError("Role not found.")
+            if role.is_system:
+                raise ForbiddenError("System roles cannot be modified.")
+
+            new_name = role.name
+            if name is not None:
+                cleaned = name.strip()
+                if len(cleaned) < 2:
+                    raise DomainError("Role name must be at least 2 characters.")
+                new_name = cleaned
+
+            new_description = role.description
+            if clear_description:
+                new_description = None
+            elif description is not None:
+                new_description = description.strip() or None
+
+            updated = await self._rbac_repo.update_role(
+                replace(
+                    role,
+                    name=new_name,
+                    description=new_description,
+                    updated_at=datetime.now(UTC),
+                )
+            )
+            if self._audit is not None:
+                await self._audit.record(
+                    action="rbac.role_updated",
+                    resource_type="role",
+                    resource_id=updated.id,
+                    before_data={"name": role.name, "description": role.description},
+                    after_data={"name": updated.name, "description": updated.description},
+                )
+            await self._uow.commit()
+            logger.info("Role updated role_id=%s by user_id=%s", updated.id, actor.user_id)
+            return updated
+
+
+class DeactivateRoleUseCase:
+    """Safely deactivate a non-system role with no assigned users."""
+
+    def __init__(
+        self,
+        rbac_repo: AccessControlRepository,
+        uow: UnitOfWork | None = None,
+        audit_service: AuditService | None = None,
+    ) -> None:
+        self._rbac_repo = rbac_repo
+        self._uow = uow or InMemoryUnitOfWork()
+        self._audit = audit_service
+
+    async def execute(self, *, role_id: UUID, actor: AuthPrincipal) -> Role:
+        async with self._uow:
+            role = await self._rbac_repo.get_role_by_id(role_id)
+            if role is None:
+                raise NotFoundError("Role not found.")
+            if role.is_system:
+                raise ForbiddenError("System roles cannot be deactivated.")
+            if not role.is_active:
+                return role
+            assigned_count = await self._rbac_repo.count_role_assignments(role.id)
+            if assigned_count > 0:
+                raise ConflictError(
+                    f"Cannot deactivate role '{role.code}': it is assigned to "
+                    f"{assigned_count} user(s)."
+                )
+            updated = await self._rbac_repo.update_role(
+                replace(role, is_active=False, updated_at=datetime.now(UTC))
+            )
+            if self._audit is not None:
+                await self._audit.record(
+                    action="rbac.role_deactivated",
+                    resource_type="role",
+                    resource_id=updated.id,
+                    before_data={"is_active": True},
+                    after_data={"is_active": False},
+                )
+            await self._uow.commit()
+            logger.info("Role deactivated role_id=%s by user_id=%s", updated.id, actor.user_id)
+            return updated
 
 
 class UpdateRolePermissionsUseCase:

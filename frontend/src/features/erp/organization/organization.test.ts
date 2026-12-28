@@ -222,3 +222,107 @@ test('departments pass branch_id and X-Branch-Id and designations support CRUD +
     tokenStore.clear();
   }
 });
+
+test('F12 organization reactivation endpoints work for branches, departments, and designations', async () => {
+  tokenStore.setTokens('acc-1', 'ref-1');
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.endsWith('/branches/b2/reactivate') && init?.method === 'POST') {
+      return jsonResponse({
+        success: true,
+        data: {
+          id: 'b2',
+          company_id: 'c1',
+          code: 'BLR',
+          name: 'Bengaluru',
+          is_head_office: false,
+          email: null,
+          phone: null,
+          address_line1: null,
+          city: 'Bengaluru',
+          state: 'KA',
+          country: 'India',
+          postal_code: null,
+          timezone: 'Asia/Kolkata',
+          is_active: true,
+          created_at: '2026-01-01T00:00:00Z',
+          updated_at: '2026-01-03T00:00:00Z',
+        },
+      });
+    }
+    if (url.endsWith('/departments/d1/reactivate') && init?.method === 'POST') {
+      return jsonResponse({
+        success: true,
+        data: {
+          id: 'd1',
+          company_id: 'c1',
+          branch_id: 'b2',
+          parent_department_id: null,
+          code: 'ENG',
+          name: 'Engineering',
+          description: null,
+          is_active: true,
+          created_at: '2026-01-01T00:00:00Z',
+          updated_at: '2026-01-03T00:00:00Z',
+        },
+      });
+    }
+    if (url.endsWith('/designations/g1/reactivate') && init?.method === 'POST') {
+      return jsonResponse({
+        success: true,
+        data: {
+          id: 'g1',
+          company_id: 'c1',
+          code: 'SE',
+          title: 'Software Engineer',
+          description: null,
+          level: 2,
+          is_active: true,
+          created_at: '2026-01-01T00:00:00Z',
+          updated_at: '2026-01-03T00:00:00Z',
+        },
+      });
+    }
+    throw new Error(`Unexpected request: ${init?.method} ${url}`);
+  }) as typeof fetch;
+
+  try {
+    const branch = await organizationService.reactivateBranch('b2');
+    assert.equal(branch.is_active, true);
+
+    const dept = await organizationService.reactivateDepartment('d1');
+    assert.equal(dept.is_active, true);
+
+    const desig = await organizationService.reactivateDesignation('g1');
+    assert.equal(desig.is_active, true);
+  } finally {
+    globalThis.fetch = originalFetch;
+    tokenStore.clear();
+  }
+});
+
+test('F12.1 organization list endpoints pass search and is_active query params', async () => {
+  tokenStore.setTokens('acc-1', 'ref-1');
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    assert.match(url, /search=/);
+    assert.match(url, /is_active=false/);
+    return jsonResponse({
+      success: true,
+      data: { items: [], total: 0, page: 1, page_size: 10, total_pages: 0 },
+    });
+  }) as typeof fetch;
+
+  try {
+    await organizationService.listBranches({ page: 1, pageSize: 10, search: 'noida', isActive: false });
+    await organizationService.listDepartments({ page: 1, pageSize: 10, search: 'eng', isActive: false });
+    await organizationService.listDesignations({ page: 1, pageSize: 10, search: 'lead', isActive: false });
+  } finally {
+    globalThis.fetch = originalFetch;
+    tokenStore.clear();
+  }
+});

@@ -56,6 +56,15 @@ export default function ErpRolesPage() {
   const [permResult, setPermResult] = useState<PermissionItem[] | null>(null);
   const [permError, setPermError] = useState<string | null>(null);
 
+  const [editingRole, setEditingRole] = useState<RoleItem | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editSaving, setEditSaving] = useState(false);
+
+  const [deactivateTarget, setDeactivateTarget] = useState<RoleItem | null>(null);
+  const [deactivating, setDeactivating] = useState(false);
+
   const reload = useCallback(async () => {
     if (!canManageRoles) return;
     setLoading(true);
@@ -205,6 +214,50 @@ export default function ErpRolesPage() {
     }
   };
 
+  const handleUpdateRole = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingRole || editSaving) return;
+    if (editName.trim().length < 2) {
+      setEditError('Role name must be at least 2 characters.');
+      return;
+    }
+    setEditSaving(true);
+    setEditError(null);
+    try {
+      await accessControlService.updateRole(editingRole.id, {
+        name: editName.trim(),
+        description: editDescription.trim() || null,
+        clear_description: !editDescription.trim(),
+      });
+      showToast('Role updated successfully.', 'success');
+      setEditingRole(null);
+      await reload();
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Failed to update role.');
+    } finally {
+      setEditSaving(false);
+    }
+  };
+
+  const handleDeactivateRole = async () => {
+    if (!deactivateTarget || deactivating) return;
+    setDeactivating(true);
+    try {
+      await accessControlService.deactivateRole(deactivateTarget.id);
+      showToast(`Role "${deactivateTarget.name}" deactivated.`, 'success');
+      setDeactivateTarget(null);
+      await reload();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Failed to deactivate role.',
+        'error'
+      );
+      setDeactivateTarget(null);
+    } finally {
+      setDeactivating(false);
+    }
+  };
+
   const roleColumns: ErpColumn<RoleItem>[] = [
     {
       key: 'code',
@@ -245,18 +298,59 @@ export default function ErpRolesPage() {
       header: 'Actions',
       className: 'text-right',
       render: (r) => (
-        <button
-          type="button"
-          onClick={() => {
-            setSelectedRole(r);
-            setSelectedCodes(new Set());
-            setPermResult(null);
-            setPermError(null);
-          }}
-          className="text-xs font-medium text-[#2b7bba] hover:underline"
-        >
-          Configure Permissions
-        </button>
+        <div className="flex items-center justify-end gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedRole(r);
+              setEditingRole(null);
+              setSelectedCodes(new Set());
+              setPermResult(null);
+              setPermError(null);
+              void accessControlService
+                .getRolePermissions(r.id)
+                .then((existing) => {
+                  setSelectedCodes(new Set(existing.map((p) => p.code)));
+                })
+                .catch((err) => {
+                  setPermError(
+                    err instanceof Error
+                      ? err.message
+                      : 'Failed to load existing role permissions.'
+                  );
+                });
+            }}
+            className="text-xs font-medium text-[#2b7bba] hover:underline"
+          >
+            Configure Permissions
+          </button>
+          {!r.is_system && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedRole(null);
+                  setEditingRole(r);
+                  setEditName(r.name);
+                  setEditDescription(r.description ?? '');
+                  setEditError(null);
+                }}
+                className="text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline"
+              >
+                Edit
+              </button>
+              {r.is_active && (
+                <button
+                  type="button"
+                  onClick={() => setDeactivateTarget(r)}
+                  className="text-xs font-medium text-rose-600 hover:underline"
+                >
+                  Deactivate
+                </button>
+              )}
+            </>
+          )}
+        </div>
       ),
     },
   ];
@@ -356,6 +450,63 @@ export default function ErpRolesPage() {
               className="rounded-lg bg-[#2b7bba] px-4 py-2 text-xs font-semibold text-white hover:bg-[#236599] disabled:opacity-50"
             >
               {creating ? 'Creating...' : 'Create Role'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {editingRole && (
+        <form
+          onSubmit={(e) => void handleUpdateRole(e)}
+          className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4"
+        >
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 className="text-sm font-semibold text-slate-900">
+              Edit Role — {editingRole.code}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setEditingRole(null)}
+              className="text-xs text-slate-500 hover:text-slate-900"
+            >
+              Close
+            </button>
+          </div>
+          {editError && <ErpErrorState title="Update failed" message={editError} />}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ErpFormField id="edit-role-name" label="Role Name" required>
+              <input
+                id="edit-role-name"
+                type="text"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                className={INPUT_CLASS}
+              />
+            </ErpFormField>
+            <ErpFormField id="edit-role-desc" label="Description (Optional)">
+              <input
+                id="edit-role-desc"
+                type="text"
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+                className={INPUT_CLASS}
+              />
+            </ErpFormField>
+          </div>
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setEditingRole(null)}
+              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={editSaving}
+              className="rounded-lg bg-[#2b7bba] px-4 py-2 text-xs font-semibold text-white hover:bg-[#236599] disabled:opacity-50"
+            >
+              {editSaving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </form>
@@ -509,6 +660,20 @@ export default function ErpRolesPage() {
         busy={permSaving}
         onConfirm={() => void handleSavePermissions()}
         onCancel={() => setPermConfirmOpen(false)}
+      />
+
+      <ErpConfirmDialog
+        open={Boolean(deactivateTarget)}
+        title="Deactivate Role"
+        description={
+          deactivateTarget
+            ? `Deactivate custom role "${deactivateTarget.name}" (${deactivateTarget.code})? Roles assigned to active users cannot be deactivated.`
+            : ''
+        }
+        confirmLabel="Deactivate Role"
+        busy={deactivating}
+        onConfirm={() => void handleDeactivateRole()}
+        onCancel={() => setDeactivateTarget(null)}
       />
     </div>
   );

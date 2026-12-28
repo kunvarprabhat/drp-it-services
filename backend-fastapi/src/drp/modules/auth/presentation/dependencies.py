@@ -30,6 +30,7 @@ from drp.modules.auth.application.use_cases.auth_use_cases import (
     LogoutUseCase,
     RefreshTokenUseCase,
     UpdateUserStatusUseCase,
+    UpdateUserUseCase,
 )
 from drp.modules.auth.domain.interfaces.auth_repository import AuthRepository
 from drp.modules.auth.infrastructure.repositories.auth_repository import (
@@ -284,6 +285,17 @@ def create_user_uc(
     )
 
 
+def update_user_uc(
+    auth_repo: AuthRepository = Depends(get_auth_repository),
+    emp_repo: EmployeeRepository = Depends(get_auth_emp_repository),
+    uow: UnitOfWork = Depends(get_auth_uow),
+    audit_service: AuditService = Depends(get_auth_audit_service),
+) -> UpdateUserUseCase:
+    return UpdateUserUseCase(
+        auth_repo=auth_repo, emp_repo=emp_repo, uow=uow, audit_service=audit_service
+    )
+
+
 def update_user_status_uc(
     auth_repo: AuthRepository = Depends(get_auth_repository),
     uow: UnitOfWork = Depends(get_auth_uow),
@@ -296,9 +308,10 @@ def update_user_status_uc(
 
 def list_users_uc(
     auth_repo: AuthRepository = Depends(get_auth_repository),
+    rbac_repo: AccessControlRepository = Depends(get_auth_rbac_repository),
     uow: UnitOfWork = Depends(get_auth_uow),
 ) -> ListUsersUseCase:
-    return ListUsersUseCase(auth_repo=auth_repo, uow=uow)
+    return ListUsersUseCase(auth_repo=auth_repo, uow=uow, rbac_repo=rbac_repo)
 
 
 def get_user_uc(

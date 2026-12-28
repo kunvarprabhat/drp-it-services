@@ -24,6 +24,7 @@ from drp.modules.organization.application.use_cases.branch_use_cases import (
     DeactivateBranchUseCase,
     GetBranchUseCase,
     ListBranchesUseCase,
+    ReactivateBranchUseCase,
     UpdateBranchUseCase,
 )
 from drp.modules.organization.application.use_cases.company_use_cases import (
@@ -36,6 +37,7 @@ from drp.modules.organization.application.use_cases.department_use_cases import 
     DeactivateDepartmentUseCase,
     GetDepartmentUseCase,
     ListDepartmentsUseCase,
+    ReactivateDepartmentUseCase,
     UpdateDepartmentUseCase,
 )
 from drp.modules.organization.application.use_cases.designation_use_cases import (
@@ -43,6 +45,7 @@ from drp.modules.organization.application.use_cases.designation_use_cases import
     DeactivateDesignationUseCase,
     GetDesignationUseCase,
     ListDesignationsUseCase,
+    ReactivateDesignationUseCase,
     UpdateDesignationUseCase,
 )
 from drp.modules.organization.presentation.dependencies import (
@@ -60,6 +63,9 @@ from drp.modules.organization.presentation.dependencies import (
     list_branches_uc,
     list_departments_uc,
     list_designations_uc,
+    reactivate_branch_uc,
+    reactivate_department_uc,
+    reactivate_designation_uc,
     update_branch_uc,
     update_company_uc,
     update_department_uc,
@@ -174,10 +180,16 @@ async def update_erp_company(
 async def list_branches(
     pagination: PaginationParams = Depends(),
     active_only: bool = Query(default=False),
+    search: str | None = Query(default=None, max_length=120),
+    is_active: bool | None = Query(default=None),
     use_case: ListBranchesUseCase = Depends(list_branches_uc),
 ) -> ApiResponse[PaginatedResponse[BranchResponse]]:
     items, total = await use_case.execute(
-        offset=pagination.offset, limit=pagination.page_size, active_only=active_only
+        offset=pagination.offset,
+        limit=pagination.page_size,
+        active_only=active_only,
+        search=search,
+        is_active=is_active,
     )
     total_pages = max(1, math.ceil(total / pagination.page_size)) if total else 0
     return ApiResponse(
@@ -273,6 +285,19 @@ async def deactivate_branch(
     return ApiResponse(data=BranchResponse.model_validate(branch))
 
 
+@organization_router.post(
+    "/branches/{branch_id}/reactivate",
+    response_model=ApiResponse[BranchResponse],
+    dependencies=[Depends(require_permissions("branches:update"))],
+)
+async def reactivate_branch(
+    branch_id: UUID,
+    use_case: ReactivateBranchUseCase = Depends(reactivate_branch_uc),
+) -> ApiResponse[BranchResponse]:
+    branch = await use_case.execute(branch_id)
+    return ApiResponse(data=BranchResponse.model_validate(branch))
+
+
 # --- Departments ---
 
 
@@ -285,6 +310,8 @@ async def list_departments(
     pagination: PaginationParams = Depends(),
     branch_id: UUID | None = Query(default=None),
     active_only: bool = Query(default=False),
+    search: str | None = Query(default=None, max_length=120),
+    is_active: bool | None = Query(default=None),
     use_case: ListDepartmentsUseCase = Depends(list_departments_uc),
 ) -> ApiResponse[PaginatedResponse[DepartmentResponse]]:
     items, total = await use_case.execute(
@@ -292,6 +319,8 @@ async def list_departments(
         limit=pagination.page_size,
         branch_id=branch_id,
         active_only=active_only,
+        search=search,
+        is_active=is_active,
     )
     total_pages = max(1, math.ceil(total / pagination.page_size)) if total else 0
     return ApiResponse(
@@ -375,6 +404,19 @@ async def deactivate_department(
     return ApiResponse(data=DepartmentResponse.model_validate(dept))
 
 
+@organization_router.post(
+    "/departments/{department_id}/reactivate",
+    response_model=ApiResponse[DepartmentResponse],
+    dependencies=[Depends(require_permissions("departments:manage"))],
+)
+async def reactivate_department(
+    department_id: UUID,
+    use_case: ReactivateDepartmentUseCase = Depends(reactivate_department_uc),
+) -> ApiResponse[DepartmentResponse]:
+    dept = await use_case.execute(department_id)
+    return ApiResponse(data=DepartmentResponse.model_validate(dept))
+
+
 # --- Designations ---
 
 
@@ -386,10 +428,16 @@ async def deactivate_department(
 async def list_designations(
     pagination: PaginationParams = Depends(),
     active_only: bool = Query(default=False),
+    search: str | None = Query(default=None, max_length=120),
+    is_active: bool | None = Query(default=None),
     use_case: ListDesignationsUseCase = Depends(list_designations_uc),
 ) -> ApiResponse[PaginatedResponse[DesignationResponse]]:
     items, total = await use_case.execute(
-        offset=pagination.offset, limit=pagination.page_size, active_only=active_only
+        offset=pagination.offset,
+        limit=pagination.page_size,
+        active_only=active_only,
+        search=search,
+        is_active=is_active,
     )
     total_pages = max(1, math.ceil(total / pagination.page_size)) if total else 0
     return ApiResponse(
@@ -461,6 +509,19 @@ async def update_designation(
 async def deactivate_designation(
     designation_id: UUID,
     use_case: DeactivateDesignationUseCase = Depends(deactivate_designation_uc),
+) -> ApiResponse[DesignationResponse]:
+    designation = await use_case.execute(designation_id)
+    return ApiResponse(data=DesignationResponse.model_validate(designation))
+
+
+@organization_router.post(
+    "/designations/{designation_id}/reactivate",
+    response_model=ApiResponse[DesignationResponse],
+    dependencies=[Depends(require_permissions("designations:manage"))],
+)
+async def reactivate_designation(
+    designation_id: UUID,
+    use_case: ReactivateDesignationUseCase = Depends(reactivate_designation_uc),
 ) -> ApiResponse[DesignationResponse]:
     designation = await use_case.execute(designation_id)
     return ApiResponse(data=DesignationResponse.model_validate(designation))

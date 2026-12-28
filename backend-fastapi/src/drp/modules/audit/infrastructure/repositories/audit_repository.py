@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from drp.modules.audit.domain.entities.audit_log import AuditLog
@@ -46,9 +46,11 @@ class InMemoryAuditRepository:
         branch_id: UUID | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        search: str | None = None,
         allowed_branch_ids: set[UUID] | None = None,
         allowed_department_ids: set[UUID] | None = None,
     ) -> list[AuditLog]:
+        term = search.strip().lower() if search and search.strip() else None
         results: list[AuditLog] = []
         for log in self._logs:
             if allowed_branch_ids is not None and log.branch_id not in allowed_branch_ids:
@@ -70,6 +72,13 @@ class InMemoryAuditRepository:
                 continue
             if date_to is not None and log.created_at > date_to:
                 continue
+            if term is not None and not (
+                term in log.action.lower()
+                or term in log.resource_type.lower()
+                or (log.ip_address is not None and term in log.ip_address.lower())
+                or (log.correlation_id is not None and term in log.correlation_id.lower())
+            ):
+                continue
             results.append(log)
         results.sort(key=lambda item: item.created_at, reverse=True)
         return results
@@ -85,6 +94,7 @@ class InMemoryAuditRepository:
         branch_id: UUID | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        search: str | None = None,
         allowed_branch_ids: set[UUID] | None = None,
         allowed_department_ids: set[UUID] | None = None,
     ) -> list[AuditLog]:
@@ -95,6 +105,7 @@ class InMemoryAuditRepository:
             branch_id=branch_id,
             date_from=date_from,
             date_to=date_to,
+            search=search,
             allowed_branch_ids=allowed_branch_ids,
             allowed_department_ids=allowed_department_ids,
         )
@@ -109,6 +120,7 @@ class InMemoryAuditRepository:
         branch_id: UUID | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        search: str | None = None,
         allowed_branch_ids: set[UUID] | None = None,
         allowed_department_ids: set[UUID] | None = None,
     ) -> int:
@@ -120,6 +132,7 @@ class InMemoryAuditRepository:
                 branch_id=branch_id,
                 date_from=date_from,
                 date_to=date_to,
+                search=search,
                 allowed_branch_ids=allowed_branch_ids,
                 allowed_department_ids=allowed_department_ids,
             )
@@ -163,6 +176,7 @@ class SqlAlchemyAuditRepository:
         branch_id: UUID | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        search: str | None = None,
         allowed_branch_ids: set[UUID] | None = None,
         allowed_department_ids: set[UUID] | None = None,
     ):
@@ -182,6 +196,16 @@ class SqlAlchemyAuditRepository:
             stmt = stmt.where(AuditLogModel.created_at >= date_from)
         if date_to is not None:
             stmt = stmt.where(AuditLogModel.created_at <= date_to)
+        if search and search.strip():
+            pattern = f"%{search.strip()}%"
+            stmt = stmt.where(
+                or_(
+                    AuditLogModel.action.ilike(pattern),
+                    AuditLogModel.resource_type.ilike(pattern),
+                    AuditLogModel.ip_address.ilike(pattern),
+                    AuditLogModel.correlation_id.ilike(pattern),
+                )
+            )
         return stmt
 
     async def list_logs(
@@ -195,6 +219,7 @@ class SqlAlchemyAuditRepository:
         branch_id: UUID | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        search: str | None = None,
         allowed_branch_ids: set[UUID] | None = None,
         allowed_department_ids: set[UUID] | None = None,
     ) -> list[AuditLog]:
@@ -206,6 +231,7 @@ class SqlAlchemyAuditRepository:
             branch_id=branch_id,
             date_from=date_from,
             date_to=date_to,
+            search=search,
             allowed_branch_ids=allowed_branch_ids,
             allowed_department_ids=allowed_department_ids,
         )
@@ -222,6 +248,7 @@ class SqlAlchemyAuditRepository:
         branch_id: UUID | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        search: str | None = None,
         allowed_branch_ids: set[UUID] | None = None,
         allowed_department_ids: set[UUID] | None = None,
     ) -> int:
@@ -233,6 +260,7 @@ class SqlAlchemyAuditRepository:
             branch_id=branch_id,
             date_from=date_from,
             date_to=date_to,
+            search=search,
             allowed_branch_ids=allowed_branch_ids,
             allowed_department_ids=allowed_department_ids,
         )

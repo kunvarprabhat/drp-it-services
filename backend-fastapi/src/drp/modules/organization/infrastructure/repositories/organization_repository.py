@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from drp.modules.organization.domain.entities.organization import (
@@ -103,15 +103,54 @@ class InMemoryOrganizationRepository:
         return company
 
     # Branch
-    async def list_branches(
-        self, *, offset: int, limit: int, active_only: bool = False
+    def _filter_branches(
+        self,
+        *,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> list[Branch]:
-        items = [b for b in self._branches.values() if not active_only or b.is_active]
+        effective_active = is_active if is_active is not None else (True if active_only else None)
+        term = search.strip().lower() if search and search.strip() else None
+        items = [
+            b
+            for b in self._branches.values()
+            if (effective_active is None or b.is_active is effective_active)
+            and (
+                term is None
+                or term in b.code.lower()
+                or term in b.name.lower()
+                or (b.city is not None and term in b.city.lower())
+            )
+        ]
         items.sort(key=lambda b: (not b.is_head_office, b.code))
-        return items[offset : offset + limit]
+        return items
 
-    async def count_branches(self, *, active_only: bool = False) -> int:
-        return sum(1 for b in self._branches.values() if not active_only or b.is_active)
+    async def list_branches(
+        self,
+        *,
+        offset: int,
+        limit: int,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ) -> list[Branch]:
+        return self._filter_branches(
+            active_only=active_only, search=search, is_active=is_active
+        )[offset : offset + limit]
+
+    async def count_branches(
+        self,
+        *,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ) -> int:
+        return len(
+            self._filter_branches(
+                active_only=active_only, search=search, is_active=is_active
+            )
+        )
 
     async def get_branch_by_id(self, branch_id: UUID) -> Branch | None:
         return self._branches.get(branch_id)
@@ -142,6 +181,26 @@ class InMemoryOrganizationRepository:
         return any(d.branch_id == branch_id and d.is_active for d in self._departments.values())
 
     # Department
+    def _filter_departments(
+        self,
+        *,
+        branch_id: UUID | None = None,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ) -> list[Department]:
+        effective_active = is_active if is_active is not None else (True if active_only else None)
+        term = search.strip().lower() if search and search.strip() else None
+        items = [
+            d
+            for d in self._departments.values()
+            if (branch_id is None or d.branch_id == branch_id)
+            and (effective_active is None or d.is_active is effective_active)
+            and (term is None or term in d.code.lower() or term in d.name.lower())
+        ]
+        items.sort(key=lambda d: d.code)
+        return items
+
     async def list_departments(
         self,
         *,
@@ -149,24 +208,31 @@ class InMemoryOrganizationRepository:
         limit: int,
         branch_id: UUID | None = None,
         active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> list[Department]:
-        items = [
-            d
-            for d in self._departments.values()
-            if (branch_id is None or d.branch_id == branch_id)
-            and (not active_only or d.is_active)
-        ]
-        items.sort(key=lambda d: d.code)
-        return items[offset : offset + limit]
+        return self._filter_departments(
+            branch_id=branch_id,
+            active_only=active_only,
+            search=search,
+            is_active=is_active,
+        )[offset : offset + limit]
 
     async def count_departments(
-        self, *, branch_id: UUID | None = None, active_only: bool = False
+        self,
+        *,
+        branch_id: UUID | None = None,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> int:
-        return sum(
-            1
-            for d in self._departments.values()
-            if (branch_id is None or d.branch_id == branch_id)
-            and (not active_only or d.is_active)
+        return len(
+            self._filter_departments(
+                branch_id=branch_id,
+                active_only=active_only,
+                search=search,
+                is_active=is_active,
+            )
         )
 
     async def get_department_by_id(self, department_id: UUID) -> Department | None:
@@ -200,15 +266,49 @@ class InMemoryOrganizationRepository:
         )
 
     # Designation
-    async def list_designations(
-        self, *, offset: int, limit: int, active_only: bool = False
+    def _filter_designations(
+        self,
+        *,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> list[Designation]:
-        items = [d for d in self._designations.values() if not active_only or d.is_active]
+        effective_active = is_active if is_active is not None else (True if active_only else None)
+        term = search.strip().lower() if search and search.strip() else None
+        items = [
+            d
+            for d in self._designations.values()
+            if (effective_active is None or d.is_active is effective_active)
+            and (term is None or term in d.code.lower() or term in d.title.lower())
+        ]
         items.sort(key=lambda d: (d.level, d.code))
-        return items[offset : offset + limit]
+        return items
 
-    async def count_designations(self, *, active_only: bool = False) -> int:
-        return sum(1 for d in self._designations.values() if not active_only or d.is_active)
+    async def list_designations(
+        self,
+        *,
+        offset: int,
+        limit: int,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ) -> list[Designation]:
+        return self._filter_designations(
+            active_only=active_only, search=search, is_active=is_active
+        )[offset : offset + limit]
+
+    async def count_designations(
+        self,
+        *,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ) -> int:
+        return len(
+            self._filter_designations(
+                active_only=active_only, search=search, is_active=is_active
+            )
+        )
 
     async def get_designation_by_id(self, designation_id: UUID) -> Designation | None:
         return self._designations.get(designation_id)
@@ -276,22 +376,62 @@ class SqlAlchemyOrganizationRepository:
         return _to_company(row)
 
     # Branch
+    def _apply_branch_filters(
+        self,
+        stmt,
+        *,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ):
+        effective_active = is_active if is_active is not None else (True if active_only else None)
+        if effective_active is not None:
+            stmt = stmt.where(BranchModel.is_active.is_(effective_active))
+        if search and search.strip():
+            pattern = f"%{search.strip()}%"
+            stmt = stmt.where(
+                or_(
+                    BranchModel.code.ilike(pattern),
+                    BranchModel.name.ilike(pattern),
+                    BranchModel.city.ilike(pattern),
+                )
+            )
+        return stmt
+
     async def list_branches(
-        self, *, offset: int, limit: int, active_only: bool = False
+        self,
+        *,
+        offset: int,
+        limit: int,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> list[Branch]:
-        stmt = select(BranchModel)
-        if active_only:
-            stmt = stmt.where(BranchModel.is_active.is_(True))
+        stmt = self._apply_branch_filters(
+            select(BranchModel),
+            active_only=active_only,
+            search=search,
+            is_active=is_active,
+        )
         stmt = stmt.order_by(BranchModel.is_head_office.desc(), BranchModel.code).offset(
             offset
         ).limit(limit)
         rows = (await self._session.scalars(stmt)).all()
         return [_to_branch(r) for r in rows]
 
-    async def count_branches(self, *, active_only: bool = False) -> int:
-        stmt = select(func.count()).select_from(BranchModel)
-        if active_only:
-            stmt = stmt.where(BranchModel.is_active.is_(True))
+    async def count_branches(
+        self,
+        *,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ) -> int:
+        stmt = self._apply_branch_filters(
+            select(func.count()).select_from(BranchModel),
+            active_only=active_only,
+            search=search,
+            is_active=is_active,
+        )
         return int((await self._session.scalar(stmt)) or 0)
 
     async def get_branch_by_id(self, branch_id: UUID) -> Branch | None:
@@ -361,6 +501,30 @@ class SqlAlchemyOrganizationRepository:
         return bool(count and count > 0)
 
     # Department
+    def _apply_department_filters(
+        self,
+        stmt,
+        *,
+        branch_id: UUID | None = None,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ):
+        if branch_id is not None:
+            stmt = stmt.where(DepartmentModel.branch_id == branch_id)
+        effective_active = is_active if is_active is not None else (True if active_only else None)
+        if effective_active is not None:
+            stmt = stmt.where(DepartmentModel.is_active.is_(effective_active))
+        if search and search.strip():
+            pattern = f"%{search.strip()}%"
+            stmt = stmt.where(
+                or_(
+                    DepartmentModel.code.ilike(pattern),
+                    DepartmentModel.name.ilike(pattern),
+                )
+            )
+        return stmt
+
     async def list_departments(
         self,
         *,
@@ -368,24 +532,35 @@ class SqlAlchemyOrganizationRepository:
         limit: int,
         branch_id: UUID | None = None,
         active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> list[Department]:
-        stmt = select(DepartmentModel)
-        if branch_id is not None:
-            stmt = stmt.where(DepartmentModel.branch_id == branch_id)
-        if active_only:
-            stmt = stmt.where(DepartmentModel.is_active.is_(True))
+        stmt = self._apply_department_filters(
+            select(DepartmentModel),
+            branch_id=branch_id,
+            active_only=active_only,
+            search=search,
+            is_active=is_active,
+        )
         stmt = stmt.order_by(DepartmentModel.code).offset(offset).limit(limit)
         rows = (await self._session.scalars(stmt)).all()
         return [_to_department(r) for r in rows]
 
     async def count_departments(
-        self, *, branch_id: UUID | None = None, active_only: bool = False
+        self,
+        *,
+        branch_id: UUID | None = None,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> int:
-        stmt = select(func.count()).select_from(DepartmentModel)
-        if branch_id is not None:
-            stmt = stmt.where(DepartmentModel.branch_id == branch_id)
-        if active_only:
-            stmt = stmt.where(DepartmentModel.is_active.is_(True))
+        stmt = self._apply_department_filters(
+            select(func.count()).select_from(DepartmentModel),
+            branch_id=branch_id,
+            active_only=active_only,
+            search=search,
+            is_active=is_active,
+        )
         return int((await self._session.scalar(stmt)) or 0)
 
     async def get_department_by_id(self, department_id: UUID) -> Department | None:
@@ -439,12 +614,42 @@ class SqlAlchemyOrganizationRepository:
         return bool(count and count > 0)
 
     # Designation
+    def _apply_designation_filters(
+        self,
+        stmt,
+        *,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ):
+        effective_active = is_active if is_active is not None else (True if active_only else None)
+        if effective_active is not None:
+            stmt = stmt.where(DesignationModel.is_active.is_(effective_active))
+        if search and search.strip():
+            pattern = f"%{search.strip()}%"
+            stmt = stmt.where(
+                or_(
+                    DesignationModel.code.ilike(pattern),
+                    DesignationModel.title.ilike(pattern),
+                )
+            )
+        return stmt
+
     async def list_designations(
-        self, *, offset: int, limit: int, active_only: bool = False
+        self,
+        *,
+        offset: int,
+        limit: int,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> list[Designation]:
-        stmt = select(DesignationModel)
-        if active_only:
-            stmt = stmt.where(DesignationModel.is_active.is_(True))
+        stmt = self._apply_designation_filters(
+            select(DesignationModel),
+            active_only=active_only,
+            search=search,
+            is_active=is_active,
+        )
         stmt = (
             stmt.order_by(DesignationModel.level, DesignationModel.code)
             .offset(offset)
@@ -453,10 +658,19 @@ class SqlAlchemyOrganizationRepository:
         rows = (await self._session.scalars(stmt)).all()
         return [_to_designation(r) for r in rows]
 
-    async def count_designations(self, *, active_only: bool = False) -> int:
-        stmt = select(func.count()).select_from(DesignationModel)
-        if active_only:
-            stmt = stmt.where(DesignationModel.is_active.is_(True))
+    async def count_designations(
+        self,
+        *,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ) -> int:
+        stmt = self._apply_designation_filters(
+            select(func.count()).select_from(DesignationModel),
+            active_only=active_only,
+            search=search,
+            is_active=is_active,
+        )
         return int((await self._session.scalar(stmt)) or 0)
 
     async def get_designation_by_id(self, designation_id: UUID) -> Designation | None:

@@ -27,13 +27,25 @@ class ListBranchesUseCase:
         self._uow = uow or InMemoryUnitOfWork()
 
     async def execute(
-        self, *, offset: int, limit: int, active_only: bool = False
+        self,
+        *,
+        offset: int,
+        limit: int,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> tuple[list[Branch], int]:
         async with self._uow:
             items = await self._repository.list_branches(
-                offset=offset, limit=limit, active_only=active_only
+                offset=offset,
+                limit=limit,
+                active_only=active_only,
+                search=search,
+                is_active=is_active,
             )
-            total = await self._repository.count_branches(active_only=active_only)
+            total = await self._repository.count_branches(
+                active_only=active_only, search=search, is_active=is_active
+            )
             return items, total
 
 
@@ -234,6 +246,44 @@ class DeactivateBranchUseCase:
                     branch_id=saved.id,
                     before_data={"is_active": True},
                     after_data={"is_active": False},
+                )
+            await self._uow.commit()
+            return saved
+
+
+class ReactivateBranchUseCase:
+    def __init__(
+        self,
+        repository: OrganizationRepository,
+        uow: UnitOfWork | None = None,
+        audit_service: AuditService | None = None,
+    ) -> None:
+        self._repository = repository
+        self._uow = uow or InMemoryUnitOfWork()
+        self._audit = audit_service
+
+    async def execute(self, branch_id: UUID) -> Branch:
+        async with self._uow:
+            branch = await self._repository.get_branch_by_id(branch_id)
+            if branch is None:
+                raise NotFoundError("Branch not found.")
+            if branch.is_active:
+                return branch
+            if branch.is_head_office:
+                existing_ho = await self._repository.get_head_office(branch.company_id)
+                if existing_ho is not None and existing_ho.id != branch.id:
+                    raise ConflictError("An active Head Office branch already exists.")
+            reactivated = replace(branch, is_active=True, updated_at=datetime.now(UTC))
+            saved = await self._repository.update_branch(reactivated)
+            if self._audit is not None:
+                await self._audit.record(
+                    action="organization.branch_reactivated",
+                    resource_type="branch",
+                    resource_id=saved.id,
+                    company_id=saved.company_id,
+                    branch_id=saved.id,
+                    before_data={"is_active": False},
+                    after_data={"is_active": True},
                 )
             await self._uow.commit()
             return saved

@@ -220,3 +220,23 @@ def test_audit_api_captures_events_redacts_secrets_and_enforces_rbac(request):
         ).status_code
         == 401
     )
+
+
+def test_f12_1_audit_logs_search_filter(request):
+    tokens = client.post(
+        "/api/v1/auth/login",
+        json={"email": "admin@drpits.com", "password": "AdminStrong#2026"},
+    ).json()["data"]
+    admin_headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+
+    # Search matches auth.login_success across server-side records
+    resp = client.get("/api/v1/audit-logs?search=login_success", headers=admin_headers)
+    assert resp.status_code == 200
+    data = resp.json()["data"]
+    assert data["total"] >= 1
+    assert all("login_success" in item["action"].lower() for item in data["items"])
+
+    # Unmatched search returns empty list
+    empty = client.get("/api/v1/audit-logs?search=nonexistent_xyz", headers=admin_headers)
+    assert empty.status_code == 200
+    assert empty.json()["data"]["total"] == 0

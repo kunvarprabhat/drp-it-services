@@ -32,5 +32,6 @@ export interface ListAuditLogsParams {
   branchId?: string | null;
   dateFrom?: string | null;
   dateTo?: string | null;
+  search?: string | null;
   activeBranchId?: string | null;
 }

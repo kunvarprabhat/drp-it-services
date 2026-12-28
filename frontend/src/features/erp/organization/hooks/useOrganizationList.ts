@@ -4,12 +4,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PaginatedResult } from '../types/organization.types';
 
 export function useOrganizationList<T>(
-  fetcher: (page: number, activeOnly: boolean) => Promise<PaginatedResult<T>>,
+  fetcher: (
+    page: number,
+    activeOnly: boolean,
+    search: string,
+    isActive: boolean | null
+  ) => Promise<PaginatedResult<T>>,
   enabled: boolean
 ) {
   const [data, setData] = useState<PaginatedResult<T> | null>(null);
   const [page, setPage] = useState(1);
   const [activeOnly, setActiveOnly] = useState(false);
+  const [search, setSearch] = useState('');
+  const [isActive, setIsActive] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
   const seqRef = useRef(0);
@@ -20,7 +27,7 @@ export function useOrganizationList<T>(
     setLoading(true);
     setError(null);
     try {
-      const result = await fetcher(page, activeOnly);
+      const result = await fetcher(page, activeOnly, search, isActive);
       if (seq === seqRef.current) {
         setData(result);
       }
@@ -33,13 +40,13 @@ export function useOrganizationList<T>(
         setLoading(false);
       }
     }
-  }, [enabled, fetcher, page, activeOnly]);
+  }, [enabled, fetcher, page, activeOnly, search, isActive]);
 
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
     const seq = ++seqRef.current;
-    fetcher(page, activeOnly)
+    fetcher(page, activeOnly, search, isActive)
       .then((result) => {
         if (!cancelled && seq === seqRef.current) {
           setData(result);
@@ -56,7 +63,7 @@ export function useOrganizationList<T>(
     return () => {
       cancelled = true;
     };
-  }, [enabled, fetcher, page, activeOnly]);
+  }, [enabled, fetcher, page, activeOnly, search, isActive]);
 
   return {
     data,
@@ -66,6 +73,16 @@ export function useOrganizationList<T>(
     setActiveOnly: (next: boolean) => {
       setPage(1);
       setActiveOnly(next);
+    },
+    search,
+    setSearch: (next: string) => {
+      setPage(1);
+      setSearch(next);
+    },
+    isActive,
+    setIsActive: (next: boolean | null) => {
+      setPage(1);
+      setIsActive(next);
     },
     loading,
     error,

@@ -21,6 +21,7 @@ class AuditRepository(Protocol):
         branch_id: UUID | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        search: str | None = None,
         allowed_branch_ids: set[UUID] | None = None,
         allowed_department_ids: set[UUID] | None = None,
     ) -> list[AuditLog]: ...
@@ -34,6 +35,7 @@ class AuditRepository(Protocol):
         branch_id: UUID | None = None,
         date_from: datetime | None = None,
         date_to: datetime | None = None,
+        search: str | None = None,
         allowed_branch_ids: set[UUID] | None = None,
         allowed_department_ids: set[UUID] | None = None,
     ) -> int: ...

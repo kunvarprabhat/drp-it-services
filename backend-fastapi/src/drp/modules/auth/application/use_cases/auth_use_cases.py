@@ -334,16 +334,151 @@ class UpdateUserStatusUseCase:
             return updated
 
 
+class UpdateUserUseCase:
+    """Edit safe user profile fields (email, employee link) without changing password or roles."""
+
+    def __init__(
+        self,
+        auth_repo: AuthRepository,
+        emp_repo: EmployeeRepository | None = None,
+        uow: UnitOfWork | None = None,
+        audit_service: AuditService | None = None,
+    ) -> None:
+        self._auth_repo = auth_repo
+        self._emp_repo = emp_repo
+        self._uow = uow or InMemoryUnitOfWork()
+        self._audit = audit_service
+
+    async def execute(
+        self,
+        *,
+        target_user_id: UUID,
+        email: str | None = None,
+        employee_id: UUID | None = None,
+        clear_employee_id: bool = False,
+        actor_user_id: UUID,
+        actor_is_company_admin: bool = False,
+    ) -> AuthUser:
+        async with self._uow:
+            user = await self._auth_repo.get_user_by_id(target_user_id)
+            if user is None:
+                raise NotFoundError("User not found.")
+            if user.is_company_admin and not actor_is_company_admin:
+                raise ForbiddenError("Only a Company Admin can modify a Company Admin account.")
+
+            new_email = user.email
+            if email is not None:
+                cleaned = email.strip().lower()
+                if cleaned != user.email:
+                    existing = await self._auth_repo.get_user_by_email(cleaned)
+                    if existing is not None and existing.id != user.id:
+                        raise ConflictError(f"User with email '{cleaned}' already exists.")
+                    new_email = cleaned
+
+            new_employee_id = user.employee_id
+            if clear_employee_id:
+                new_employee_id = None
+            elif employee_id is not None and employee_id != user.employee_id:
+                if self._emp_repo is not None:
+                    emp = await self._emp_repo.get_by_id(employee_id)
+                    if emp is None:
+                        raise NotFoundError("Referenced employee not found.")
+                linked = await self._auth_repo.get_user_by_employee_id(employee_id)
+                if linked is not None and linked.id != user.id:
+                    raise ConflictError("Employee is already linked to another user account.")
+                new_employee_id = employee_id
+
+            now = datetime.now(UTC)
+            updated = await self._auth_repo.update_user(
+                replace(
+                    user,
+                    email=new_email,
+                    employee_id=new_employee_id,
+                    updated_at=now,
+                    updated_by=actor_user_id,
+                )
+            )
+            if self._audit is not None:
+                await self._audit.record(
+                    action="user.updated",
+                    resource_type="user",
+                    resource_id=user.id,
+                    actor_user_id=actor_user_id,
+                    before_data={
+                        "email": user.email,
+                        "employee_id": str(user.employee_id) if user.employee_id else None,
+                    },
+                    after_data={
+                        "email": updated.email,
+                        "employee_id": str(updated.employee_id) if updated.employee_id else None,
+                    },
+                )
+            await self._uow.commit()
+            logger.info("User profile updated user_id=%s by actor=%s", user.id, actor_user_id)
+            return updated
+
+
 class ListUsersUseCase:
-    def __init__(self, auth_repo: AuthRepository, uow: UnitOfWork | None = None) -> None:
+    def __init__(
+        self,
+        auth_repo: AuthRepository,
+        uow: UnitOfWork | None = None,
+        rbac_repo=None,
+    ) -> None:
         self._auth_repo = auth_repo
         self._uow = uow or InMemoryUnitOfWork()
+        self._rbac_repo = rbac_repo
 
-    async def execute(self, *, offset: int, limit: int) -> tuple[list[AuthUser], int]:
+    async def execute(
+        self,
+        *,
+        offset: int,
+        limit: int,
+        search: str | None = None,
+        is_active: bool | None = None,
+        branch_id: UUID | None = None,
+    ) -> tuple[list[AuthUser], int]:
         async with self._uow:
+            # In-memory test double helper for branch_id filtering without SQLAlchemy
+            if (
+                branch_id is not None
+                and self._rbac_repo is not None
+                and hasattr(self._rbac_repo, "_user_branches")
+            ):
+                matching_ids = {
+                    uid
+                    for uid, accesses in self._rbac_repo._user_branches.items()
+                    if any(a.branch_id == branch_id for a in accesses)
+                }
+                return (
+                    await self._auth_repo.list_users(  # type: ignore[call-arg]
+                        offset=offset,
+                        limit=limit,
+                        search=search,
+                        is_active=is_active,
+                        branch_id=branch_id,
+                        user_ids=matching_ids,
+                    ),
+                    await self._auth_repo.count_users(  # type: ignore[call-arg]
+                        search=search,
+                        is_active=is_active,
+                        branch_id=branch_id,
+                        user_ids=matching_ids,
+                    ),
+                )
             return (
-                await self._auth_repo.list_users(offset=offset, limit=limit),
-                await self._auth_repo.count_users(),
+                await self._auth_repo.list_users(
+                    offset=offset,
+                    limit=limit,
+                    search=search,
+                    is_active=is_active,
+                    branch_id=branch_id,
+                ),
+                await self._auth_repo.count_users(
+                    search=search,
+                    is_active=is_active,
+                    branch_id=branch_id,
+                ),
             )
 
 

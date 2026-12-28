@@ -410,3 +410,204 @@ def test_branch_and_department_scoped_access_and_anti_escalation(request):
         == 403
     )
     assert str(uuid4()) != ""
+
+
+def test_f12_get_role_permissions_user_roles_and_user_branches(request):
+    ctx = request.node._ctx
+    ho = ctx["ho"]
+
+    admin_tokens = _login("admin@drpits.com", "AdminStrong#2026")["data"]
+    admin_headers = {"Authorization": f"Bearer {admin_tokens['access_token']}"}
+
+    # Fetch role permissions for seeded hr_manager role
+    hr_role = asyncio.run(ctx["rbac_repo"].get_role_by_code("hr_manager"))
+    assert hr_role is not None
+    role_perms_resp = client.get(
+        f"/api/v1/roles/{hr_role.id}/permissions", headers=admin_headers
+    )
+    assert role_perms_resp.status_code == 200
+    perm_codes = {p["code"] for p in role_perms_resp.json()["data"]}
+    assert "employees:read" in perm_codes
+
+    # Create a user, assign role & branch, then GET them back
+    bm_id = client.post(
+        "/api/v1/users",
+        json={"email": "readback@drpits.com", "password": "ManagerPass#2026"},
+        headers=admin_headers,
+    ).json()["data"]["id"]
+
+    bm_role = asyncio.run(ctx["rbac_repo"].get_role_by_code("branch_manager"))
+    assert bm_role is not None
+    assert (
+        client.put(
+            f"/api/v1/users/{bm_id}/roles",
+            json={
+                "assignments": [
+                    {"role_id": str(bm_role.id), "scope_type": "branch", "scope_id": str(ho.id)}
+                ]
+            },
+            headers=admin_headers,
+        ).status_code
+        == 200
+    )
+    assert (
+        client.put(
+            f"/api/v1/users/{bm_id}/branches",
+            json={"branches": [{"branch_id": str(ho.id), "is_default": True, "can_manage": True}]},
+            headers=admin_headers,
+        ).status_code
+        == 200
+    )
+
+    user_roles_resp = client.get(f"/api/v1/users/{bm_id}/roles", headers=admin_headers)
+    assert user_roles_resp.status_code == 200
+    roles_data = user_roles_resp.json()["data"]
+    assert len(roles_data) == 1
+    assert roles_data[0]["role_code"] == "branch_manager"
+    assert roles_data[0]["scope_id"] == str(ho.id)
+
+    user_branches_resp = client.get(f"/api/v1/users/{bm_id}/branches", headers=admin_headers)
+    assert user_branches_resp.status_code == 200
+    branches_data = user_branches_resp.json()["data"]
+    assert len(branches_data) == 1
+    assert branches_data[0]["branch_id"] == str(ho.id)
+    assert branches_data[0]["is_default"] is True
+
+    # Unauthorized non-admin user cannot read roles/permissions or other users' assignments
+    bm_tokens = _login("readback@drpits.com", "ManagerPass#2026")["data"]
+    bm_headers = {"Authorization": f"Bearer {bm_tokens['access_token']}"}
+    assert (
+        client.get(f"/api/v1/roles/{hr_role.id}/permissions", headers=bm_headers).status_code
+        == 403
+    )
+    assert client.get(f"/api/v1/users/{bm_id}/roles", headers=bm_headers).status_code == 403
+    assert client.get(f"/api/v1/users/{bm_id}/branches", headers=bm_headers).status_code == 403
+
+
+def test_f12_1_user_filters_profile_edit_and_role_edit_deactivate(request):
+    ctx = request.node._ctx
+    ho, blr = ctx["ho"], ctx["blr"]
+
+    admin_tokens = _login("admin@drpits.com", "AdminStrong#2026")["data"]
+    admin_headers = {"Authorization": f"Bearer {admin_tokens['access_token']}"}
+
+    # Create two users and assign one to BLR, deactivate one
+    u1 = client.post(
+        "/api/v1/users",
+        json={"email": "alpha@drpits.com", "password": "AlphaPass#2026"},
+        headers=admin_headers,
+    ).json()["data"]
+    u2 = client.post(
+        "/api/v1/users",
+        json={"email": "beta@drpits.com", "password": "BetaPass#2026"},
+        headers=admin_headers,
+    ).json()["data"]
+    client.put(
+        f"/api/v1/users/{u1['id']}/branches",
+        json={"branches": [{"branch_id": str(blr.id), "is_default": True, "can_manage": False}]},
+        headers=admin_headers,
+    )
+    client.patch(
+        f"/api/v1/users/{u2['id']}/status",
+        json={"is_active": False},
+        headers=admin_headers,
+    )
+
+    # Server-side user search, is_active, branch_id filters
+    s_alpha = client.get("/api/v1/users?search=alpha", headers=admin_headers)
+    assert s_alpha.status_code == 200
+    assert s_alpha.json()["data"]["total"] == 1
+    assert s_alpha.json()["data"]["items"][0]["email"] == "alpha@drpits.com"
+
+    f_inactive = client.get("/api/v1/users?is_active=false", headers=admin_headers)
+    assert f_inactive.status_code == 200
+    assert f_inactive.json()["data"]["total"] == 1
+    assert f_inactive.json()["data"]["items"][0]["email"] == "beta@drpits.com"
+
+    f_branch = client.get(f"/api/v1/users?branch_id={blr.id}", headers=admin_headers)
+    assert f_branch.status_code == 200
+    assert f_branch.json()["data"]["total"] == 1
+    assert f_branch.json()["data"]["items"][0]["id"] == u1["id"]
+
+    # PATCH user profile updates email safely and rejects duplicates
+    upd_u1 = client.patch(
+        f"/api/v1/users/{u1['id']}",
+        json={"email": "alpha.updated@drpits.com"},
+        headers=admin_headers,
+    )
+    assert upd_u1.status_code == 200
+    assert upd_u1.json()["data"]["email"] == "alpha.updated@drpits.com"
+
+    dup_u1 = client.patch(
+        f"/api/v1/users/{u1['id']}",
+        json={"email": "beta@drpits.com"},
+        headers=admin_headers,
+    )
+    assert dup_u1.status_code == 409
+
+    # Non-admin user cannot PATCH users
+    u1_tokens = _login("alpha.updated@drpits.com", "AlphaPass#2026")["data"]
+    u1_headers = {"Authorization": f"Bearer {u1_tokens['access_token']}"}
+    assert (
+        client.patch(
+            f"/api/v1/users/{u2['id']}",
+            json={"email": "hack@drpits.com"},
+            headers=u1_headers,
+        ).status_code
+        == 403
+    )
+
+    # System roles cannot be edited or deactivated
+    hr_role = asyncio.run(ctx["rbac_repo"].get_role_by_code("hr_manager"))
+    assert hr_role is not None
+    assert (
+        client.patch(
+            f"/api/v1/roles/{hr_role.id}",
+            json={"name": "Hacked HR"},
+            headers=admin_headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(f"/api/v1/roles/{hr_role.id}/deactivate", headers=admin_headers).status_code
+        == 403
+    )
+
+    # Custom role can be edited; deactivation blocked while assigned, succeeds when unassigned
+    custom = client.post(
+        "/api/v1/roles",
+        json={"code": "ops_lead", "name": "Ops Lead", "scope_type": "branch"},
+        headers=admin_headers,
+    ).json()["data"]
+
+    edited = client.patch(
+        f"/api/v1/roles/{custom['id']}",
+        json={"name": "Operations Lead", "description": "Branch ops coordinator"},
+        headers=admin_headers,
+    )
+    assert edited.status_code == 200
+    assert edited.json()["data"]["name"] == "Operations Lead"
+    assert edited.json()["data"]["description"] == "Branch ops coordinator"
+
+    # Assign role to u1 -> deactivation must fail with 409
+    client.put(
+        f"/api/v1/users/{u1['id']}/roles",
+        json={
+            "assignments": [
+                {"role_id": custom["id"], "scope_type": "branch", "scope_id": str(ho.id)}
+            ]
+        },
+        headers=admin_headers,
+    )
+    blocked = client.post(f"/api/v1/roles/{custom['id']}/deactivate", headers=admin_headers)
+    assert blocked.status_code == 409
+
+    # Clear role assignment -> deactivation succeeds
+    client.put(
+        f"/api/v1/users/{u1['id']}/roles",
+        json={"assignments": []},
+        headers=admin_headers,
+    )
+    deact = client.post(f"/api/v1/roles/{custom['id']}/deactivate", headers=admin_headers)
+    assert deact.status_code == 200
+    assert deact.json()["data"]["is_active"] is False

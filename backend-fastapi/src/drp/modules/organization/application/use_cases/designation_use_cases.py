@@ -26,13 +26,25 @@ class ListDesignationsUseCase:
         self._uow = uow or InMemoryUnitOfWork()
 
     async def execute(
-        self, *, offset: int, limit: int, active_only: bool = False
+        self,
+        *,
+        offset: int,
+        limit: int,
+        active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> tuple[list[Designation], int]:
         async with self._uow:
             items = await self._repository.list_designations(
-                offset=offset, limit=limit, active_only=active_only
+                offset=offset,
+                limit=limit,
+                active_only=active_only,
+                search=search,
+                is_active=is_active,
             )
-            total = await self._repository.count_designations(active_only=active_only)
+            total = await self._repository.count_designations(
+                active_only=active_only, search=search, is_active=is_active
+            )
             return items, total
 
 
@@ -168,6 +180,39 @@ class DeactivateDesignationUseCase:
                     company_id=saved.company_id,
                     before_data={"is_active": True},
                     after_data={"is_active": False},
+                )
+            await self._uow.commit()
+            return saved
+
+
+class ReactivateDesignationUseCase:
+    def __init__(
+        self,
+        repository: OrganizationRepository,
+        uow: UnitOfWork | None = None,
+        audit_service: AuditService | None = None,
+    ) -> None:
+        self._repository = repository
+        self._uow = uow or InMemoryUnitOfWork()
+        self._audit = audit_service
+
+    async def execute(self, designation_id: UUID) -> Designation:
+        async with self._uow:
+            designation = await self._repository.get_designation_by_id(designation_id)
+            if designation is None:
+                raise NotFoundError("Designation not found.")
+            if designation.is_active:
+                return designation
+            reactivated = replace(designation, is_active=True, updated_at=datetime.now(UTC))
+            saved = await self._repository.update_designation(reactivated)
+            if self._audit is not None:
+                await self._audit.record(
+                    action="organization.designation_reactivated",
+                    resource_type="designation",
+                    resource_id=saved.id,
+                    company_id=saved.company_id,
+                    before_data={"is_active": False},
+                    after_data={"is_active": True},
                 )
             await self._uow.commit()
             return saved

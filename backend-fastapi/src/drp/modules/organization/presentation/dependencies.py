@@ -17,6 +17,7 @@ from drp.modules.organization.application.use_cases.branch_use_cases import (
     DeactivateBranchUseCase,
     GetBranchUseCase,
     ListBranchesUseCase,
+    ReactivateBranchUseCase,
     UpdateBranchUseCase,
 )
 from drp.modules.organization.application.use_cases.company_use_cases import (
@@ -29,6 +30,7 @@ from drp.modules.organization.application.use_cases.department_use_cases import 
     DeactivateDepartmentUseCase,
     GetDepartmentUseCase,
     ListDepartmentsUseCase,
+    ReactivateDepartmentUseCase,
     UpdateDepartmentUseCase,
 )
 from drp.modules.organization.application.use_cases.designation_use_cases import (
@@ -36,6 +38,7 @@ from drp.modules.organization.application.use_cases.designation_use_cases import
     DeactivateDesignationUseCase,
     GetDesignationUseCase,
     ListDesignationsUseCase,
+    ReactivateDesignationUseCase,
     UpdateDesignationUseCase,
 )
 from drp.modules.organization.domain.interfaces.organization_repository import (
@@ -226,6 +229,30 @@ def deactivate_department_uc(
         audit_service=audit_service,
         has_active_employees=_department_employee_checker(uow),
     )
+
+
+def reactivate_branch_uc(
+    repo: OrganizationRepository = Depends(get_organization_repository),
+    uow: UnitOfWork = Depends(get_organization_uow),
+    audit_service: AuditService = Depends(get_org_audit_service),
+) -> ReactivateBranchUseCase:
+    return ReactivateBranchUseCase(repository=repo, uow=uow, audit_service=audit_service)
+
+
+def reactivate_department_uc(
+    repo: OrganizationRepository = Depends(get_organization_repository),
+    uow: UnitOfWork = Depends(get_organization_uow),
+    audit_service: AuditService = Depends(get_org_audit_service),
+) -> ReactivateDepartmentUseCase:
+    return ReactivateDepartmentUseCase(repository=repo, uow=uow, audit_service=audit_service)
+
+
+def reactivate_designation_uc(
+    repo: OrganizationRepository = Depends(get_organization_repository),
+    uow: UnitOfWork = Depends(get_organization_uow),
+    audit_service: AuditService = Depends(get_org_audit_service),
+) -> ReactivateDesignationUseCase:
+    return ReactivateDesignationUseCase(repository=repo, uow=uow, audit_service=audit_service)
 
 
 def list_designations_uc(

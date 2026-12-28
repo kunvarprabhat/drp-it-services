@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import func, select, update
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from drp.modules.auth.domain.auth_user import AuthUser, RefreshToken
@@ -57,12 +57,43 @@ class InMemoryAuthRepository:
     async def get_user_by_employee_id(self, employee_id: UUID) -> AuthUser | None:
         return next((u for u in self._users.values() if u.employee_id == employee_id), None)
 
-    async def list_users(self, *, offset: int, limit: int) -> list[AuthUser]:
-        items = sorted(self._users.values(), key=lambda u: u.email)
+    async def list_users(
+        self,
+        *,
+        offset: int,
+        limit: int,
+        search: str | None = None,
+        is_active: bool | None = None,
+        branch_id: UUID | None = None,
+        user_ids: set[UUID] | None = None,
+    ) -> list[AuthUser]:
+        term = search.strip().lower() if search and search.strip() else None
+        items = [
+            u
+            for u in self._users.values()
+            if (is_active is None or u.is_active is is_active)
+            and (term is None or term in u.email.lower())
+            and (user_ids is None or u.id in user_ids)
+        ]
+        items.sort(key=lambda u: u.email)
         return items[offset : offset + limit]
 
-    async def count_users(self) -> int:
-        return len(self._users)
+    async def count_users(
+        self,
+        *,
+        search: str | None = None,
+        is_active: bool | None = None,
+        branch_id: UUID | None = None,
+        user_ids: set[UUID] | None = None,
+    ) -> int:
+        term = search.strip().lower() if search and search.strip() else None
+        return sum(
+            1
+            for u in self._users.values()
+            if (is_active is None or u.is_active is is_active)
+            and (term is None or term in u.email.lower())
+            and (user_ids is None or u.id in user_ids)
+        )
 
     async def save_user(self, user: AuthUser) -> AuthUser:
         self._users[user.id] = user
@@ -138,16 +169,68 @@ class SqlAlchemyAuthRepository:
         )
         return _to_user(row) if row is not None else None
 
-    async def list_users(self, *, offset: int, limit: int) -> list[AuthUser]:
+    def _apply_user_filters(
+        self,
+        stmt,
+        *,
+        search: str | None = None,
+        is_active: bool | None = None,
+        branch_id: UUID | None = None,
+    ):
+        if is_active is not None:
+            stmt = stmt.where(UserModel.is_active.is_(is_active))
+        if search and search.strip():
+            pattern = f"%{search.strip()}%"
+            stmt = stmt.where(UserModel.email.ilike(pattern))
+        if branch_id is not None:
+            from drp.modules.access_control.infrastructure.models.rbac_model import (
+                UserBranchAccessModel,
+            )
+
+            stmt = stmt.where(
+                exists().where(
+                    UserBranchAccessModel.user_id == UserModel.id,
+                    UserBranchAccessModel.branch_id == branch_id,
+                )
+            )
+        return stmt
+
+    async def list_users(
+        self,
+        *,
+        offset: int,
+        limit: int,
+        search: str | None = None,
+        is_active: bool | None = None,
+        branch_id: UUID | None = None,
+    ) -> list[AuthUser]:
+        stmt = self._apply_user_filters(
+            select(UserModel),
+            search=search,
+            is_active=is_active,
+            branch_id=branch_id,
+        )
         rows = (
             await self._session.scalars(
-                select(UserModel).order_by(UserModel.email).offset(offset).limit(limit)
+                stmt.order_by(UserModel.email).offset(offset).limit(limit)
             )
         ).all()
         return [_to_user(r) for r in rows]
 
-    async def count_users(self) -> int:
-        return int((await self._session.scalar(select(func.count()).select_from(UserModel))) or 0)
+    async def count_users(
+        self,
+        *,
+        search: str | None = None,
+        is_active: bool | None = None,
+        branch_id: UUID | None = None,
+    ) -> int:
+        stmt = self._apply_user_filters(
+            select(func.count()).select_from(UserModel),
+            search=search,
+            is_active=is_active,
+            branch_id=branch_id,
+        )
+        return int((await self._session.scalar(stmt)) or 0)
 
     async def save_user(self, user: AuthUser) -> AuthUser:
         row = UserModel(
@@ -167,6 +250,8 @@ class SqlAlchemyAuthRepository:
     async def update_user(self, user: AuthUser) -> AuthUser:
         row = await self._session.get(UserModel, user.id)
         assert row is not None
+        row.email = user.email
+        row.employee_id = user.employee_id
         row.password_hash = user.password_hash
         row.is_active = user.is_active
         row.is_company_admin = user.is_company_admin

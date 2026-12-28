@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
@@ -66,15 +66,29 @@ export default function BranchesSection() {
   const canUpdate = hasPermission('branches:update');
 
   const fetcher = useCallback(
-    (page: number, activeOnly: boolean) =>
-      organizationService.listBranches({ page, pageSize: 10, activeOnly }),
+    (page: number, activeOnly: boolean, search: string, isActive: boolean | null) =>
+      organizationService.listBranches({
+        page,
+        pageSize: 10,
+        activeOnly,
+        search,
+        isActive,
+      }),
     []
   );
 
-  const { data, setPage, activeOnly, setActiveOnly, loading, error, reload } =
-    useOrganizationList<Branch>(fetcher, canRead);
+  const {
+    data,
+    setPage,
+    activeOnly,
+    setActiveOnly,
+    search,
+    setSearch,
+    loading,
+    error,
+    reload,
+  } = useOrganizationList<Branch>(fetcher, canRead);
 
-  const [search, setSearch] = useState('');
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const [editingBranch, setEditingBranch] = useState<Branch | null>(null);
   const [showCreate, setShowCreate] = useState(false);
@@ -86,17 +100,7 @@ export default function BranchesSection() {
   const [confirmDeactivate, setConfirmDeactivate] = useState<Branch | null>(null);
   const [deactivating, setDeactivating] = useState(false);
 
-  const filteredRows = useMemo(() => {
-    const items = data?.items ?? [];
-    const q = search.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (b) =>
-        b.code.toLowerCase().includes(q) ||
-        b.name.toLowerCase().includes(q) ||
-        (b.city ?? '').toLowerCase().includes(q)
-    );
-  }, [data, search]);
+  const filteredRows = data?.items ?? [];
 
   if (!canRead) {
     return (
@@ -213,6 +217,16 @@ export default function BranchesSection() {
     }
   };
 
+  const handleReactivate = async (branch: Branch) => {
+    try {
+      await organizationService.reactivateBranch(branch.id);
+      showToast('Branch reactivated.', 'success');
+      await Promise.all([reload(), refreshUser()]);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Failed to reactivate branch.');
+    }
+  };
+
   const columns: ErpColumn<Branch>[] = [
     {
       key: 'code',
@@ -277,6 +291,15 @@ export default function BranchesSection() {
               className="text-xs font-medium text-rose-600 hover:underline"
             >
               Deactivate
+            </button>
+          )}
+          {canUpdate && !b.is_active && (
+            <button
+              type="button"
+              onClick={() => void handleReactivate(b)}
+              className="text-xs font-medium text-emerald-700 hover:underline"
+            >
+              Reactivate
             </button>
           )}
         </div>

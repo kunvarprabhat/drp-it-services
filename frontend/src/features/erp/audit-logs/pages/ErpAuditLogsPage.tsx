@@ -68,6 +68,7 @@ export default function ErpAuditLogsPage() {
         branchId: effectiveBranchFilter,
         dateFrom: dateFrom || null,
         dateTo: dateTo || null,
+        search: pageSearch || null,
         activeBranchId,
       });
       if (seq === seqRef.current) {
@@ -90,6 +91,7 @@ export default function ErpAuditLogsPage() {
     effectiveBranchFilter,
     dateFrom,
     dateTo,
+    pageSearch,
     activeBranchId,
     showToast,
   ]);
@@ -108,6 +110,7 @@ export default function ErpAuditLogsPage() {
         branchId: effectiveBranchFilter,
         dateFrom: dateFrom || null,
         dateTo: dateTo || null,
+        search: pageSearch || null,
         activeBranchId,
       })
       .then((res) => {
@@ -135,6 +138,7 @@ export default function ErpAuditLogsPage() {
     effectiveBranchFilter,
     dateFrom,
     dateTo,
+    pageSearch,
     activeBranchId,
     showToast,
   ]);
@@ -194,19 +198,7 @@ export default function ErpAuditLogsPage() {
     [branchMap]
   );
 
-  const visibleRows = useMemo(() => {
-    const items = listData?.items ?? [];
-    const q = pageSearch.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (log) =>
-        log.action.toLowerCase().includes(q) ||
-        log.resource_type.toLowerCase().includes(q) ||
-        (log.resource_id ?? '').toLowerCase().includes(q) ||
-        getActorLabel(log.actor_user_id).toLowerCase().includes(q) ||
-        (log.ip_address ?? '').toLowerCase().includes(q)
-    );
-  }, [listData, pageSearch, getActorLabel]);
+  const visibleRows = listData?.items ?? [];
 
   if (!canRead) {
     return (

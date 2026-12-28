@@ -60,5 +60,11 @@ class CreateUserRequest(BaseModel):
     is_company_admin: bool = False
 
 
+class UpdateUserRequest(BaseModel):
+    email: EmailStr | None = None
+    employee_id: UUID | None = None
+    clear_employee_id: bool = False
+
+
 class UpdateUserStatusRequest(BaseModel):
     is_active: bool

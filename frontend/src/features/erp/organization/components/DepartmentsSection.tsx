@@ -45,18 +45,29 @@ export default function DepartmentsSection() {
   const canReadBranches = hasPermission('branches:read');
 
   const fetcher = useCallback(
-    (page: number, activeOnly: boolean) =>
+    (page: number, activeOnly: boolean, search: string, isActive: boolean | null) =>
       organizationService.listDepartments({
         page,
         pageSize: 10,
         branchId: activeBranchId,
         activeOnly,
+        search,
+        isActive,
       }),
     [activeBranchId]
   );
 
-  const { data, setPage, activeOnly, setActiveOnly, loading, error, reload } =
-    useOrganizationList<Department>(fetcher, canRead);
+  const {
+    data,
+    setPage,
+    activeOnly,
+    setActiveOnly,
+    search,
+    setSearch,
+    loading,
+    error,
+    reload,
+  } = useOrganizationList<Department>(fetcher, canRead);
 
   const [branches, setBranches] = useState<Branch[]>([]);
   useEffect(() => {
@@ -87,7 +98,6 @@ export default function DepartmentsSection() {
     return map;
   }, [data]);
 
-  const [search, setSearch] = useState('');
   const [editingDept, setEditingDept] = useState<Department | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [form, setForm] = useState<DeptFormState>({
@@ -102,14 +112,7 @@ export default function DepartmentsSection() {
   const [confirmDeactivate, setConfirmDeactivate] = useState<Department | null>(null);
   const [deactivating, setDeactivating] = useState(false);
 
-  const filteredRows = useMemo(() => {
-    const items = data?.items ?? [];
-    const q = search.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (d) => d.code.toLowerCase().includes(q) || d.name.toLowerCase().includes(q)
-    );
-  }, [data, search]);
+  const filteredRows = data?.items ?? [];
 
   if (!canRead) {
     return (
@@ -232,6 +235,18 @@ export default function DepartmentsSection() {
     }
   };
 
+  const handleReactivate = async (dept: Department) => {
+    try {
+      await organizationService.reactivateDepartment(dept.id, activeBranchId);
+      showToast('Department reactivated.', 'success');
+      await reload();
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Failed to reactivate department.'
+      );
+    }
+  };
+
   const columns: ErpColumn<Department>[] = [
     {
       key: 'code',
@@ -287,6 +302,15 @@ export default function DepartmentsSection() {
                 className="text-xs font-medium text-rose-600 hover:underline"
               >
                 Deactivate
+              </button>
+            )}
+            {!d.is_active && (
+              <button
+                type="button"
+                onClick={() => void handleReactivate(d)}
+                className="text-xs font-medium text-emerald-700 hover:underline"
+              >
+                Reactivate
               </button>
             )}
           </div>

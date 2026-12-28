@@ -37,6 +37,7 @@ async def list_audit_logs(
     branch_id: UUID | None = Query(default=None),
     date_from: datetime | None = Query(default=None),
     date_to: datetime | None = Query(default=None),
+    search: str | None = Query(default=None, max_length=120),
     principal: AuthPrincipal = Depends(get_current_principal),
     branch_ctx: BranchContext = Depends(require_branch_access),
     use_case: ListAuditLogsUseCase = Depends(list_audit_logs_uc),
@@ -64,6 +65,7 @@ async def list_audit_logs(
             branch_id=branch_id,
             date_from=date_from,
             date_to=date_to,
+            search=search,
             allowed_branch_ids=allowed_branches,
             allowed_department_ids=allowed_depts,
         )

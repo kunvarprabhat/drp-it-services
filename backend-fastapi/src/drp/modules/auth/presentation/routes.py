@@ -1,7 +1,7 @@
 import math
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
 
 from drp.core.config import settings
 from drp.core.exceptions import UnauthorizedError
@@ -14,6 +14,7 @@ from drp.modules.auth.application.use_cases.auth_use_cases import (
     LogoutUseCase,
     RefreshTokenUseCase,
     UpdateUserStatusUseCase,
+    UpdateUserUseCase,
 )
 from drp.modules.auth.presentation.dependencies import (
     change_password_uc,
@@ -26,6 +27,7 @@ from drp.modules.auth.presentation.dependencies import (
     refresh_uc,
     require_permissions,
     update_user_status_uc,
+    update_user_uc,
 )
 from drp.modules.auth.presentation.schemas import (
     AuthMeResponse,
@@ -35,6 +37,7 @@ from drp.modules.auth.presentation.schemas import (
     LogoutRequest,
     RefreshRequest,
     TokenPairResponse,
+    UpdateUserRequest,
     UpdateUserStatusRequest,
     UserResponse,
 )
@@ -176,10 +179,17 @@ async def change_password(
 )
 async def list_users(
     pagination: PaginationParams = Depends(),
+    search: str | None = Query(default=None, max_length=120),
+    is_active: bool | None = Query(default=None),
+    branch_id: UUID | None = Query(default=None),
     use_case: ListUsersUseCase = Depends(list_users_uc),
 ) -> ApiResponse[PaginatedResponse[UserResponse]]:
     items, total = await use_case.execute(
-        offset=pagination.offset, limit=pagination.page_size
+        offset=pagination.offset,
+        limit=pagination.page_size,
+        search=search,
+        is_active=is_active,
+        branch_id=branch_id,
     )
     total_pages = max(1, math.ceil(total / pagination.page_size)) if total else 0
     return ApiResponse(
@@ -223,6 +233,24 @@ async def get_user(
     use_case: GetUserUseCase = Depends(get_user_uc),
 ) -> ApiResponse[UserResponse]:
     user = await use_case.execute(user_id)
+    return ApiResponse(data=UserResponse.model_validate(user))
+
+
+@users_router.patch("/{user_id}", response_model=ApiResponse[UserResponse])
+async def update_user(
+    user_id: UUID,
+    payload: UpdateUserRequest,
+    principal: AuthPrincipal = Depends(require_permissions("users:manage")),
+    use_case: UpdateUserUseCase = Depends(update_user_uc),
+) -> ApiResponse[UserResponse]:
+    user = await use_case.execute(
+        target_user_id=user_id,
+        email=str(payload.email) if payload.email is not None else None,
+        employee_id=payload.employee_id,
+        clear_employee_id=payload.clear_employee_id,
+        actor_user_id=UUID(principal.user_id),
+        actor_is_company_admin=principal.is_company_admin,
+    )
     return ApiResponse(data=UserResponse.model_validate(user))
 
 

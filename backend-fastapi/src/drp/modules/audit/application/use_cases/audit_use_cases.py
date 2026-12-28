@@ -17,6 +17,7 @@ class ListAuditLogsQuery:
     branch_id: UUID | None = None
     date_from: datetime | None = None
     date_to: datetime | None = None
+    search: str | None = None
     allowed_branch_ids: set[UUID] | None = None
     allowed_department_ids: set[UUID] | None = None
 
@@ -39,6 +40,7 @@ class ListAuditLogsUseCase:
                 branch_id=query.branch_id,
                 date_from=query.date_from,
                 date_to=query.date_to,
+                search=query.search,
                 allowed_branch_ids=query.allowed_branch_ids,
                 allowed_department_ids=query.allowed_department_ids,
             )
@@ -49,6 +51,7 @@ class ListAuditLogsUseCase:
                 branch_id=query.branch_id,
                 date_from=query.date_from,
                 date_to=query.date_to,
+                search=query.search,
                 allowed_branch_ids=query.allowed_branch_ids,
                 allowed_department_ids=query.allowed_department_ids,
             )

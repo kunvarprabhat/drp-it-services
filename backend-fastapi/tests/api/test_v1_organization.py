@@ -139,3 +139,128 @@ def test_organization_bootstrap_and_crud_endpoints_authenticated(monkeypatch, re
     public_company = client.get("/api/v1/company")
     assert public_company.status_code == 200
     assert public_company.json()["data"]["email"] == "contact@drpits.com"
+
+
+def test_f12_organization_reactivation_endpoints(monkeypatch, request):
+    monkeypatch.setattr(org_routes.settings, "environment", "development")
+    headers = _auth_headers(request.node._admin_id)
+
+    client.post("/api/v1/erp/bootstrap", json={}, headers=headers)
+
+    # Branch deactivate + reactivate
+    branch = client.post(
+        "/api/v1/branches",
+        json={"code": "PUNE", "name": "Pune Office", "city": "Pune"},
+        headers=headers,
+    ).json()["data"]
+    b_deact = client.post(f"/api/v1/branches/{branch['id']}/deactivate", headers=headers)
+    assert b_deact.status_code == 200
+    assert b_deact.json()["data"]["is_active"] is False
+
+    b_react = client.post(f"/api/v1/branches/{branch['id']}/reactivate", headers=headers)
+    assert b_react.status_code == 200
+    assert b_react.json()["data"]["is_active"] is True
+
+    # Department deactivate + reactivate
+    dept = client.post(
+        "/api/v1/departments",
+        json={"code": "OPS", "name": "Operations", "branch_id": branch["id"]},
+        headers=headers,
+    ).json()["data"]
+    d_deact = client.post(f"/api/v1/departments/{dept['id']}/deactivate", headers=headers)
+    assert d_deact.status_code == 200
+    assert d_deact.json()["data"]["is_active"] is False
+
+    d_react = client.post(f"/api/v1/departments/{dept['id']}/reactivate", headers=headers)
+    assert d_react.status_code == 200
+    assert d_react.json()["data"]["is_active"] is True
+
+    # Designation deactivate + reactivate
+    desig = client.post(
+        "/api/v1/designations",
+        json={"code": "LEAD", "title": "Tech Lead", "level": 4},
+        headers=headers,
+    ).json()["data"]
+    g_deact = client.post(f"/api/v1/designations/{desig['id']}/deactivate", headers=headers)
+    assert g_deact.status_code == 200
+    assert g_deact.json()["data"]["is_active"] is False
+
+    g_react = client.post(f"/api/v1/designations/{desig['id']}/reactivate", headers=headers)
+    assert g_react.status_code == 200
+    assert g_react.json()["data"]["is_active"] is True
+
+    # Unauthenticated reactivate rejected
+    assert client.post(f"/api/v1/branches/{branch['id']}/reactivate").status_code == 401
+    assert client.post(f"/api/v1/departments/{dept['id']}/reactivate").status_code == 401
+    assert client.post(f"/api/v1/designations/{desig['id']}/reactivate").status_code == 401
+
+
+def test_f12_1_organization_search_and_is_active_filters(monkeypatch, request):
+    monkeypatch.setattr(org_routes.settings, "environment", "development")
+    headers = _auth_headers(request.node._admin_id)
+    client.post("/api/v1/erp/bootstrap", json={}, headers=headers)
+
+    b_blr = client.post(
+        "/api/v1/branches",
+        json={"code": "BLR", "name": "Bengaluru Tech Hub", "city": "Bengaluru"},
+        headers=headers,
+    ).json()["data"]
+    client.post(f"/api/v1/branches/{b_blr['id']}/deactivate", headers=headers)
+
+    # Search by city & name across branches
+    search_b = client.get("/api/v1/branches?search=bengaluru", headers=headers)
+    assert search_b.status_code == 200
+    assert search_b.json()["data"]["total"] == 1
+    assert search_b.json()["data"]["items"][0]["code"] == "BLR"
+
+    # is_active=false returns only BLR
+    inactive_b = client.get("/api/v1/branches?is_active=false", headers=headers)
+    assert inactive_b.status_code == 200
+    assert inactive_b.json()["data"]["total"] == 1
+    assert inactive_b.json()["data"]["items"][0]["code"] == "BLR"
+
+    # Departments search & is_active
+    d_eng = client.post(
+        "/api/v1/departments",
+        json={"code": "ENG", "name": "Engineering"},
+        headers=headers,
+    ).json()["data"]
+    client.post(
+        "/api/v1/departments",
+        json={"code": "FIN", "name": "Finance"},
+        headers=headers,
+    )
+    client.post(f"/api/v1/departments/{d_eng['id']}/deactivate", headers=headers)
+
+    search_d = client.get("/api/v1/departments?search=fin", headers=headers)
+    assert search_d.status_code == 200
+    assert search_d.json()["data"]["total"] == 1
+    assert search_d.json()["data"]["items"][0]["code"] == "FIN"
+
+    inactive_d = client.get("/api/v1/departments?is_active=false", headers=headers)
+    assert inactive_d.status_code == 200
+    assert inactive_d.json()["data"]["total"] == 1
+    assert inactive_d.json()["data"]["items"][0]["code"] == "ENG"
+
+    # Designations search & is_active
+    g_qa = client.post(
+        "/api/v1/designations",
+        json={"code": "QA", "title": "Quality Assurance", "level": 2},
+        headers=headers,
+    ).json()["data"]
+    client.post(
+        "/api/v1/designations",
+        json={"code": "SRE", "title": "Site Reliability Engineer", "level": 3},
+        headers=headers,
+    )
+    client.post(f"/api/v1/designations/{g_qa['id']}/deactivate", headers=headers)
+
+    search_g = client.get("/api/v1/designations?search=reliability", headers=headers)
+    assert search_g.status_code == 200
+    assert search_g.json()["data"]["total"] == 1
+    assert search_g.json()["data"]["items"][0]["code"] == "SRE"
+
+    active_g = client.get("/api/v1/designations?is_active=true", headers=headers)
+    assert active_g.status_code == 200
+    assert active_g.json()["data"]["total"] == 1
+    assert active_g.json()["data"]["items"][0]["code"] == "SRE"

@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from drp.modules.access_control.domain.entities.rbac import (
@@ -66,6 +66,18 @@ class InMemoryAccessControlRepository:
     async def save_role(self, role: Role) -> Role:
         self._roles[role.id] = role
         return role
+
+    async def update_role(self, role: Role) -> Role:
+        self._roles[role.id] = role
+        return role
+
+    async def count_role_assignments(self, role_id: UUID) -> int:
+        return sum(
+            1
+            for assignments in self._user_roles.values()
+            for a in assignments
+            if a.role_id == role_id
+        )
 
     async def list_permissions(self) -> list[Permission]:
         return sorted(self._permissions.values(), key=lambda p: p.code)
@@ -150,6 +162,23 @@ class SqlAlchemyAccessControlRepository:
         self._session.add(row)
         await self._session.flush()
         return _to_role(row)
+
+    async def update_role(self, role: Role) -> Role:
+        row = await self._session.get(RoleModel, role.id)
+        assert row is not None
+        row.name = role.name
+        row.description = role.description
+        row.is_active = role.is_active
+        await self._session.flush()
+        return _to_role(row)
+
+    async def count_role_assignments(self, role_id: UUID) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(UserRoleModel)
+            .where(UserRoleModel.role_id == role_id)
+        )
+        return int((await self._session.scalar(stmt)) or 0)
 
     async def list_permissions(self) -> list[Permission]:
         rows = (

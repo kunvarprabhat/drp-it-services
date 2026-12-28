@@ -82,6 +82,10 @@ export const auditLogService = {
     const dateTo = normalizeDateBoundary(params.dateTo, 'end');
     if (dateTo) query.set('date_to', dateTo);
 
+    if (params.search?.trim()) {
+      query.set('search', params.search.trim());
+    }
+
     const res = await erpFetch<ApiEnvelope<PaginatedAuditLogs>>(
       `/audit-logs?${query.toString()}`,
       {

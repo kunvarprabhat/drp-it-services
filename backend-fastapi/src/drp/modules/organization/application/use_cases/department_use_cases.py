@@ -50,13 +50,23 @@ class ListDepartmentsUseCase:
         limit: int,
         branch_id: UUID | None = None,
         active_only: bool = False,
+        search: str | None = None,
+        is_active: bool | None = None,
     ) -> tuple[list[Department], int]:
         async with self._uow:
             items = await self._repository.list_departments(
-                offset=offset, limit=limit, branch_id=branch_id, active_only=active_only
+                offset=offset,
+                limit=limit,
+                branch_id=branch_id,
+                active_only=active_only,
+                search=search,
+                is_active=is_active,
             )
             total = await self._repository.count_departments(
-                branch_id=branch_id, active_only=active_only
+                branch_id=branch_id,
+                active_only=active_only,
+                search=search,
+                is_active=is_active,
             )
             return items, total
 
@@ -236,6 +246,41 @@ class DeactivateDepartmentUseCase:
                     department_id=saved.id,
                     before_data={"is_active": True},
                     after_data={"is_active": False},
+                )
+            await self._uow.commit()
+            return saved
+
+
+class ReactivateDepartmentUseCase:
+    def __init__(
+        self,
+        repository: OrganizationRepository,
+        uow: UnitOfWork | None = None,
+        audit_service: AuditService | None = None,
+    ) -> None:
+        self._repository = repository
+        self._uow = uow or InMemoryUnitOfWork()
+        self._audit = audit_service
+
+    async def execute(self, department_id: UUID) -> Department:
+        async with self._uow:
+            department = await self._repository.get_department_by_id(department_id)
+            if department is None:
+                raise NotFoundError("Department not found.")
+            if department.is_active:
+                return department
+            reactivated = replace(department, is_active=True, updated_at=datetime.now(UTC))
+            saved = await self._repository.update_department(reactivated)
+            if self._audit is not None:
+                await self._audit.record(
+                    action="organization.department_reactivated",
+                    resource_type="department",
+                    resource_id=saved.id,
+                    company_id=saved.company_id,
+                    branch_id=saved.branch_id,
+                    department_id=saved.id,
+                    before_data={"is_active": False},
+                    after_data={"is_active": True},
                 )
             await self._uow.commit()
             return saved

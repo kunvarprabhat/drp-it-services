@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
@@ -36,15 +36,29 @@ export default function DesignationsSection() {
   const canManage = hasPermission('designations:manage');
 
   const fetcher = useCallback(
-    (page: number, activeOnly: boolean) =>
-      organizationService.listDesignations({ page, pageSize: 10, activeOnly }),
+    (page: number, activeOnly: boolean, search: string, isActive: boolean | null) =>
+      organizationService.listDesignations({
+        page,
+        pageSize: 10,
+        activeOnly,
+        search,
+        isActive,
+      }),
     []
   );
 
-  const { data, setPage, activeOnly, setActiveOnly, loading, error, reload } =
-    useOrganizationList<Designation>(fetcher, canRead);
+  const {
+    data,
+    setPage,
+    activeOnly,
+    setActiveOnly,
+    search,
+    setSearch,
+    loading,
+    error,
+    reload,
+  } = useOrganizationList<Designation>(fetcher, canRead);
 
-  const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<Designation | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [code, setCode] = useState('');
@@ -56,14 +70,7 @@ export default function DesignationsSection() {
   const [confirmDeactivate, setConfirmDeactivate] = useState<Designation | null>(null);
   const [deactivating, setDeactivating] = useState(false);
 
-  const filteredRows = useMemo(() => {
-    const items = data?.items ?? [];
-    const q = search.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (d) => d.code.toLowerCase().includes(q) || d.title.toLowerCase().includes(q)
-    );
-  }, [data, search]);
+  const filteredRows = data?.items ?? [];
 
   if (!canRead) {
     return (
@@ -162,6 +169,18 @@ export default function DesignationsSection() {
     }
   };
 
+  const handleReactivate = async (desig: Designation) => {
+    try {
+      await organizationService.reactivateDesignation(desig.id);
+      showToast('Designation reactivated.', 'success');
+      await reload();
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Failed to reactivate designation.'
+      );
+    }
+  };
+
   const columns: ErpColumn<Designation>[] = [
     {
       key: 'code',
@@ -204,6 +223,15 @@ export default function DesignationsSection() {
                 className="text-xs font-medium text-rose-600 hover:underline"
               >
                 Deactivate
+              </button>
+            )}
+            {!d.is_active && (
+              <button
+                type="button"
+                onClick={() => void handleReactivate(d)}
+                className="text-xs font-medium text-emerald-700 hover:underline"
+              >
+                Reactivate
               </button>
             )}
           </div>

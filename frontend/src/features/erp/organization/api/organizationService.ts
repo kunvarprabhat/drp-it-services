@@ -39,12 +39,19 @@ export const organizationService = {
     page?: number;
     pageSize?: number;
     activeOnly?: boolean;
+    search?: string;
+    isActive?: boolean | null;
   } = {}): Promise<PaginatedResult<Branch>> {
-    const page = params.page ?? 1;
-    const pageSize = params.pageSize ?? 10;
-    const activeOnly = params.activeOnly ?? false;
+    const query = new URLSearchParams();
+    query.set('page', String(params.page ?? 1));
+    query.set('page_size', String(params.pageSize ?? 10));
+    query.set('active_only', String(params.activeOnly ?? false));
+    if (params.search?.trim()) query.set('search', params.search.trim());
+    if (params.isActive !== undefined && params.isActive !== null) {
+      query.set('is_active', String(params.isActive));
+    }
     const res = await erpFetch<ApiEnvelope<PaginatedResult<Branch>>>(
-      `/branches?page=${page}&page_size=${pageSize}&active_only=${String(activeOnly)}`,
+      `/branches?${query.toString()}`,
       { method: 'GET' }
     );
     return res.data;
@@ -86,22 +93,38 @@ export const organizationService = {
     return res.data;
   },
 
+  async reactivateBranch(branchId: string): Promise<Branch> {
+    const res = await erpFetch<ApiEnvelope<Branch>>(
+      `/branches/${branchId}/reactivate`,
+      {
+        method: 'POST',
+        branchId,
+      }
+    );
+    return res.data;
+  },
+
   // Departments
   async listDepartments(params: {
     page?: number;
     pageSize?: number;
     branchId?: string | null;
     activeOnly?: boolean;
+    search?: string;
+    isActive?: boolean | null;
   } = {}): Promise<PaginatedResult<Department>> {
-    const page = params.page ?? 1;
-    const pageSize = params.pageSize ?? 10;
-    const activeOnly = params.activeOnly ?? false;
+    const query = new URLSearchParams();
+    query.set('page', String(params.page ?? 1));
+    query.set('page_size', String(params.pageSize ?? 10));
+    query.set('active_only', String(params.activeOnly ?? false));
     const effectiveBranch = normalizeBranchHeader(params.branchId);
-    const branchQuery = effectiveBranch
-      ? `&branch_id=${encodeURIComponent(effectiveBranch)}`
-      : '';
+    if (effectiveBranch) query.set('branch_id', effectiveBranch);
+    if (params.search?.trim()) query.set('search', params.search.trim());
+    if (params.isActive !== undefined && params.isActive !== null) {
+      query.set('is_active', String(params.isActive));
+    }
     const res = await erpFetch<ApiEnvelope<PaginatedResult<Department>>>(
-      `/departments?page=${page}&page_size=${pageSize}&active_only=${String(activeOnly)}${branchQuery}`,
+      `/departments?${query.toString()}`,
       { method: 'GET', branchId: effectiveBranch }
     );
     return res.data;
@@ -149,17 +172,38 @@ export const organizationService = {
     return res.data;
   },
 
+  async reactivateDepartment(
+    departmentId: string,
+    activeBranchId?: string | null
+  ): Promise<Department> {
+    const res = await erpFetch<ApiEnvelope<Department>>(
+      `/departments/${departmentId}/reactivate`,
+      {
+        method: 'POST',
+        branchId: normalizeBranchHeader(activeBranchId),
+      }
+    );
+    return res.data;
+  },
+
   // Designations
   async listDesignations(params: {
     page?: number;
     pageSize?: number;
     activeOnly?: boolean;
+    search?: string;
+    isActive?: boolean | null;
   } = {}): Promise<PaginatedResult<Designation>> {
-    const page = params.page ?? 1;
-    const pageSize = params.pageSize ?? 10;
-    const activeOnly = params.activeOnly ?? false;
+    const query = new URLSearchParams();
+    query.set('page', String(params.page ?? 1));
+    query.set('page_size', String(params.pageSize ?? 10));
+    query.set('active_only', String(params.activeOnly ?? false));
+    if (params.search?.trim()) query.set('search', params.search.trim());
+    if (params.isActive !== undefined && params.isActive !== null) {
+      query.set('is_active', String(params.isActive));
+    }
     const res = await erpFetch<ApiEnvelope<PaginatedResult<Designation>>>(
-      `/designations?page=${page}&page_size=${pageSize}&active_only=${String(activeOnly)}`,
+      `/designations?${query.toString()}`,
       { method: 'GET' }
     );
     return res.data;
@@ -190,6 +234,14 @@ export const organizationService = {
   async deactivateDesignation(designationId: string): Promise<Designation> {
     const res = await erpFetch<ApiEnvelope<Designation>>(
       `/designations/${designationId}/deactivate`,
+      { method: 'POST' }
+    );
+    return res.data;
+  },
+
+  async reactivateDesignation(designationId: string): Promise<Designation> {
+    const res = await erpFetch<ApiEnvelope<Designation>>(
+      `/designations/${designationId}/reactivate`,
       { method: 'POST' }
     );
     return res.data;

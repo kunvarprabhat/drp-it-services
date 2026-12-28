@@ -124,3 +124,25 @@ test('listAuditLogs omits branch_id and X-Branch-Id for ALL and surfaces 403 err
     tokenStore.clear();
   }
 });
+
+test('F12.1 listAuditLogs passes search query parameter to backend', async () => {
+  tokenStore.setTokens('acc-1', 'ref-1');
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    assert.match(url, /search=login_success/);
+    return jsonResponse({
+      success: true,
+      data: { items: [], total: 0, page: 1, page_size: 20, total_pages: 0 },
+    });
+  }) as typeof fetch;
+
+  try {
+    const res = await auditLogService.listAuditLogs({ search: 'login_success' });
+    assert.equal(res.total, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+    tokenStore.clear();
+  }
+});

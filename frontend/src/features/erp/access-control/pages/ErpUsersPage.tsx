@@ -54,6 +54,8 @@ export default function ErpUsersPage() {
   const [listData, setListData] = useState<PaginatedUsers | null>(null);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
+  const [isActiveFilter, setIsActiveFilter] = useState<'' | 'true' | 'false'>('');
+  const [branchFilter, setBranchFilter] = useState('');
   const [loading, setLoading] = useState(canRead);
   const [error, setError] = useState<string | null>(null);
   const seqRef = useRef(0);
@@ -87,13 +89,26 @@ export default function ErpUsersPage() {
   const [branchSaving, setBranchSaving] = useState(false);
   const [branchError, setBranchError] = useState<string | null>(null);
 
+  // Edit profile state for selectedUser
+  const [editEmail, setEditEmail] = useState('');
+  const [editEmployeeId, setEditEmployeeId] = useState('');
+  const [editSaving, setEditSaving] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+
+  const parsedIsActive =
+    isActiveFilter === 'true' ? true : isActiveFilter === 'false' ? false : null;
+
   const reload = useCallback(async () => {
     if (!canRead) return;
     const seq = ++seqRef.current;
     setLoading(true);
     setError(null);
     try {
-      const res = await accessControlService.listUsers(page, 10);
+      const res = await accessControlService.listUsers(page, 10, {
+        search,
+        isActive: parsedIsActive,
+        branchId: branchFilter || null,
+      });
       if (seq === seqRef.current) setListData(res);
     } catch (err) {
       if (seq === seqRef.current) {
@@ -102,14 +117,18 @@ export default function ErpUsersPage() {
     } finally {
       if (seq === seqRef.current) setLoading(false);
     }
-  }, [canRead, page]);
+  }, [canRead, page, search, parsedIsActive, branchFilter]);
 
   useEffect(() => {
     if (!canRead) return;
     let cancelled = false;
     const seq = ++seqRef.current;
     accessControlService
-      .listUsers(page, 10)
+      .listUsers(page, 10, {
+        search,
+        isActive: parsedIsActive,
+        branchId: branchFilter || null,
+      })
       .then((res) => {
         if (!cancelled && seq === seqRef.current) {
           setListData(res);
@@ -126,7 +145,7 @@ export default function ErpUsersPage() {
     return () => {
       cancelled = true;
     };
-  }, [canRead, page]);
+  }, [canRead, page, search, parsedIsActive, branchFilter]);
 
   useEffect(() => {
     if (!canRead) return;
@@ -174,12 +193,7 @@ export default function ErpUsersPage() {
     return map;
   }, [employees]);
 
-  const filteredUsers = useMemo(() => {
-    const items = listData?.items ?? [];
-    const q = search.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter((u) => u.email.toLowerCase().includes(q));
-  }, [listData, search]);
+  const filteredUsers = listData?.items ?? [];
 
   if (!canRead) {
     return (
@@ -266,11 +280,59 @@ export default function ErpUsersPage() {
     setBranchError(null);
     setRoleRows([]);
     setBranchRows([]);
+    setEditError(null);
+    setEditEmail(u.email);
+    setEditEmployeeId(u.employee_id ?? '');
     try {
-      const fresh = await accessControlService.getUser(u.id);
+      const [fresh, existingRoles, existingBranches] = await Promise.all([
+        accessControlService.getUser(u.id),
+        accessControlService.getUserRoles(u.id),
+        accessControlService.getUserBranches(u.id),
+      ]);
       setSelectedUser(fresh);
+      setEditEmail(fresh.email);
+      setEditEmployeeId(fresh.employee_id ?? '');
+      setRoleRows(
+        existingRoles.map((r) => ({
+          role_id: r.role_id,
+          scope_type: r.scope_type,
+          scope_id: r.scope_id,
+        }))
+      );
+      setBranchRows(
+        existingBranches.map((b) => ({
+          branch_id: b.branch_id,
+          is_default: b.is_default,
+          can_manage: b.can_manage,
+        }))
+      );
     } catch {
       setSelectedUser(u);
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedUser || editSaving) return;
+    if (!editEmail.trim() || !editEmail.includes('@')) {
+      setEditError('Please enter a valid email address.');
+      return;
+    }
+    setEditSaving(true);
+    setEditError(null);
+    try {
+      const updated = await accessControlService.updateUser(selectedUser.id, {
+        email: editEmail.trim(),
+        employee_id: editEmployeeId || null,
+        clear_employee_id: !editEmployeeId,
+      });
+      setSelectedUser(updated);
+      showToast('User profile updated.', 'success');
+      await reload();
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Failed to update user profile.');
+    } finally {
+      setEditSaving(false);
     }
   };
 
@@ -538,6 +600,59 @@ export default function ErpUsersPage() {
                 {currentUser.permissions.length} granted
               </p>
             </div>
+          )}
+
+          {/* Safe Profile Edit (email + employee link) */}
+          {canManageUsers && (!selectedUser.is_company_admin || currentUser?.is_company_admin) && (
+            <form
+              onSubmit={(e) => void handleSaveProfile(e)}
+              className="space-y-3 border-t border-slate-100 pt-4"
+            >
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  Edit User Profile
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Updates email and linked employee via PATCH /users/{'{id}'}. Password and roles cannot be changed here.
+                </p>
+              </div>
+              {editError && <ErpErrorState message={editError} />}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <ErpFormField id="edit-usr-email" label="Work Email" required>
+                  <input
+                    id="edit-usr-email"
+                    type="email"
+                    value={editEmail}
+                    onChange={(e) => setEditEmail(e.target.value)}
+                    className={INPUT_CLASS}
+                  />
+                </ErpFormField>
+                <ErpFormField id="edit-usr-emp" label="Linked Employee">
+                  <select
+                    id="edit-usr-emp"
+                    value={editEmployeeId}
+                    onChange={(e) => setEditEmployeeId(e.target.value)}
+                    className={INPUT_CLASS}
+                  >
+                    <option value="">No linked employee</option>
+                    {employees.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.employee_code} — {e.first_name} {e.last_name}
+                      </option>
+                    ))}
+                  </select>
+                </ErpFormField>
+                <div className="flex items-end">
+                  <button
+                    type="submit"
+                    disabled={editSaving}
+                    className="rounded-lg bg-[#2b7bba] px-4 py-2 text-xs font-semibold text-white hover:bg-[#236599] disabled:opacity-50"
+                  >
+                    {editSaving ? 'Saving...' : 'Save Profile'}
+                  </button>
+                </div>
+              </div>
+            </form>
           )}
 
           {/* Role Assignment */}
@@ -808,14 +923,46 @@ export default function ErpUsersPage() {
         title="ERP User Accounts"
         description="Active and inactive login accounts for DRP IT Services."
       >
-        <div className="mb-4">
+        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <ErpSearchInput
             id="user-search"
             value={search}
-            onChange={setSearch}
-            placeholder="Filter current page by email..."
+            onChange={(val) => {
+              setPage(1);
+              setSearch(val);
+            }}
+            placeholder="Search users by email..."
             label="Search users"
           />
+          <select
+            aria-label="Filter users by status"
+            value={isActiveFilter}
+            onChange={(e) => {
+              setPage(1);
+              setIsActiveFilter(e.target.value as '' | 'true' | 'false');
+            }}
+            className={INPUT_CLASS}
+          >
+            <option value="">All Statuses</option>
+            <option value="true">Active Only</option>
+            <option value="false">Inactive Only</option>
+          </select>
+          <select
+            aria-label="Filter users by branch"
+            value={branchFilter}
+            onChange={(e) => {
+              setPage(1);
+              setBranchFilter(e.target.value);
+            }}
+            className={INPUT_CLASS}
+          >
+            <option value="">All Branches</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.code} — {b.name}
+              </option>
+            ))}
+          </select>
         </div>
 
         {loading && <ErpLoadingState rows={4} label="Loading users" />}
