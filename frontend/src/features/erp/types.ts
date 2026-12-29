@@ -9,6 +9,7 @@ export interface ErpNavItem {
     | 'users'
     | 'roles'
     | 'audit'
+    | 'email'
     | 'settings';
   requiredPermissions?: readonly string[];
 }

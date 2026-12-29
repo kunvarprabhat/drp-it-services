@@ -36,6 +36,13 @@ class CreateEmployeeCommand:
     emergency_contact_name: str | None = None
     emergency_contact_phone: str | None = None
     emergency_contact_relation: str | None = None
+    blood_group: str | None = None
+    marital_status: str | None = None
+    work_location: str | None = None
+    probation_period_months: int | None = None
+    confirmation_date: date | None = None
+    current_address_line1: str | None = None
+    permanent_address_line1: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +73,13 @@ class UpdateEmployeeCommand:
     emergency_contact_name: str | None = None
     emergency_contact_phone: str | None = None
     emergency_contact_relation: str | None = None
+    blood_group: str | None = None
+    marital_status: str | None = None
+    work_location: str | None = None
+    probation_period_months: int | None = None
+    confirmation_date: date | None = None
+    current_address_line1: str | None = None
+    permanent_address_line1: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

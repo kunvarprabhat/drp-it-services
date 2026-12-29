@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start -p 3000",
     "lint": "eslint",
-    "test": "node --test src/utils/formatters.test.ts src/lib/api/httpClient.test.ts src/data/websiteData.test.ts src/features/erp/auth/auth.test.ts src/features/erp/dashboard/dashboard.test.ts src/features/erp/organization/organization.test.ts src/features/erp/employees/employees.test.ts src/features/erp/access-control/accessControl.test.ts src/features/erp/audit-logs/auditLogs.test.ts",
+    "test": "node --test src/utils/formatters.test.ts src/lib/api/httpClient.test.ts src/data/websiteData.test.ts src/features/erp/auth/auth.test.ts src/features/erp/dashboard/dashboard.test.ts src/features/erp/organization/organization.test.ts src/features/erp/employees/employees.test.ts src/features/erp/access-control/accessControl.test.ts src/features/erp/audit-logs/auditLogs.test.ts src/features/erp/emails/email.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

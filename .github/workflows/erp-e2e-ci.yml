@@ -54,11 +54,12 @@ jobs:
       - name: Generate ephemeral masked CI credentials
         run: |
           python - <<'PY'
-          import os, secrets
+          import base64, os, secrets
           values = {
               "JWT_SECRET_KEY": secrets.token_urlsafe(48),
               "E2E_ADMIN_PASSWORD": f"CiA!{secrets.token_urlsafe(18)}",
               "E2E_STAFF_PASSWORD": f"CiS!{secrets.token_urlsafe(18)}",
+              "FIELD_ENCRYPTION_KEY": base64.urlsafe_b64encode(os.urandom(32)).decode("ascii"),
           }
           env_path = os.environ["GITHUB_ENV"]
           with open(env_path, "a", encoding="utf-8") as fh:

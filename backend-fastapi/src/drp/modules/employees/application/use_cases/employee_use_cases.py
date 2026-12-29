@@ -132,6 +132,13 @@ class CreateEmployeeUseCase:
                 emergency_contact_name=command.emergency_contact_name,
                 emergency_contact_phone=command.emergency_contact_phone,
                 emergency_contact_relation=command.emergency_contact_relation,
+                blood_group=command.blood_group,
+                marital_status=command.marital_status,
+                work_location=command.work_location,
+                probation_period_months=command.probation_period_months,
+                confirmation_date=command.confirmation_date,
+                current_address_line1=command.current_address_line1,
+                permanent_address_line1=command.permanent_address_line1,
             )
 
             if await self._emp_repo.get_by_code(employee.employee_code) is not None:
@@ -312,6 +319,22 @@ class UpdateEmployeeUseCase:
             if new_dob is not None and new_dob >= employee.joining_date:
                 raise DomainError("Date of birth must be before joining date.")
 
+            new_probation = (
+                command.probation_period_months
+                if command.probation_period_months is not None
+                else employee.probation_period_months
+            )
+            if new_probation is not None and new_probation < 0:
+                raise DomainError("Probation period cannot be negative.")
+
+            new_confirmation = (
+                command.confirmation_date
+                if command.confirmation_date is not None
+                else employee.confirmation_date
+            )
+            if new_confirmation is not None and new_confirmation < employee.joining_date:
+                raise DomainError("Confirmation date cannot be before joining date.")
+
             updated = replace(
                 employee,
                 first_name=(
@@ -390,6 +413,33 @@ class UpdateEmployeeUseCase:
                     _opt(command.emergency_contact_relation)
                     if command.emergency_contact_relation is not None
                     else employee.emergency_contact_relation
+                ),
+                blood_group=(
+                    _opt(command.blood_group)
+                    if command.blood_group is not None
+                    else employee.blood_group
+                ),
+                marital_status=(
+                    _opt(command.marital_status)
+                    if command.marital_status is not None
+                    else employee.marital_status
+                ),
+                work_location=(
+                    _opt(command.work_location)
+                    if command.work_location is not None
+                    else employee.work_location
+                ),
+                probation_period_months=new_probation,
+                confirmation_date=new_confirmation,
+                current_address_line1=(
+                    _opt(command.current_address_line1)
+                    if command.current_address_line1 is not None
+                    else employee.current_address_line1
+                ),
+                permanent_address_line1=(
+                    _opt(command.permanent_address_line1)
+                    if command.permanent_address_line1 is not None
+                    else employee.permanent_address_line1
                 ),
                 updated_at=datetime.now(UTC),
             )

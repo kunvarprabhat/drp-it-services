@@ -22,6 +22,10 @@ class EmploymentType(StrEnum):
 
 class EmploymentStatus(StrEnum):
     ACTIVE = "active"
+    PROBATION = "probation"
+    CONFIRMED = "confirmed"
+    NOTICE_PERIOD = "notice_period"
+    RESIGNED = "resigned"
     INACTIVE = "inactive"
     TERMINATED = "terminated"
 
@@ -84,6 +88,14 @@ class Employee:
     created_by: UUID | None
     updated_at: datetime
     updated_by: UUID | None
+    # E2 extended optional master fields (default None for backward compatibility)
+    blood_group: str | None = None
+    marital_status: str | None = None
+    work_location: str | None = None
+    probation_period_months: int | None = None
+    confirmation_date: date | None = None
+    current_address_line1: str | None = None
+    permanent_address_line1: str | None = None
 
     @classmethod
     def create(
@@ -115,10 +127,21 @@ class Employee:
         emergency_contact_name: str | None = None,
         emergency_contact_phone: str | None = None,
         emergency_contact_relation: str | None = None,
+        blood_group: str | None = None,
+        marital_status: str | None = None,
+        work_location: str | None = None,
+        probation_period_months: int | None = None,
+        confirmation_date: date | None = None,
+        current_address_line1: str | None = None,
+        permanent_address_line1: str | None = None,
     ) -> "Employee":
         code = _req(employee_code, "employee_code").upper()
         if date_of_birth is not None and date_of_birth >= joining_date:
             raise DomainError("Date of birth must be before joining date.")
+        if probation_period_months is not None and probation_period_months < 0:
+            raise DomainError("Probation period cannot be negative.")
+        if confirmation_date is not None and confirmation_date < joining_date:
+            raise DomainError("Confirmation date cannot be before joining date.")
         now = datetime.now(UTC)
         return cls(
             id=uuid4(),
@@ -156,4 +179,11 @@ class Employee:
             created_by=None,
             updated_at=now,
             updated_by=None,
+            blood_group=_opt(blood_group),
+            marital_status=_opt(marital_status),
+            work_location=_opt(work_location),
+            probation_period_months=probation_period_months,
+            confirmation_date=confirmation_date,
+            current_address_line1=_opt(current_address_line1),
+            permanent_address_line1=_opt(permanent_address_line1),
         )

@@ -97,7 +97,11 @@ export async function erpFetch<T>(
   } = options;
 
   const headers = new Headers(customHeaders);
-  if (!headers.has('Content-Type') && fetchInit.body) {
+  if (
+    !headers.has('Content-Type') &&
+    fetchInit.body &&
+    !(typeof FormData !== 'undefined' && fetchInit.body instanceof FormData)
+  ) {
     headers.set('Content-Type', 'application/json');
   }
   headers.set('X-Client-Type', 'browser');

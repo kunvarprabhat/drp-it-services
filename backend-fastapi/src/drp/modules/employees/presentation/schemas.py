@@ -41,6 +41,13 @@ class EmployeeResponse(BaseModel):
     emergency_contact_name: str | None
     emergency_contact_phone: str | None
     emergency_contact_relation: str | None
+    blood_group: str | None = None
+    marital_status: str | None = None
+    work_location: str | None = None
+    probation_period_months: int | None = None
+    confirmation_date: date | None = None
+    current_address_line1: str | None = None
+    permanent_address_line1: str | None = None
     termination_date: date | None
     termination_reason: str | None
     is_active: bool
@@ -76,6 +83,13 @@ class CreateEmployeeRequest(BaseModel):
     emergency_contact_name: str | None = Field(default=None, max_length=120)
     emergency_contact_phone: str | None = Field(default=None, max_length=32)
     emergency_contact_relation: str | None = Field(default=None, max_length=60)
+    blood_group: str | None = Field(default=None, max_length=10)
+    marital_status: str | None = Field(default=None, max_length=30)
+    work_location: str | None = Field(default=None, max_length=120)
+    probation_period_months: int | None = Field(default=None, ge=0, le=60)
+    confirmation_date: date | None = None
+    current_address_line1: str | None = Field(default=None, max_length=255)
+    permanent_address_line1: str | None = Field(default=None, max_length=255)
 
 
 class UpdateEmployeeRequest(BaseModel):
@@ -105,6 +119,13 @@ class UpdateEmployeeRequest(BaseModel):
     emergency_contact_name: str | None = Field(default=None, max_length=120)
     emergency_contact_phone: str | None = Field(default=None, max_length=32)
     emergency_contact_relation: str | None = Field(default=None, max_length=60)
+    blood_group: str | None = Field(default=None, max_length=10)
+    marital_status: str | None = Field(default=None, max_length=30)
+    work_location: str | None = Field(default=None, max_length=120)
+    probation_period_months: int | None = Field(default=None, ge=0, le=60)
+    confirmation_date: date | None = None
+    current_address_line1: str | None = Field(default=None, max_length=255)
+    permanent_address_line1: str | None = Field(default=None, max_length=255)
 
 
 class TerminateEmployeeRequest(BaseModel):

@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7
 
+    # Field-level encryption (Fernet 32-byte urlsafe base64 key; never hardcode)
+    field_encryption_key: str = ""
+
     # External Lead Notifications
     resend_api_key: str = ""
     alert_email_to: str = "contactdrpits@gmail.com"

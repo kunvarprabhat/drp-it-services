@@ -164,6 +164,13 @@ async def create_employee(
             emergency_contact_name=payload.emergency_contact_name,
             emergency_contact_phone=payload.emergency_contact_phone,
             emergency_contact_relation=payload.emergency_contact_relation,
+            blood_group=payload.blood_group,
+            marital_status=payload.marital_status,
+            work_location=payload.work_location,
+            probation_period_months=payload.probation_period_months,
+            confirmation_date=payload.confirmation_date,
+            current_address_line1=payload.current_address_line1,
+            permanent_address_line1=payload.permanent_address_line1,
         )
     )
     return ApiResponse(data=EmployeeResponse.model_validate(employee))
@@ -234,6 +241,13 @@ async def update_employee(
             emergency_contact_name=payload.emergency_contact_name,
             emergency_contact_phone=payload.emergency_contact_phone,
             emergency_contact_relation=payload.emergency_contact_relation,
+            blood_group=payload.blood_group,
+            marital_status=payload.marital_status,
+            work_location=payload.work_location,
+            probation_period_months=payload.probation_period_months,
+            confirmation_date=payload.confirmation_date,
+            current_address_line1=payload.current_address_line1,
+            permanent_address_line1=payload.permanent_address_line1,
         ),
     )
     return ApiResponse(data=EmployeeResponse.model_validate(employee))
