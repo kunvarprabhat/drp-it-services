@@ -165,6 +165,8 @@ async def provision_employee_onboarding(
                     id=uuid4(),
                     user_id=user.id,
                     role_id=employee_role.id,
+                    scope_type="branch",
+                    scope_id=employee.primary_branch_id,
                     created_by=created_by,
                     updated_by=created_by,
                 )
