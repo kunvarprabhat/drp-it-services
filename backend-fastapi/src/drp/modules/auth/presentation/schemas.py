@@ -43,6 +43,9 @@ class AuthMeResponse(BaseModel):
     branch_ids: list[str]
     department_ids: list[str]
     default_branch_id: str | None
+    employee_id: str | None = None
+    full_name: str | None = None
+    profile_photo_url: str | None = None
 
 
 class UserResponse(BaseModel):

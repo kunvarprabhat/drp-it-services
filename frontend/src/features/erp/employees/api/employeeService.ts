@@ -115,4 +115,26 @@ export const employeeService = {
     );
     return res.data;
   },
+
+  async uploadEmployeePhoto(
+    employeeId: string,
+    file: File
+  ): Promise<{ profile_photo_url: string }> {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await erpFetch<ApiEnvelope<{ profile_photo_url: string }>>(
+      `/employees/${employeeId}/photo`,
+      {
+        method: 'POST',
+        body: form,
+      }
+    );
+    return res.data;
+  },
+
+  async deleteEmployeePhoto(employeeId: string): Promise<void> {
+    await erpFetch<ApiEnvelope<null>>(`/employees/${employeeId}/photo`, {
+      method: 'DELETE',
+    });
+  },
 };

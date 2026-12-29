@@ -15,18 +15,20 @@ from uuid import UUID, uuid4
 import httpx
 
 from drp.core.exceptions import AppError, DomainError
+from drp.shared.storage.file_upload import (
+    DOCUMENT_MIME_TYPES,
+    MAX_DOCUMENT_SIZE_BYTES,
+    validate_file_upload,
+)
 
-MAX_DOCUMENT_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
 MIN_SIGNED_URL_EXPIRES_SECONDS = 60
 MAX_SIGNED_URL_EXPIRES_SECONDS = 3600
-_SAFE_STORAGE_KEY_RE = re.compile(r"^employees/[0-9a-fA-F-]+/[0-9a-fA-F]+\.(pdf|jpg|jpeg|png|bin)$")
+_SAFE_STORAGE_KEY_RE = re.compile(
+    r"^employees/[0-9a-fA-F-]+/[0-9a-fA-F]+\.(pdf|jpg|jpeg|png|webp|bin)$"
+)
 _SAFE_BUCKET_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,62}$")
 
-ALLOWED_MIME_TYPES: dict[str, tuple[bytes, ...]] = {
-    "application/pdf": (b"%PDF-",),
-    "image/jpeg": (b"\xff\xd8\xff",),
-    "image/png": (b"\x89PNG\r\n\x1a\n",),
-}
+ALLOWED_MIME_TYPES: dict[str, tuple[bytes, ...]] = DOCUMENT_MIME_TYPES
 
 
 class StorageNotConfiguredError(AppError):
@@ -66,19 +68,15 @@ class DocumentStorageBackend(Protocol):
 
 def validate_document_upload(*, filename: str, mime_type: str, content: bytes) -> str:
     """Validate document size, declared MIME type, and leading magic bytes."""
-    cleaned_mime = mime_type.strip().lower()
-    if cleaned_mime not in ALLOWED_MIME_TYPES:
-        raise DomainError("Unsupported file type. Allowed: PDF, JPEG, PNG.")
-    if not content:
-        raise DomainError("Uploaded file cannot be empty.")
-    if len(content) > MAX_DOCUMENT_SIZE_BYTES:
-        raise DomainError("File exceeds maximum allowed size of 5 MB.")
-    signatures = ALLOWED_MIME_TYPES[cleaned_mime]
-    if not any(content.startswith(sig) for sig in signatures):
-        raise DomainError("File content does not match the declared MIME type.")
-    if not filename.strip():
-        raise DomainError("Filename cannot be empty.")
-    return cleaned_mime
+    validated = validate_file_upload(
+        filename=filename,
+        mime_type=mime_type,
+        content=content,
+        allowed_mime_types=DOCUMENT_MIME_TYPES,
+        max_size_bytes=MAX_DOCUMENT_SIZE_BYTES,
+        allowed_label="PDF, JPEG, PNG, WEBP",
+    )
+    return validated.mime_type
 
 
 class LocalPrivateDocumentStorage:
@@ -100,7 +98,7 @@ class LocalPrivateDocumentStorage:
             filename=filename, mime_type=mime_type, content=content
         )
         ext = Path(filename).suffix.lower() or ".bin"
-        if ext not in {".pdf", ".jpg", ".jpeg", ".png"}:
+        if ext not in {".pdf", ".jpg", ".jpeg", ".png", ".webp"}:
             ext = ".bin"
         storage_key = f"employees/{employee_id}/{uuid4().hex}{ext}"
         target = self._safe_path(storage_key)
@@ -161,7 +159,7 @@ class SupabasePrivateStorageBackend:
             filename=filename, mime_type=mime_type, content=content
         )
         ext = Path(filename).suffix.lower() or ".bin"
-        if ext not in {".pdf", ".jpg", ".jpeg", ".png"}:
+        if ext not in {".pdf", ".jpg", ".jpeg", ".png", ".webp"}:
             ext = ".bin"
         storage_key = validate_storage_key(f"employees/{employee_id}/{uuid4().hex}{ext}")
         url = f"{self._base_url}/storage/v1/object/{self._bucket}/{storage_key}"

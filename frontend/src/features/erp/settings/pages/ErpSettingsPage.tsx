@@ -8,10 +8,13 @@ import { API_BASE_URL } from '@/lib/api/httpClient';
 import { useAuth } from '../../auth/AuthContext';
 import { changePasswordRequest } from '../../auth/authService';
 import ErpErrorState from '../../components/ErpErrorState';
+import ErpFileUpload from '../../components/ErpFileUpload';
 import ErpFormField from '../../components/ErpFormField';
 import ErpPageHeader from '../../components/ErpPageHeader';
 import ErpSection from '../../components/ErpSection';
+import ErpUserAvatar from '../../components/ErpUserAvatar';
 import { emailApi, type EmailDashboardMetrics } from '../../emails/api/emailApi';
+import { employeeService } from '../../employees/api/employeeService';
 import { ERP_ROUTES } from '../../navigation';
 
 type SettingsTab = 'profile' | 'security' | 'system' | 'admin';
@@ -96,11 +99,14 @@ function EyeToggleButton({
 }
 
 export default function ErpSettingsPage() {
-  const { user, branches, logout, hasAnyPermission } = useAuth();
+  const { user, branches, logout, refreshUser, hasAnyPermission } = useAuth();
   const { showToast } = useToast();
   const router = useRouter();
 
   const [tab, setTab] = useState<SettingsTab>('profile');
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [photoVersion, setPhotoVersion] = useState(0);
 
   // Password state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -300,7 +306,99 @@ export default function ErpSettingsPage() {
       </div>
 
       {tab === 'profile' && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
+          <ErpSection
+            title="Profile Photo"
+            description="This photo appears in your ERP top header and profile menu. Allowed: JPG, PNG, or WEBP (max 5 MB)."
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <ErpUserAvatar
+                photoUrl={
+                  user?.profile_photo_url
+                    ? `${user.profile_photo_url}?v=${photoVersion}`
+                    : null
+                }
+                name={user?.full_name}
+                email={user?.email}
+                size="lg"
+              />
+              <div className="flex-1 space-y-2">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    {user?.full_name || user?.email || 'ERP User'}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {user?.employee_id
+                      ? 'Stored privately in Supabase Storage (never in Git).'
+                      : 'Link this login account to an Employee record to upload a profile photo.'}
+                  </p>
+                </div>
+                {photoError && <ErpErrorState message={photoError} />}
+                {user?.employee_id && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ErpFileUpload
+                      acceptPreset="image"
+                      compact
+                      uploading={photoBusy}
+                      buttonLabel={user.profile_photo_url ? 'Change Photo' : 'Upload Photo'}
+                      onError={(msg) => setPhotoError(msg)}
+                      onFileSelect={(file) => {
+                        if (!user.employee_id) return;
+                        setPhotoBusy(true);
+                        setPhotoError(null);
+                        void employeeService
+                          .uploadEmployeePhoto(user.employee_id, file)
+                          .then(async () => {
+                            await refreshUser();
+                            setPhotoVersion((v) => v + 1);
+                            showToast('Profile photo updated.', 'success');
+                          })
+                          .catch((err) => {
+                            setPhotoError(
+                              err instanceof Error
+                                ? err.message
+                                : 'Failed to upload profile photo.'
+                            );
+                          })
+                          .finally(() => setPhotoBusy(false));
+                      }}
+                    />
+                    {user.profile_photo_url && (
+                      <button
+                        type="button"
+                        disabled={photoBusy}
+                        onClick={() => {
+                          if (!user.employee_id) return;
+                          setPhotoBusy(true);
+                          setPhotoError(null);
+                          void employeeService
+                            .deleteEmployeePhoto(user.employee_id)
+                            .then(async () => {
+                              await refreshUser();
+                              setPhotoVersion((v) => v + 1);
+                              showToast('Profile photo removed.', 'success');
+                            })
+                            .catch((err) => {
+                              setPhotoError(
+                                err instanceof Error
+                                  ? err.message
+                                  : 'Failed to remove profile photo.'
+                              );
+                            })
+                            .finally(() => setPhotoBusy(false));
+                        }}
+                        className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-60"
+                      >
+                        Remove Photo
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </ErpSection>
+
+          <div className="grid gap-6 lg:grid-cols-2">
           <ErpSection
             title="Account Details"
             description="Verified account information loaded from your active ERP session."
@@ -413,6 +511,7 @@ export default function ErpSettingsPage() {
               </button>
             </div>
           </ErpSection>
+          </div>
         </div>
       )}
 

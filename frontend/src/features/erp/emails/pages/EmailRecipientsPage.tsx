@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ErpFileUpload from '@/features/erp/components/ErpFileUpload';
 import ErpActionButton from '@/features/erp/components/ErpActionButton';
 import ErpExportButtons from '@/features/erp/components/ErpExportButtons';
 import {
@@ -560,17 +561,29 @@ export default function EmailRecipientsPage() {
             not automatically receive marketing consent.
           </p>
           {canManage ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <input
-                type="file"
-                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                onChange={(e) => {
-                  setImportFile(e.target.files?.[0] ?? null);
-                  setImportPreview(null);
-                  setImportSummary(null);
-                }}
-                className="text-sm"
-              />
+            <div className="space-y-3">
+              <div className="max-w-lg">
+                <ErpFileUpload
+                  acceptPreset="spreadsheet"
+                  selectedFile={importFile}
+                  buttonLabel="Click to upload CSV / Excel or drag & drop"
+                  hint="CSV, XLS, or XLSX (max 5 MB recommended)"
+                  maxSizeBytes={5 * 1024 * 1024}
+                  onError={(msg) => setError(msg)}
+                  onFileSelect={(file) => {
+                    setError(null);
+                    setImportFile(file);
+                    setImportPreview(null);
+                    setImportSummary(null);
+                  }}
+                  onClear={() => {
+                    setImportFile(null);
+                    setImportPreview(null);
+                    setImportSummary(null);
+                  }}
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 disabled={!importFile}
@@ -606,6 +619,7 @@ export default function EmailRecipientsPage() {
               >
                 Confirm Import
               </button>
+              </div>
             </div>
           ) : (
             <p className="text-xs text-slate-500">You do not have permission to import contacts.</p>

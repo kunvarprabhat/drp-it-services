@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import contextlib
+from dataclasses import replace
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -11,7 +13,7 @@ from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from drp.core.config import settings
-from drp.core.exceptions import AppError, NotFoundError
+from drp.core.exceptions import AppError, DomainError, ForbiddenError, NotFoundError
 from drp.core.sensitive_data import (
     encrypt_sensitive_value,
     mask_aadhaar,
@@ -20,7 +22,9 @@ from drp.core.sensitive_data import (
     validate_ifsc,
 )
 from drp.modules.audit.application.services.audit_service import AuditService
+from drp.modules.auth.domain.interfaces.auth_repository import AuthRepository
 from drp.modules.auth.presentation.dependencies import (
+    get_auth_repository,
     get_current_principal,
     require_branch_access,
     require_permissions,
@@ -35,12 +39,14 @@ from drp.modules.employees.domain.entities.employee_extended import (
     EmployeeEmploymentHistory,
     EmployeeIdentity,
 )
+from drp.modules.employees.domain.interfaces.employee_repository import EmployeeRepository
 from drp.modules.employees.infrastructure.repositories.employee_extended_repository import (
     InMemoryEmployeeExtendedRepository,
     SqlAlchemyEmployeeExtendedRepository,
 )
 from drp.modules.employees.presentation.dependencies import (
     get_employee_audit_service,
+    get_employee_repository,
     get_employee_uc,
     get_employee_uow,
 )
@@ -526,3 +532,170 @@ async def append_employee_history(
         )
         await uow.commit()
     return ApiResponse(data=EmploymentHistoryResponse.model_validate(saved))
+
+
+# --- Profile Photo ---
+
+_ALLOWED_PHOTO_MIME_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
+_PHOTO_EXT_MIME = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+}
+
+
+async def _is_own_employee(
+    *, principal: AuthPrincipal, employee_id: UUID, auth_repo: AuthRepository
+) -> bool:
+    user_row = await auth_repo.get_user_by_id(UUID(principal.user_id))
+    return user_row is not None and user_row.employee_id == employee_id
+
+
+@employees_extended_router.post(
+    "/photo",
+    status_code=status.HTTP_200_OK,
+    response_model=ApiResponse[dict[str, str]],
+)
+async def upload_employee_photo(
+    employee_id: UUID,
+    file: UploadFile = File(...),
+    principal: AuthPrincipal = Depends(get_current_principal),
+    emp_uc: GetEmployeeUseCase = Depends(get_employee_uc),
+    emp_repo: EmployeeRepository = Depends(get_employee_repository),
+    auth_repo: AuthRepository = Depends(get_auth_repository),
+    storage: DocumentStorageBackend = Depends(get_document_storage),
+    uow: UnitOfWork = Depends(get_employee_uow),
+    audit: AuditService = Depends(get_employee_audit_service),
+) -> ApiResponse[dict[str, str]]:
+    is_self = await _is_own_employee(
+        principal=principal, employee_id=employee_id, auth_repo=auth_repo
+    )
+    if not is_self and not (
+        principal.is_company_admin or "employees:update" in principal.permissions
+    ):
+        raise ForbiddenError("You do not have permission to update this profile photo.")
+
+    emp = await emp_uc.execute(employee_id)
+    mime = (file.content_type or "").strip().lower()
+    if mime not in _ALLOWED_PHOTO_MIME_TYPES:
+        raise DomainError("Profile photo must be a JPEG, PNG, or WEBP image.")
+
+    content = await file.read()
+    stored = await storage.save(
+        employee_id=employee_id,
+        filename=file.filename or "photo.png",
+        mime_type=mime,
+        content=content,
+    )
+    old_key = emp.profile_photo_ref
+    updated_emp = replace(
+        emp,
+        profile_photo_ref=stored.storage_key,
+        updated_at=datetime.now(UTC),
+        updated_by=UUID(principal.user_id),
+    )
+    try:
+        async with uow:
+            await emp_repo.update(updated_emp)
+            await audit.record(
+                action="employee.photo_uploaded",
+                resource_type="employee",
+                resource_id=emp.id,
+                branch_id=emp.primary_branch_id,
+                after_data={"mime_type": stored.mime_type, "size_bytes": stored.size_bytes},
+            )
+            await uow.commit()
+    except Exception:
+        await storage.delete(stored.storage_key)
+        raise
+
+    if old_key and old_key != stored.storage_key and old_key.startswith("employees/"):
+        with contextlib.suppress(Exception):
+            await storage.delete(old_key)
+
+    return ApiResponse(
+        message="Profile photo updated.",
+        data={"profile_photo_url": f"/employees/{emp.id}/photo"},
+    )
+
+
+@employees_extended_router.get("/photo")
+async def get_employee_photo(
+    employee_id: UUID,
+    principal: AuthPrincipal = Depends(get_current_principal),
+    emp_uc: GetEmployeeUseCase = Depends(get_employee_uc),
+    auth_repo: AuthRepository = Depends(get_auth_repository),
+    storage: DocumentStorageBackend = Depends(get_document_storage),
+) -> Response:
+    is_self = await _is_own_employee(
+        principal=principal, employee_id=employee_id, auth_repo=auth_repo
+    )
+    if not is_self and not (
+        principal.is_company_admin or "employees:read" in principal.permissions
+    ):
+        raise ForbiddenError("You do not have permission to view this profile photo.")
+
+    emp = await emp_uc.execute(employee_id)
+    if not emp.profile_photo_ref:
+        raise NotFoundError("Profile photo not found.")
+
+    data = await storage.read(emp.profile_photo_ref)
+    ext = Path(emp.profile_photo_ref).suffix.lower()
+    media_type = _PHOTO_EXT_MIME.get(ext, "application/octet-stream")
+    return Response(
+        content=data,
+        media_type=media_type,
+        headers={
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, max-age=300",
+        },
+    )
+
+
+@employees_extended_router.delete(
+    "/photo",
+    status_code=status.HTTP_200_OK,
+    response_model=ApiResponse[None],
+)
+async def delete_employee_photo(
+    employee_id: UUID,
+    principal: AuthPrincipal = Depends(get_current_principal),
+    emp_uc: GetEmployeeUseCase = Depends(get_employee_uc),
+    emp_repo: EmployeeRepository = Depends(get_employee_repository),
+    auth_repo: AuthRepository = Depends(get_auth_repository),
+    storage: DocumentStorageBackend = Depends(get_document_storage),
+    uow: UnitOfWork = Depends(get_employee_uow),
+    audit: AuditService = Depends(get_employee_audit_service),
+) -> ApiResponse[None]:
+    is_self = await _is_own_employee(
+        principal=principal, employee_id=employee_id, auth_repo=auth_repo
+    )
+    if not is_self and not (
+        principal.is_company_admin or "employees:update" in principal.permissions
+    ):
+        raise ForbiddenError("You do not have permission to remove this profile photo.")
+
+    emp = await emp_uc.execute(employee_id)
+    old_key = emp.profile_photo_ref
+    updated_emp = replace(
+        emp,
+        profile_photo_ref=None,
+        updated_at=datetime.now(UTC),
+        updated_by=UUID(principal.user_id),
+    )
+    async with uow:
+        await emp_repo.update(updated_emp)
+        await audit.record(
+            action="employee.photo_deleted",
+            resource_type="employee",
+            resource_id=emp.id,
+            branch_id=emp.primary_branch_id,
+        )
+        await uow.commit()
+
+    if old_key and old_key.startswith("employees/"):
+        with contextlib.suppress(Exception):
+            await storage.delete(old_key)
+
+    return ApiResponse(message="Profile photo removed.")

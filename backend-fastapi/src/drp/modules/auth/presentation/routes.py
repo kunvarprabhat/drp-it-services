@@ -19,10 +19,13 @@ from drp.modules.auth.application.use_cases.auth_use_cases import (
     UpdateUserStatusUseCase,
     UpdateUserUseCase,
 )
+from drp.modules.auth.domain.interfaces.auth_repository import AuthRepository
 from drp.modules.auth.presentation.dependencies import (
     change_password_uc,
     create_user_uc,
+    get_auth_emp_repository,
     get_auth_rbac_repository,
+    get_auth_repository,
     get_current_principal,
     get_user_uc,
     list_users_uc,
@@ -46,6 +49,7 @@ from drp.modules.auth.presentation.schemas import (
     UpdateUserStatusRequest,
     UserResponse,
 )
+from drp.modules.employees.domain.interfaces.employee_repository import EmployeeRepository
 from drp.shared.middleware.rate_limit import rate_limit
 from drp.shared.pagination.pagination_schema import PaginatedResponse, PaginationParams
 from drp.shared.permissions.rbac import AuthPrincipal
@@ -194,7 +198,21 @@ async def logout(
 @auth_router.get("/me", response_model=ApiResponse[AuthMeResponse])
 async def get_me(
     principal: AuthPrincipal = Depends(get_current_principal),
+    auth_repo: AuthRepository = Depends(get_auth_repository),
+    emp_repo: EmployeeRepository = Depends(get_auth_emp_repository),
 ) -> ApiResponse[AuthMeResponse]:
+    employee_id: str | None = None
+    full_name: str | None = None
+    profile_photo_url: str | None = None
+    user_row = await auth_repo.get_user_by_id(UUID(principal.user_id))
+    if user_row is not None and user_row.employee_id is not None:
+        emp = await emp_repo.get_by_id(user_row.employee_id)
+        if emp is not None:
+            employee_id = str(emp.id)
+            parts = [p for p in (emp.first_name, emp.middle_name, emp.last_name) if p]
+            full_name = " ".join(parts) or None
+            if emp.profile_photo_ref:
+                profile_photo_url = f"/employees/{emp.id}/photo"
     return ApiResponse(
         data=AuthMeResponse(
             user_id=principal.user_id,
@@ -206,6 +224,9 @@ async def get_me(
             branch_ids=sorted(principal.branch_ids),
             department_ids=sorted(principal.department_ids),
             default_branch_id=principal.default_branch_id,
+            employee_id=employee_id,
+            full_name=full_name,
+            profile_photo_url=profile_photo_url,
         )
     )
 

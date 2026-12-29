@@ -14,6 +14,9 @@ export interface AuthMe {
   branch_ids: string[];
   department_ids: string[];
   default_branch_id: string | null;
+  employee_id?: string | null;
+  full_name?: string | null;
+  profile_photo_url?: string | null;
 }
 
 export interface ApiEnvelope<T> {
