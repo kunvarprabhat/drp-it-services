@@ -137,6 +137,8 @@ export function exportTableToPdf(data: ExportTableData): boolean {
     })
     .join('');
 
+  const watermarkUrl = `${window.location.origin}/drp-logo-mark.png`;
+
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -145,43 +147,53 @@ export function exportTableToPdf(data: ExportTableData): boolean {
 <style>
   @page { size: A4 landscape; margin: 12mm; }
   * { box-sizing: border-box; }
-  body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 16px; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 16px; position: relative; }
+  .watermark { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 320px; height: auto; opacity: 0.08; pointer-events: none; z-index: 0; }
+  .content { position: relative; z-index: 1; }
   .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 14px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .brand-logo { width: 34px; height: 34px; object-fit: contain; }
   .brand { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #475569; margin: 0 0 2px 0; }
   h1 { font-size: 18px; margin: 0; color: #0f172a; }
   .meta { font-size: 11px; color: #475569; text-align: right; }
-  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; background: transparent; }
   thead { display: table-header-group; }
   tr { page-break-inside: avoid; }
   th { background: #0f172a; color: #ffffff; text-align: left; padding: 6px 8px; border: 1px solid #0f172a; font-weight: 600; }
-  td { padding: 5px 8px; border: 1px solid #cbd5e1; vertical-align: top; word-break: break-word; }
-  tbody tr:nth-child(even) td { background: #f8fafc; }
+  td { padding: 5px 8px; border: 1px solid #cbd5e1; vertical-align: top; word-break: break-word; background: rgba(255, 255, 255, 0.85); }
+  tbody tr:nth-child(even) td { background: rgba(248, 250, 252, 0.85); }
   .footer { margin-top: 12px; font-size: 10px; color: #64748b; display: flex; justify-content: space-between; }
-  @media print { body { padding: 0; } }
+  @media print { body { padding: 0; } .watermark { opacity: 0.09; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
 <body>
-  <div class="header">
-    <div>
-      <p class="brand">DRP IT Services ERP</p>
-      <h1>${escapeHtml(data.title)}</h1>
+  <img src="${escapeHtml(watermarkUrl)}" alt="DRP IT Services Watermark" class="watermark" />
+  <div class="content">
+    <div class="header">
+      <div class="brand-row">
+        <img src="${escapeHtml(watermarkUrl)}" alt="DRP IT Services" class="brand-logo" />
+        <div>
+          <p class="brand">DRP IT Services ERP</p>
+          <h1>${escapeHtml(data.title)}</h1>
+        </div>
+      </div>
+      <div class="meta">
+        <div>Generated: ${escapeHtml(new Date().toLocaleString())}</div>
+        <div>Total Records: ${data.rows.length}</div>
+      </div>
     </div>
-    <div class="meta">
-      <div>Generated: ${escapeHtml(new Date().toLocaleString())}</div>
-      <div>Total Records: ${data.rows.length}</div>
+    <table>
+      <thead><tr>${headerHtml}</tr></thead>
+      <tbody>${bodyHtml}</tbody>
+    </table>
+    <div class="footer">
+      <span>DRP IT Services (drpits.com)</span>
+      <span>Confidential — Internal ERP Report</span>
     </div>
-  </div>
-  <table>
-    <thead><tr>${headerHtml}</tr></thead>
-    <tbody>${bodyHtml}</tbody>
-  </table>
-  <div class="footer">
-    <span>DRP IT Services (drpits.com)</span>
-    <span>Confidential — Internal ERP Report</span>
   </div>
   <script>
     window.addEventListener('load', function () {
-      setTimeout(function () { window.print(); }, 150);
+      setTimeout(function () { window.print(); }, 200);
     });
   </script>
 </body>

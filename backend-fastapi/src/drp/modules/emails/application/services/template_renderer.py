@@ -157,12 +157,18 @@ def _substitute_plain(text: str, context: dict[str, str]) -> str:
     return _VAR_SUB_RE.sub(_repl, text)
 
 
+DEFAULT_WATERMARK_URL = "https://www.drpits.com/drp-logo-mark.png"
+DEFAULT_EMAIL_LOGO_URL = "https://www.drpits.com/drp-email-logo.png"
+
+
 def _effective_brand(
     brand: EmailBrandSettings | None, overrides: dict[str, Any] | None
 ) -> dict[str, Any]:
     base = {
         "company_name": brand.company_name if brand else "DRP IT Services",
-        "logo_url": brand.logo_url if brand else None,
+        "logo_url": (
+            brand.logo_url if (brand and brand.logo_url) else DEFAULT_EMAIL_LOGO_URL
+        ),
         "primary_color": brand.primary_color if brand else "#e8533d",
         "secondary_color": brand.secondary_color if brand else "#263238",
         "background_color": brand.background_color if brand else "#f4f5f7",
@@ -371,10 +377,17 @@ def render_email(
                 f'style="color:#6b7280;text-decoration:underline;margin:0 6px;">'
                 f"Terms &amp; Conditions</a></div>"
             )
+            watermark_html = (
+                f'<div style="margin-bottom:8px;text-align:center;">'
+                f'<img src="{DEFAULT_WATERMARK_URL}" alt="DRP IT Services" width="28" '
+                f'style="display:inline-block;width:28px;height:auto;opacity:0.45;border:0;"/>'
+                f"</div>"
+            )
             body_rows.append(
                 f'<tr><td class="drp-footer" style="padding:16px 24px;background-color:#f9fafb;'
                 f'color:#6b7280;font-family:{font};font-size:12px;text-align:center;'
-                f'line-height:1.6;">{_substitute_escaped(ftext, ctx)}{legal_html}</td></tr>'
+                f'line-height:1.6;">{watermark_html}{_substitute_escaped(ftext, ctx)}'
+                f"{legal_html}</td></tr>"
             )
             plain_lines.append(_substitute_plain(ftext, ctx))
 
@@ -409,6 +422,8 @@ def render_email(
         '<table role="presentation" class="drp-email-container" width="600" '
         'cellpadding="0" cellspacing="0" '
         'style="margin:0 auto;max-width:600px;width:100%;background-color:#ffffff;'
+        f"background-image:url('{DEFAULT_WATERMARK_URL}');background-repeat:no-repeat;"
+        'background-position:center center;background-size:220px auto;'
         'border-radius:8px;overflow:hidden;border:1px solid #e5e7eb;">'
         f"{''.join(body_rows)}"
         "</table></body></html>"

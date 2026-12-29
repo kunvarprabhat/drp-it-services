@@ -27,6 +27,40 @@ from drp.modules.emails.domain.entities.email_entities import (
 
 MAX_DELIVERY_ATTEMPTS = 3
 
+DEFAULT_EMAIL_LOGO_URL = "https://www.drpits.com/drp-email-logo.png"
+WATERMARK_IMAGE_URL = "https://www.drpits.com/drp-logo-mark.png"
+_LOGO_HEADER_HTML = (
+    '<div style="text-align:center;padding:18px 24px 12px 24px;'
+    'background-color:#ffffff;border-bottom:1px solid #e5e7eb;">'
+    f'<img src="{DEFAULT_EMAIL_LOGO_URL}" alt="DRP IT Services" width="200" '
+    'style="display:inline-block;max-width:200px;width:200px;height:auto;border:0;"/>'
+    "</div>"
+)
+_WATERMARK_FOOTER_HTML = (
+    '<div style="text-align:center;padding:12px 0 6px 0;">'
+    f'<img src="{WATERMARK_IMAGE_URL}" alt="DRP IT Services" width="28" '
+    'style="display:inline-block;width:28px;height:auto;opacity:0.4;border:0;"/>'
+    "</div>"
+)
+
+
+def ensure_email_watermark(html_body: str) -> str:
+    """Ensure every outgoing portal email carries the DRP header logo and watermark."""
+    out = html_body
+    if DEFAULT_EMAIL_LOGO_URL not in out:
+        body_open = re.search(r"<body[^>]*>", out, re.IGNORECASE)
+        if body_open:
+            pos = body_open.end()
+            out = f"{out[:pos]}{_LOGO_HEADER_HTML}{out[pos:]}"
+        else:
+            out = f"{_LOGO_HEADER_HTML}{out}"
+    if WATERMARK_IMAGE_URL not in out:
+        if "</body>" in out:
+            out = out.replace("</body>", f"{_WATERMARK_FOOTER_HTML}</body>", 1)
+        else:
+            out = f"{out}{_WATERMARK_FOOTER_HTML}"
+    return out
+
 _VAR_PATTERN = re.compile(r"\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}")
 _SUBJECT_EMP_RE = re.compile(
     r"(?:,\s*|:\s*)([^(]+?)\s*\(([A-Z0-9_-]{3,32})\)\s*$"
@@ -138,6 +172,7 @@ async def process_pending_deliveries(
             )
             ctx = build_delivery_context(item)
             html_body, text_body = render_delivery_bodies(raw_html, raw_text, ctx)
+            html_body = ensure_email_watermark(html_body)
             res = await sender.send(
                 to_email=item.recipient_email,
                 subject=item.subject_snapshot,
