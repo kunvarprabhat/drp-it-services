@@ -244,8 +244,22 @@ export default function EmailProvidersPage() {
                             variant="primary"
                             onClick={() => {
                               void (async () => {
-                                const res = await emailApi.testProviderConnection(p.id);
-                                setMessage(res.message);
+                                setError(null);
+                                setMessage(null);
+                                try {
+                                  const res = await emailApi.testProviderConnection(p.id);
+                                  if (res.ok) {
+                                    setMessage(res.message);
+                                  } else {
+                                    setError(res.message);
+                                  }
+                                } catch (err) {
+                                  setError(
+                                    err instanceof Error
+                                      ? err.message
+                                      : 'SMTP connection test failed.'
+                                  );
+                                }
                               })();
                             }}
                           />
@@ -270,8 +284,18 @@ export default function EmailProvidersPage() {
                               variant="success"
                               onClick={() => {
                                 void (async () => {
-                                  await emailApi.activateProvider(p.id);
-                                  await reload();
+                                  setError(null);
+                                  try {
+                                    await emailApi.activateProvider(p.id);
+                                    setMessage(`${p.name} set as default provider.`);
+                                    await reload();
+                                  } catch (err) {
+                                    setError(
+                                      err instanceof Error
+                                        ? err.message
+                                        : 'Failed to activate provider.'
+                                    );
+                                  }
                                 })();
                               }}
                             />
@@ -283,8 +307,18 @@ export default function EmailProvidersPage() {
                               variant="danger"
                               onClick={() => {
                                 void (async () => {
-                                  await emailApi.deleteProvider(p.id);
-                                  await reload();
+                                  setError(null);
+                                  try {
+                                    await emailApi.deleteProvider(p.id);
+                                    setMessage(`${p.name} deleted.`);
+                                    await reload();
+                                  } catch (err) {
+                                    setError(
+                                      err instanceof Error
+                                        ? err.message
+                                        : 'Failed to delete provider.'
+                                    );
+                                  }
                                 })();
                               }}
                             />

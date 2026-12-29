@@ -11,6 +11,7 @@ const plusJakarta = Plus_Jakarta_Sans({
   weight: ['600', '700', '800'],
   variable: '--font-plus-jakarta',
   display: 'swap',
+  preload: false,
   fallback: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
 });
 
@@ -27,6 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400', '500'],
   variable: '--font-jetbrains-mono',
   display: 'swap',
+  preload: false,
   fallback: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
 });
 

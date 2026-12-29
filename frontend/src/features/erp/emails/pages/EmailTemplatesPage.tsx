@@ -1038,7 +1038,15 @@ export default function EmailTemplatesPage() {
                     <td className="px-3 py-2.5 font-medium text-slate-900">{tpl.name}</td>
                     <td className="px-3 py-2.5">{tpl.category}</td>
                     <td className="px-3 py-2.5">
-                      <span className="rounded bg-slate-100 px-2 py-0.5 text-xs capitalize">
+                      <span
+                        className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-semibold capitalize ${
+                          tpl.status === 'published'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            : tpl.status === 'archived'
+                              ? 'border-slate-300 bg-slate-100 text-slate-600'
+                              : 'border-amber-200 bg-amber-50 text-amber-700'
+                        }`}
+                      >
                         {tpl.status}
                       </span>
                     </td>
@@ -1066,8 +1074,18 @@ export default function EmailTemplatesPage() {
                               label="Duplicate Template"
                               onClick={() => {
                                 void (async () => {
-                                  await emailApi.duplicateTemplate(tpl.id);
-                                  await loadList();
+                                  setError(null);
+                                  try {
+                                    await emailApi.duplicateTemplate(tpl.id);
+                                    setMessage(`Duplicated "${tpl.name}".`);
+                                    await loadList();
+                                  } catch (err) {
+                                    setError(
+                                      err instanceof Error
+                                        ? err.message
+                                        : 'Failed to duplicate template.'
+                                    );
+                                  }
                                 })();
                               }}
                             />
@@ -1076,9 +1094,20 @@ export default function EmailTemplatesPage() {
                               label="Archive Template"
                               variant="danger"
                               onClick={() => {
+                                if (!window.confirm(`Archive template "${tpl.name}"?`)) return;
                                 void (async () => {
-                                  await emailApi.archiveTemplate(tpl.id);
-                                  await loadList();
+                                  setError(null);
+                                  try {
+                                    await emailApi.archiveTemplate(tpl.id);
+                                    setMessage(`Archived "${tpl.name}".`);
+                                    await loadList();
+                                  } catch (err) {
+                                    setError(
+                                      err instanceof Error
+                                        ? err.message
+                                        : 'Failed to archive template.'
+                                    );
+                                  }
                                 })();
                               }}
                             />

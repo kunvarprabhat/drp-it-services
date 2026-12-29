@@ -75,13 +75,53 @@ DEFAULT_SYSTEM_TEMPLATES: tuple[dict[str, Any], ...] = (
         "name": "Employee Onboarding",
         "category": "employee_onboarding",
         "description": "Onboarding welcome sent to newly joined employees.",
-        "subject": "Welcome to {{company_name}} — Onboarding Details",
-        "preheader": "Your employee onboarding details.",
-        "blocks": _simple_blocks(
-            "Welcome aboard, {{employee_name}}",
-            "Your employee code is {{employee_code}}. Use the link below to access the ERP portal.",
-            ("Sign In to ERP", "{{login_url}}"),
-        ),
+        "subject": "Welcome to {{company_name}} — {{employee_name}} ({{employee_code}})",
+        "preheader": "Your DRP IT Services employee onboarding details are ready.",
+        "blocks": [
+            {"type": "header", "content": "{{company_name}}"},
+            {"type": "heading", "content": "Welcome aboard, {{employee_name}}!", "font_size": 22},
+            {
+                "type": "paragraph",
+                "content": (
+                    "We are thrilled to welcome you to {{company_name}}. "
+                    "Your employee profile has been created in our ERP portal."
+                ),
+                "font_size": 15,
+            },
+            {
+                "type": "rich_text",
+                "content": (
+                    "<p><strong>Employee Name:</strong> {{employee_name}}<br/>"
+                    "<strong>Employee Code:</strong> {{employee_code}}<br/>"
+                    "<strong>Registered Email (Login ID):</strong> {{recipient_email}}<br/>"
+                    "<strong>Date:</strong> {{current_date}}</p>"
+                ),
+            },
+            {
+                "type": "paragraph",
+                "content": (
+                    "For your security, passwords are never sent by email. "
+                    "Use the button below to access the ERP portal. If you need any help "
+                    "getting started, contact our HR/IT team at {{support_email}} "
+                    "or {{support_phone}}."
+                ),
+                "font_size": 14,
+            },
+            {
+                "type": "button",
+                "label": "Open DRP ERP Portal",
+                "url": "{{login_url}}",
+                "align": "center",
+            },
+            {"type": "divider", "padding": 12},
+            {
+                "type": "footer",
+                "content": (
+                    "© {{company_name}} • Website: {{website_url}} • "
+                    "Support: {{support_email}} • {{support_phone}}"
+                ),
+            },
+        ],
     },
     {
         "slug": "employee_account_setup",
