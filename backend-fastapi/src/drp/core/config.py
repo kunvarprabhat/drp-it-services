@@ -55,10 +55,11 @@ class Settings(BaseSettings):
     # Email queue scheduler authentication secret (never hardcode)
     email_queue_cron_secret: str = ""
 
-    # Production always enforces FIELD_ENCRYPTION_KEY and EMAIL_QUEUE_CRON_SECRET.
-    # This field is retained only for explicit test/diagnostic inspection and cannot
-    # disable strict validation when ENVIRONMENT=production.
-    require_strict_prod_secrets: bool = True
+    # Strict startup enforcement for feature-specific secrets (FIELD_ENCRYPTION_KEY,
+    # EMAIL_QUEUE_CRON_SECRET). Core secrets (JWT_SECRET_KEY, DATABASE_URL) are ALWAYS
+    # enforced at startup in production. Feature endpoints ALWAYS fail closed (HTTP 503)
+    # when their secret is missing — setting this True also blocks app startup.
+    require_strict_prod_secrets: bool = False
 
     # Private Supabase Storage for Employee Documents (never use public buckets)
     supabase_url: str = ""
@@ -102,11 +103,14 @@ class Settings(BaseSettings):
         )
 
     def validate_production_readiness(self) -> None:
-        """Reject insecure or incomplete settings when running in production.
+        """Reject insecure or incomplete core settings when running in production.
 
-        Always enforces JWT_SECRET_KEY, DATABASE_URL, FIELD_ENCRYPTION_KEY, and
-        EMAIL_QUEUE_CRON_SECRET when ENVIRONMENT is production — cannot be disabled
-        by leaving REQUIRE_STRICT_PROD_SECRETS unset or setting it to false.
+        - Core secrets (JWT_SECRET_KEY, DATABASE_URL) are ALWAYS required at startup.
+        - Feature secrets (FIELD_ENCRYPTION_KEY, EMAIL_QUEUE_CRON_SECRET) are ALWAYS
+          format-validated if provided (catching typos immediately).
+        - If a feature secret is absent, its endpoints fail closed (HTTP 503) without
+          crashing unrelated APIs (/auth/login, /company, public website).
+        - Set REQUIRE_STRICT_PROD_SECRETS=true to also fail startup when absent.
         """
         if not self.is_production:
             return
@@ -122,18 +126,20 @@ class Settings(BaseSettings):
             raise ValueError("DATABASE_URL must be configured in production.")
 
         enc_key = self.field_encryption_key.strip()
-        if not enc_key:
+        if enc_key:
+            validate_fernet_key_format(enc_key)
+        elif self.require_strict_prod_secrets:
             raise ValueError("FIELD_ENCRYPTION_KEY must be configured in production.")
-        validate_fernet_key_format(enc_key)
 
         cron_secret = self.email_queue_cron_secret.strip()
-        if not cron_secret:
+        if cron_secret:
+            if len(cron_secret) < MIN_SCHEDULER_SECRET_LENGTH:
+                raise ValueError(
+                    "EMAIL_QUEUE_CRON_SECRET must be at least "
+                    f"{MIN_SCHEDULER_SECRET_LENGTH} characters in production."
+                )
+        elif self.require_strict_prod_secrets:
             raise ValueError("EMAIL_QUEUE_CRON_SECRET must be configured in production.")
-        if len(cron_secret) < MIN_SCHEDULER_SECRET_LENGTH:
-            raise ValueError(
-                "EMAIL_QUEUE_CRON_SECRET must be at least "
-                f"{MIN_SCHEDULER_SECRET_LENGTH} characters in production."
-            )
 
     @model_validator(mode="after")
     def _validate_settings(self) -> "Settings":

@@ -30,7 +30,19 @@ def _valid_fernet_key() -> str:
 
 def test_f17_h1_strict_prod_secrets_fail_closed():
     valid_jwt = "x" * 40
-    # Even if require_strict_prod_secrets=False is passed, production still enforces both keys.
+
+    # Default mode: missing feature secrets do NOT brick core API startup (/health, /login),
+    # while feature endpoints still fail closed with HTTP 503 at runtime.
+    graceful_settings = Settings(
+        environment="production",
+        database_url="postgresql+asyncpg://u:p@localhost/db",
+        jwt_secret_key=valid_jwt,
+        field_encryption_key="",
+        email_queue_cron_secret="",
+    )
+    assert graceful_settings.is_production is True
+
+    # Explicit strict mode: missing feature secrets fail startup immediately.
     with pytest.raises(ValueError, match="FIELD_ENCRYPTION_KEY"):
         Settings(
             environment="production",
@@ -38,7 +50,7 @@ def test_f17_h1_strict_prod_secrets_fail_closed():
             jwt_secret_key=valid_jwt,
             field_encryption_key="",
             email_queue_cron_secret="s" * 32,
-            require_strict_prod_secrets=False,
+            require_strict_prod_secrets=True,
         )
 
     with pytest.raises(ValueError, match="EMAIL_QUEUE_CRON_SECRET"):
@@ -48,9 +60,10 @@ def test_f17_h1_strict_prod_secrets_fail_closed():
             jwt_secret_key=valid_jwt,
             field_encryption_key=_valid_fernet_key(),
             email_queue_cron_secret="",
-            require_strict_prod_secrets=False,
+            require_strict_prod_secrets=True,
         )
 
+    # Malformed secrets ALWAYS fail startup even without require_strict_prod_secrets.
     with pytest.raises(ValueError, match="FIELD_ENCRYPTION_KEY"):
         Settings(
             environment="production",
@@ -75,6 +88,7 @@ def test_f17_h1_strict_prod_secrets_fail_closed():
         jwt_secret_key=valid_jwt,
         field_encryption_key=_valid_fernet_key(),
         email_queue_cron_secret="s" * 32,
+        require_strict_prod_secrets=True,
     )
     assert ok_settings.is_production is True
 
