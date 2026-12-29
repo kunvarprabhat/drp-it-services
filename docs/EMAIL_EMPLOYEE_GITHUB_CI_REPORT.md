@@ -40,9 +40,13 @@
 
 ## 4. GitHub Actions CI Status
 
-- **Actions URL**: https://github.com/kunvarprabhat/drp-it-services/actions
-- **Live CI Result**: **NOT YET CONFIRMED** — Browser subagent could not connect to Chrome remote debugging (`DevToolsActivePort` missing / HTTP 403), and `gh` CLI is not installed locally (`GH_CLI_NOT_FOUND`).
-- **Do NOT assume CI passed until confirmed on GitHub Actions.**
+- **Actions URL**: https://github.com/kunvarprabhat/drp-it-services/actions/runs/52474446176
+- **Job URL**: https://github.com/kunvarprabhat/drp-it-services/actions/runs/52474446176/job/162333654361
+- **Latest Verified Run**: `ERP CI & E2E Verification` **#14** on commit `a3674f0` (`test(ci): align table count, alembic head, and encryption key assertions`)
+- **Live CI Result**: **SUCCESS** (`2m 38s`, 0 errors, 1 non-blocking annotation warning)
+  - **Backend Ruff & Pytest (incl. live PostgreSQL 16)**: `120 passed, 0 failed, 0 skipped` (incl. 6 PostgreSQL 16 integration tests & migrations `a7b8c9d0e1f2`, `b8c9d0e1f2a3`)
+  - **Frontend lint, unit tests, tsc & build**: `44 passed, 0 failed, 0 skipped`, `47/47` Next.js routes
+  - **Playwright E2E**: `18 passed, 0 failed, 0 skipped`
 
 ---
 

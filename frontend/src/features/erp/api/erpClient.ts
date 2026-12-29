@@ -45,7 +45,7 @@ async function performSingleFlightRefresh(
 
   _refreshInFlight = (async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const timer = setTimeout(() => controller.abort('timeout'), 15000);
     try {
       const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
@@ -87,12 +87,13 @@ export async function erpFetch<T>(
   options: ErpRequestOptions = {}
 ): Promise<T> {
   const {
-    timeoutMs = 8000,
+    timeoutMs = 20000,
     branchId,
     skipAuth = false,
     suppressErrorToast = false,
     _retried = false,
     headers: customHeaders,
+    signal: callerSignal,
     ...fetchInit
   } = options;
 
@@ -117,7 +118,19 @@ export async function erpFetch<T>(
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+  const onCallerAbort = () => controller.abort(callerSignal?.reason);
+  if (callerSignal) {
+    if (callerSignal.aborted) {
+      controller.abort(callerSignal.reason);
+    } else {
+      callerSignal.addEventListener('abort', onCallerAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort('timeout');
+  }, timeoutMs);
 
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {
@@ -127,6 +140,7 @@ export async function erpFetch<T>(
       signal: controller.signal,
     });
     clearTimeout(timer);
+    callerSignal?.removeEventListener('abort', onCallerAbort);
 
     if (res.status === 401 && !skipAuth && !_retried) {
       const nextAccess = await performSingleFlightRefresh();
@@ -145,8 +159,17 @@ export async function erpFetch<T>(
     return (await res.json()) as T;
   } catch (err) {
     clearTimeout(timer);
+    callerSignal?.removeEventListener('abort', onCallerAbort);
     if (err instanceof ApiError) {
       throw err;
+    }
+    if (timedOut) {
+      const timeoutErr = new Error('Request timed out. Please try again.');
+      if (!suppressErrorToast) _onApiError?.(timeoutErr.message);
+      throw timeoutErr;
+    }
+    if (callerSignal?.aborted) {
+      throw err instanceof Error ? err : new Error('Request cancelled');
     }
     const networkErr =
       err instanceof Error ? err : new Error('Network request failed');
