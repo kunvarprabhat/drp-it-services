@@ -3,6 +3,7 @@ import type { ErpBranchOption, ErpNavItem } from './types.ts';
 
 export const ERP_ROUTES = {
   login: '/erp/login',
+  setupAccount: '/erp/setup-account',
   dashboard: '/erp',
   organization: '/erp/organization',
   employees: '/erp/employees',

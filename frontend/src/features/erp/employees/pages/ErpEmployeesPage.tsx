@@ -446,20 +446,36 @@ export default function ErpEmployeesPage() {
       )}
 
       {(showCreate || editingEmployee) && (
-        <EmployeeForm
-          editingEmployee={editingEmployee}
-          branches={branches}
-          departments={departments}
-          designations={designations}
-          managers={listData?.items ?? []}
-          defaultBranchId={activeBranchId}
-          onCancel={() => {
-            setShowCreate(false);
-            setEditingEmployee(null);
-          }}
-          onSubmitCreate={handleCreate}
-          onSubmitUpdate={handleUpdate}
-        />
+        <div className="space-y-3">
+          {showCreate && !editingEmployee && (
+            <div className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-900">
+              <p className="font-semibold">Automatic Onboarding Enabled</p>
+              <p className="mt-0.5 text-sky-800">
+                When an email is provided, creating this employee automatically provisions a
+                pending ERP login account (<span className="font-medium">employee</span> role,
+                branch-scoped), generates a single-use 24h account setup token, and queues
+                welcome notifications for the <span className="font-medium">Employee</span>,{' '}
+                <span className="font-medium">Reporting Manager</span>, and{' '}
+                <span className="font-medium">CEO / Company Admin</span>. Plaintext passwords
+                are never sent by email.
+              </p>
+            </div>
+          )}
+          <EmployeeForm
+            editingEmployee={editingEmployee}
+            branches={branches}
+            departments={departments}
+            designations={designations}
+            managers={listData?.items ?? []}
+            defaultBranchId={activeBranchId}
+            onCancel={() => {
+              setShowCreate(false);
+              setEditingEmployee(null);
+            }}
+            onSubmitCreate={handleCreate}
+            onSubmitUpdate={handleUpdate}
+          />
+        </div>
       )}
 
       {selectedEmployee && !showCreate && !editingEmployee && (

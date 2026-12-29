@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Request, Response, status
 
 from drp.core.config import settings
-from drp.core.exceptions import ForbiddenError, UnauthorizedError
+from drp.core.exceptions import AppError, DomainError, ForbiddenError, UnauthorizedError
 from drp.modules.access_control.domain.interfaces.rbac_repository import (
     AccessControlRepository,
 )
@@ -40,6 +40,7 @@ from drp.modules.auth.presentation.schemas import (
     LoginRequest,
     LogoutRequest,
     RefreshRequest,
+    SetupAccountRequest,
     TokenPairResponse,
     UpdateUserRequest,
     UpdateUserStatusRequest,
@@ -227,6 +228,65 @@ async def change_password(
     )
     _clear_refresh_cookie(response)
     return ApiResponse(message="Password changed successfully. Please log in again.")
+
+
+@auth_router.post(
+    "/setup-account",
+    response_model=ApiResponse[None],
+    dependencies=[Depends(rate_limit(max_requests=10, window_seconds=60))],
+)
+async def setup_account(payload: SetupAccountRequest) -> ApiResponse[None]:
+    """Activate a pending employee account using a single-use hashed setup token."""
+    import hashlib
+    from datetime import UTC, datetime
+
+    from sqlalchemy import select
+
+    from drp.core.security import PasswordService
+    from drp.modules.auth.infrastructure.models.account_setup_token_model import (
+        AccountSetupTokenModel,
+    )
+    from drp.modules.auth.infrastructure.models.auth_model import UserModel
+    from drp.shared.database.session import get_session_factory
+
+    session_factory = get_session_factory()
+    if session_factory is None:
+        raise AppError(
+            "Database connection is not configured for account setup.",
+            details={"code": "DATABASE_UNAVAILABLE"},
+        )
+
+    token_hash = hashlib.sha256(payload.token.strip().encode("utf-8")).hexdigest()
+    now = datetime.now(UTC)
+    async with session_factory() as session:
+        result = await session.execute(
+            select(AccountSetupTokenModel)
+            .where(AccountSetupTokenModel.token_hash == token_hash)
+            .with_for_update()
+        )
+        token_row = result.scalar_one_or_none()
+        if (
+            token_row is None
+            or token_row.used_at is not None
+            or token_row.revoked_at is not None
+            or token_row.expires_at <= now
+        ):
+            raise DomainError("Invalid, expired, or already used account setup link.")
+
+        user_res = await session.execute(
+            select(UserModel).where(UserModel.id == token_row.user_id).with_for_update()
+        )
+        user_row = user_res.scalar_one_or_none()
+        if user_row is None:
+            raise DomainError("Invalid, expired, or already used account setup link.")
+
+        user_row.password_hash = PasswordService.hash_password(payload.new_password)
+        user_row.is_active = True
+        user_row.password_changed_at = now
+        token_row.used_at = now
+        await session.commit()
+
+    return ApiResponse(message="Account activated successfully. You can now sign in.")
 
 
 # --- Users Management ---

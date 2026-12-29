@@ -29,6 +29,7 @@ from drp.modules.employees.presentation.dependencies import (
     create_employee_uc,
     deactivate_employee_uc,
     get_employee_uc,
+    get_employee_uow,
     list_employees_uc,
     reactivate_employee_uc,
     terminate_employee_uc,
@@ -41,6 +42,7 @@ from drp.modules.employees.presentation.schemas import (
     UpdateEmployeeRequest,
 )
 from drp.modules.organization.domain.branch_context import BranchContext
+from drp.shared.database.uow import SqlAlchemyUnitOfWork, UnitOfWork
 from drp.shared.pagination.pagination_schema import PaginatedResponse, PaginationParams
 from drp.shared.permissions.rbac import AuthPrincipal
 from drp.shared.responses.api_response import ApiResponse
@@ -132,7 +134,9 @@ async def list_employees(
 )
 async def create_employee(
     payload: CreateEmployeeRequest,
+    principal: AuthPrincipal = Depends(get_current_principal),
     branch_ctx: BranchContext = Depends(require_branch_access),
+    uow: UnitOfWork = Depends(get_employee_uow),
     use_case: CreateEmployeeUseCase = Depends(create_employee_uc),
 ) -> ApiResponse[EmployeeResponse]:
     if not branch_ctx.can_access_branch(payload.primary_branch_id):
@@ -173,6 +177,26 @@ async def create_employee(
             permanent_address_line1=payload.permanent_address_line1,
         )
     )
+    if isinstance(uow, SqlAlchemyUnitOfWork):
+        from drp.core.logging import get_logger
+        from drp.modules.employees.application.services.onboarding_service import (
+            provision_employee_onboarding,
+        )
+
+        try:
+            await provision_employee_onboarding(
+                uow.session,
+                employee=employee,
+                created_by=UUID(principal.user_id),
+                send_notifications=True,
+            )
+            await uow.commit()
+        except Exception as exc:
+            get_logger("drp.employees.onboarding").warning(
+                "Onboarding provisioning skipped for employee_id=%s (%s)",
+                employee.id,
+                type(exc).__name__,
+            )
     return ApiResponse(data=EmployeeResponse.model_validate(employee))
 
 

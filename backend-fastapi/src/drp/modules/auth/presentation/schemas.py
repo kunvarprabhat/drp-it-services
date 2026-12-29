@@ -22,6 +22,11 @@ class ChangePasswordRequest(BaseModel):
     new_password: str = Field(..., min_length=8, max_length=128)
 
 
+class SetupAccountRequest(BaseModel):
+    token: str = Field(..., min_length=16, max_length=256)
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
 class TokenPairResponse(BaseModel):
     access_token: str
     refresh_token: str | None = None

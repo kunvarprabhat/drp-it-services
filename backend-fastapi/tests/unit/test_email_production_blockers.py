@@ -117,6 +117,7 @@ def test_process_delivery_queue_requires_scheduler_secret(
     try:
         # Unconfigured secret fails closed (503)
         monkeypatch.delenv("EMAIL_QUEUE_CRON_SECRET", raising=False)
+        monkeypatch.setattr(settings, "email_queue_cron_secret", "")
         assert client.post("/api/v1/email/deliveries/process-queue").status_code == 503
 
         # Wrong secret rejected (403)

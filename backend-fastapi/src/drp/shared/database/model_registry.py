@@ -8,6 +8,9 @@ from drp.modules.access_control.infrastructure.models.rbac_model import (  # noq
     UserRoleModel,
 )
 from drp.modules.audit.infrastructure.models.audit_model import AuditLogModel  # noqa: F401
+from drp.modules.auth.infrastructure.models.account_setup_token_model import (  # noqa: F401
+    AccountSetupTokenModel,
+)
 from drp.modules.auth.infrastructure.models.auth_model import (  # noqa: F401
     RefreshTokenModel,
     UserModel,
@@ -59,6 +62,7 @@ from drp.modules.website.infrastructure.models.inquiry_model import (  # noqa: F
 from drp.shared.database.base import Base
 
 __all__ = [
+    "AccountSetupTokenModel",
     "AuditLogModel",
     "Base",
     "BranchModel",
