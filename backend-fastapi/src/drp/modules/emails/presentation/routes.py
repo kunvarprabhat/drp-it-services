@@ -2170,6 +2170,7 @@ async def list_deliveries(
 @email_router.post(
     "/deliveries/process-queue",
     response_model=ApiResponse[dict[str, int]],
+    dependencies=[Depends(rate_limit(max_requests=10, window_seconds=60))],
 )
 async def process_delivery_queue(
     batch_size: int = Query(default=50, ge=1, le=100),
@@ -2179,7 +2180,10 @@ async def process_delivery_queue(
     sender: EmailSenderBackend = Depends(get_email_sender),
 ) -> ApiResponse[dict[str, int]]:
     """Protected scheduled trigger (Vercel Cron / external scheduler) for email queue."""
-    configured = os.getenv("EMAIL_QUEUE_CRON_SECRET", "").strip()
+    configured = (
+        os.getenv("EMAIL_QUEUE_CRON_SECRET", "").strip()
+        or settings.email_queue_cron_secret.strip()
+    )
     if not configured:
         raise EmailProviderNotConfiguredError(
             "EMAIL_QUEUE_CRON_SECRET is not configured."

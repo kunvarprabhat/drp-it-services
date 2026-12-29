@@ -52,10 +52,12 @@ from drp.shared.responses.api_response import ApiResponse
 from drp.shared.storage.document_storage import (
     DocumentStorageBackend,
     LocalPrivateDocumentStorage,
+    StorageNotConfiguredError,
+    SupabasePrivateStorageBackend,
 )
 
 _in_memory_ext_repo = InMemoryEmployeeExtendedRepository()
-_default_storage: DocumentStorageBackend = LocalPrivateDocumentStorage(
+_default_local_storage: DocumentStorageBackend = LocalPrivateDocumentStorage(
     Path("private_uploads").resolve()
 )
 
@@ -72,7 +74,18 @@ def get_employee_ext_repo(uow: UnitOfWork = Depends(get_employee_uow)):
 
 
 def get_document_storage() -> DocumentStorageBackend:
-    return _default_storage
+    """Resolve persistent private storage in production; never fall back to local disk."""
+    if settings.is_supabase_storage_configured:
+        return SupabasePrivateStorageBackend(
+            supabase_url=settings.supabase_url,
+            service_role_key=settings.supabase_service_role_key,
+            bucket=settings.supabase_storage_bucket,
+        )
+    if settings.is_production or settings.is_serverless:
+        raise StorageNotConfiguredError(
+            "Private employee document storage is not configured for production."
+        )
+    return _default_local_storage
 
 
 # --- Schemas (masked values only — NEVER expose ciphertext) ---

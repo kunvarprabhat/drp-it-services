@@ -1,3 +1,4 @@
+import base64
 import os
 from typing import Literal
 
@@ -6,6 +7,20 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_JWT_SECRET_KEY = "change-me-in-production-use-32-plus-chars"
 MIN_PRODUCTION_JWT_SECRET_LENGTH = 32
+MIN_SCHEDULER_SECRET_LENGTH = 24
+
+
+def validate_fernet_key_format(raw_key: str) -> None:
+    """Validate that a Fernet key is valid 32-byte urlsafe base64 without exposing it."""
+    key = raw_key.strip()
+    if not key:
+        raise ValueError("FIELD_ENCRYPTION_KEY must not be empty.")
+    try:
+        decoded = base64.urlsafe_b64decode(key.encode("ascii"))
+    except Exception as exc:
+        raise ValueError("FIELD_ENCRYPTION_KEY must be valid urlsafe base64.") from exc
+    if len(decoded) != 32:
+        raise ValueError("FIELD_ENCRYPTION_KEY must decode to exactly 32 bytes.")
 
 
 class Settings(BaseSettings):
@@ -37,6 +52,19 @@ class Settings(BaseSettings):
     # Field-level encryption (Fernet 32-byte urlsafe base64 key; never hardcode)
     field_encryption_key: str = ""
 
+    # Email queue scheduler authentication secret (never hardcode)
+    email_queue_cron_secret: str = ""
+
+    # Production always enforces FIELD_ENCRYPTION_KEY and EMAIL_QUEUE_CRON_SECRET.
+    # This field is retained only for explicit test/diagnostic inspection and cannot
+    # disable strict validation when ENVIRONMENT=production.
+    require_strict_prod_secrets: bool = True
+
+    # Private Supabase Storage for Employee Documents (never use public buckets)
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
+    supabase_storage_bucket: str = "employee-documents-private"
+
     # External Lead Notifications
     resend_api_key: str = ""
     alert_email_to: str = "contactdrpits@gmail.com"
@@ -65,8 +93,21 @@ class Settings(BaseSettings):
     def is_database_configured(self) -> bool:
         return bool(self.database_url.strip())
 
+    @property
+    def is_supabase_storage_configured(self) -> bool:
+        return bool(
+            self.supabase_url.strip()
+            and self.supabase_service_role_key.strip()
+            and self.supabase_storage_bucket.strip()
+        )
+
     def validate_production_readiness(self) -> None:
-        """Reject insecure or incomplete settings when running in production."""
+        """Reject insecure or incomplete settings when running in production.
+
+        Always enforces JWT_SECRET_KEY, DATABASE_URL, FIELD_ENCRYPTION_KEY, and
+        EMAIL_QUEUE_CRON_SECRET when ENVIRONMENT is production — cannot be disabled
+        by leaving REQUIRE_STRICT_PROD_SECRETS unset or setting it to false.
+        """
         if not self.is_production:
             return
 
@@ -79,6 +120,20 @@ class Settings(BaseSettings):
 
         if not self.is_database_configured:
             raise ValueError("DATABASE_URL must be configured in production.")
+
+        enc_key = self.field_encryption_key.strip()
+        if not enc_key:
+            raise ValueError("FIELD_ENCRYPTION_KEY must be configured in production.")
+        validate_fernet_key_format(enc_key)
+
+        cron_secret = self.email_queue_cron_secret.strip()
+        if not cron_secret:
+            raise ValueError("EMAIL_QUEUE_CRON_SECRET must be configured in production.")
+        if len(cron_secret) < MIN_SCHEDULER_SECRET_LENGTH:
+            raise ValueError(
+                "EMAIL_QUEUE_CRON_SECRET must be at least "
+                f"{MIN_SCHEDULER_SECRET_LENGTH} characters in production."
+            )
 
     @model_validator(mode="after")
     def _validate_settings(self) -> "Settings":

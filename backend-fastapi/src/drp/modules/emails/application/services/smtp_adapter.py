@@ -8,13 +8,91 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import smtplib
+import socket
+import ssl
 from email.message import EmailMessage
 from typing import Protocol
 
+from drp.core.config import settings
+from drp.core.exceptions import DomainError
 from drp.core.sensitive_data import decrypt_sensitive_value
 from drp.modules.emails.application.services.email_sender import EmailSendResult
 from drp.modules.emails.domain.entities.email_entities import EmailProvider, ProviderType
+
+
+def _is_forbidden_ip(ip_str: str) -> bool:
+    """Return True for loopback, private, link-local, multicast, or reserved IPs."""
+    ip = ipaddress.ip_address(ip_str)
+    return (
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_reserved
+        or ip.is_unspecified
+    )
+
+
+def validate_smtp_target(
+    host: str,
+    port: int,
+    encryption_mode: str,
+    *,
+    is_production: bool | None = None,
+) -> list[str]:
+    """Validate SMTP host/port/TLS settings and block SSRF targets in production.
+
+    Resolves all candidate DNS answers (IPv4 and IPv6) and rejects the host if
+    ANY returned IP falls in a restricted range (prevents mixed safe/unsafe answers).
+    """
+    enforce_prod = settings.is_production if is_production is None else is_production
+    cleaned_host = host.strip()
+    if not cleaned_host or any(ch.isspace() for ch in cleaned_host):
+        raise DomainError("Invalid SMTP hostname.")
+    if not (1 <= port <= 65535):
+        raise DomainError("SMTP port must be between 1 and 65535.")
+
+    enc = encryption_mode.strip().upper()
+    if enc not in {"STARTTLS", "SSL", "NONE"}:
+        raise DomainError("Unsupported SMTP encryption mode.")
+    if enforce_prod and enc == "NONE":
+        raise DomainError("Plaintext SMTP (encryption_mode=NONE) is not allowed in production.")
+
+    if enforce_prod and cleaned_host.lower() in {"localhost", "localhost.localdomain"}:
+        raise DomainError("SMTP host cannot target loopback addresses in production.")
+
+    resolved_ips: list[str] = []
+    if enforce_prod:
+        try:
+            infos = socket.getaddrinfo(cleaned_host, port, type=socket.SOCK_STREAM)
+        except socket.gaierror as exc:
+            raise DomainError("Unable to resolve SMTP hostname.") from exc
+        if not infos:
+            raise DomainError("SMTP hostname did not resolve to any IP address.")
+        for info in infos:
+            ip_str = info[4][0]
+            if _is_forbidden_ip(ip_str):
+                raise DomainError(
+                    "SMTP host resolves to a restricted private or internal IP address."
+                )
+            if ip_str not in resolved_ips:
+                resolved_ips.append(ip_str)
+    return resolved_ips
+
+
+def _connect_pinned_socket(
+    validated_ips: list[str], port: int, timeout: int
+) -> socket.socket:
+    """Open a TCP socket directly to a validated IP (avoids DNS rebinding TOCTOU)."""
+    last_exc: OSError | None = None
+    for ip_str in validated_ips:
+        try:
+            return socket.create_connection((ip_str, port), timeout=timeout)
+        except OSError as exc:
+            last_exc = exc
+    raise OSError(f"Unable to connect to validated SMTP address: {last_exc}")
 
 
 class ProviderConnectionResult:
@@ -50,21 +128,46 @@ class BaseSmtpAdapter:
     def _open_client(self) -> smtplib.SMTP:
         enc = self._provider.encryption_mode.upper()
         timeout = max(1, min(120, self._provider.timeout_seconds))
-        if enc == "SSL":
-            client: smtplib.SMTP = smtplib.SMTP_SSL(
-                self._provider.smtp_host,
-                self._provider.smtp_port,
-                timeout=timeout,
-            )
-        else:
-            client = smtplib.SMTP(
-                self._provider.smtp_host,
-                self._provider.smtp_port,
-                timeout=timeout,
-            )
+        host = self._provider.smtp_host.strip()
+        port = self._provider.smtp_port
+        validated_ips = validate_smtp_target(host, port, enc)
+
+        if validated_ips:
+            raw_sock = _connect_pinned_socket(validated_ips, port, timeout)
+            tls_ctx = ssl.create_default_context()
+            if enc == "SSL":
+                wrapped_sock = tls_ctx.wrap_socket(raw_sock, server_hostname=host)
+                client: smtplib.SMTP = smtplib.SMTP_SSL(timeout=timeout, context=tls_ctx)
+                client._host = host
+                client.sock = wrapped_sock
+                client.file = wrapped_sock.makefile("rb")
+                code, msg = client.getreply()
+                if code != 220:
+                    client.close()
+                    raise smtplib.SMTPConnectError(code, msg)
+                return client
+            client = smtplib.SMTP(timeout=timeout)
+            client._host = host
+            client.sock = raw_sock
+            client.file = raw_sock.makefile("rb")
+            code, msg = client.getreply()
+            if code != 220:
+                client.close()
+                raise smtplib.SMTPConnectError(code, msg)
             client.ehlo()
             if enc == "STARTTLS":
-                client.starttls()
+                client.starttls(context=tls_ctx)
+                client.ehlo()
+            return client
+
+        if enc == "SSL":
+            tls_ctx = ssl.create_default_context()
+            client = smtplib.SMTP_SSL(host, port, timeout=timeout, context=tls_ctx)
+        else:
+            client = smtplib.SMTP(host, port, timeout=timeout)
+            client.ehlo()
+            if enc == "STARTTLS":
+                client.starttls(context=ssl.create_default_context())
                 client.ehlo()
         return client
 

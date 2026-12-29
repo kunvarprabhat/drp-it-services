@@ -96,6 +96,35 @@ jobs:
           ruff check src tests
           pytest -q
 
+      - name: Check pyproject.toml / requirements.txt parity & pip-audit
+        working-directory: backend-fastapi
+        run: |
+          python - <<'PY'
+          import re, tomllib
+          from pathlib import Path
+
+          def pkg_name(spec: str) -> str:
+              return re.split(r"[<>=!~\[; ]", spec.strip(), maxsplit=1)[0].lower()
+
+          req_pkgs = {
+              pkg_name(line)
+              for line in Path("requirements.txt").read_text(encoding="utf-8").splitlines()
+              if line.strip() and not line.strip().startswith("#")
+          }
+          pyproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          toml_pkgs = {pkg_name(dep) for dep in pyproject["project"]["dependencies"]}
+          missing_in_toml = sorted(req_pkgs - toml_pkgs)
+          missing_in_req = sorted(toml_pkgs - req_pkgs)
+          if missing_in_toml or missing_in_req:
+              raise SystemExit(
+                  f"Dependency mismatch: missing_in_pyproject={missing_in_toml}, "
+                  f"missing_in_requirements={missing_in_req}"
+              )
+          print(f"Dependency parity OK ({len(req_pkgs)} packages).")
+          PY
+          pip install pip-audit
+          pip-audit -r requirements.txt --strict
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -106,6 +135,10 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Run frontend audit (high threshold)
+        working-directory: frontend
+        run: npm audit --audit-level=high
 
       - name: Run frontend lint, unit tests, typecheck & build
         working-directory: frontend

@@ -15,12 +15,13 @@ def create_application() -> FastAPI:
     settings.validate_production_readiness()
     configure_logging()
 
+    expose_docs = not settings.is_production
     application = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        docs_url=f"{API_V1_PREFIX}/docs",
-        redoc_url=f"{API_V1_PREFIX}/redoc",
-        openapi_url=f"{API_V1_PREFIX}/openapi.json",
+        docs_url=f"{API_V1_PREFIX}/docs" if expose_docs else None,
+        redoc_url=f"{API_V1_PREFIX}/redoc" if expose_docs else None,
+        openapi_url=f"{API_V1_PREFIX}/openapi.json" if expose_docs else None,
     )
 
     application.add_middleware(SecurityHeadersMiddleware)

@@ -64,11 +64,16 @@ def test_production_config_accepts_valid_settings_and_preserves_dev(monkeypatch)
     monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
     monkeypatch.delenv("DATABASE_URL", raising=False)
 
+    import base64
+    import os
+
     prod = Settings(
         _env_file=None,
         environment="production",
         jwt_secret_key="s" * 32,
         database_url="postgresql+asyncpg://user:pass@localhost:5432/db",
+        field_encryption_key=base64.urlsafe_b64encode(os.urandom(32)).decode("ascii"),
+        email_queue_cron_secret="c" * 32,
     )
     assert prod.is_production is True
 

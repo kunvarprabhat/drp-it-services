@@ -431,6 +431,13 @@ def test_providers_encryption_idempotent_delivery_and_dashboard(
     # Mocked SMTP connection test (no real network/email)
     from drp.modules.emails.application.services import smtp_adapter as smtp_mod
 
+    class _FakeSock:
+        def makefile(self, *_a, **_kw):
+            return self
+
+        def close(self):
+            pass
+
     class _FakeSmtp:
         def __init__(self, *_a, **_kw):
             pass
@@ -441,10 +448,13 @@ def test_providers_encryption_idempotent_delivery_and_dashboard(
         def __exit__(self, *_a):
             return False
 
+        def getreply(self):
+            return (220, b"ok")
+
         def ehlo(self):
             pass
 
-        def starttls(self):
+        def starttls(self, **_kw):
             pass
 
         def login(self, _u, _p):
@@ -454,6 +464,14 @@ def test_providers_encryption_idempotent_delivery_and_dashboard(
             pass
 
     monkeypatch.setattr(smtp_mod.smtplib, "SMTP", _FakeSmtp)
+    monkeypatch.setattr(smtp_mod, "_connect_pinned_socket", lambda *_a, **_kw: _FakeSock())
+    monkeypatch.setattr(
+        smtp_mod.socket,
+        "getaddrinfo",
+        lambda *_a, **_kw: [
+            (smtp_mod.socket.AF_INET, smtp_mod.socket.SOCK_STREAM, 6, "", ("142.250.10.108", 587))
+        ],
+    )
     tc = client.post(f"/api/v1/email/providers/{pid}/test-connection", headers=admin)
     assert tc.status_code == 200
     assert tc.json()["data"]["ok"] is True
