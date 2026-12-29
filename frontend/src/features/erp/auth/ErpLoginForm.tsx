@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import WebsiteLogo from '@/components/layout/WebsiteLogo';
 import { useAuth } from '@/features/erp/auth/AuthContext';
@@ -88,12 +89,20 @@ export default function ErpLoginForm() {
           </div>
 
           <div>
-            <label
-              htmlFor="erp-login-password"
-              className="mb-1.5 block text-xs font-semibold text-slate-700"
-            >
-              Password
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label
+                htmlFor="erp-login-password"
+                className="block text-xs font-semibold text-slate-700"
+              >
+                Password
+              </label>
+              <Link
+                href={ERP_ROUTES.forgotPassword}
+                className="text-xs font-semibold text-[#2b7bba] hover:text-[#236599] hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative">
               <input
                 id="erp-login-password"

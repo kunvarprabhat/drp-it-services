@@ -40,9 +40,11 @@ from drp.modules.auth.presentation.schemas import (
     AuthMeResponse,
     ChangePasswordRequest,
     CreateUserRequest,
+    ForgotPasswordRequest,
     LoginRequest,
     LogoutRequest,
     RefreshRequest,
+    ResetPasswordRequest,
     SetupAccountRequest,
     TokenPairResponse,
     UpdateUserRequest,
@@ -308,6 +310,208 @@ async def setup_account(payload: SetupAccountRequest) -> ApiResponse[None]:
         await session.commit()
 
     return ApiResponse(message="Account activated successfully. You can now sign in.")
+
+
+@auth_router.post(
+    "/forgot-password",
+    response_model=ApiResponse[None],
+    dependencies=[Depends(rate_limit(max_requests=5, window_seconds=60))],
+)
+async def forgot_password(payload: ForgotPasswordRequest) -> ApiResponse[None]:
+    """Issue a single-use password reset link without disclosing account existence."""
+    import contextlib
+    import hashlib
+    import secrets
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import select
+
+    from drp.modules.auth.infrastructure.models.account_setup_token_model import (
+        AccountSetupTokenModel,
+    )
+    from drp.modules.auth.infrastructure.models.auth_model import UserModel
+    from drp.modules.emails.application.services.queue_worker import ensure_email_watermark
+    from drp.modules.emails.infrastructure.repositories.email_repository import (
+        SqlAlchemyEmailRepository,
+    )
+    from drp.modules.emails.presentation.routes import build_provider_adapter
+    from drp.shared.database.session import get_session_factory
+
+    generic_msg = (
+        "If an active account matches that email address, a password reset link has been sent."
+    )
+    session_factory = get_session_factory()
+    if session_factory is None:
+        return ApiResponse(message=generic_msg)
+
+    normalized_email = str(payload.email).strip().lower()
+    raw_token = secrets.token_urlsafe(32)
+    token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    now = datetime.now(UTC)
+
+    should_send = False
+    async with session_factory() as session:
+        user_res = await session.execute(
+            select(UserModel).where(UserModel.email == normalized_email)
+        )
+        user_row = user_res.scalar_one_or_none()
+        if user_row is not None and user_row.is_active:
+            session.add(
+                AccountSetupTokenModel(
+                    user_id=user_row.id,
+                    token_hash=token_hash,
+                    expires_at=now + timedelta(hours=1),
+                )
+            )
+            await session.commit()
+            should_send = True
+
+    if should_send and settings.is_production:
+        from drp.modules.emails.application.services.queue_worker import (
+            render_delivery_bodies,
+        )
+        from drp.modules.emails.infrastructure.models.email_model import (
+            EmailTemplateModel,
+        )
+
+        base_url = "https://www.drpits.com"
+        reset_url = f"{base_url}/erp/reset-password?token={raw_token}"
+        recipient_name = (
+            normalized_email.split("@", 1)[0].replace(".", " ").replace("_", " ").title()
+            or "Team Member"
+        )
+        template_ctx = {
+            "company_name": "DRP IT Services",
+            "recipient_name": recipient_name,
+            "recipient_email": normalized_email,
+            "reset_password_url": reset_url,
+            "login_url": f"{base_url}/erp/login",
+            "website_url": base_url,
+            "support_email": "contactdrpits@gmail.com",
+            "support_phone": "+91 88699 25907",
+            "current_date": now.strftime("%d %b %Y"),
+        }
+        fallback_subject = "Reset your DRP IT Services ERP password"
+        fallback_html = ensure_email_watermark(
+            '<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#f8fafc;'
+            'font-family:Arial,sans-serif;color:#1e293b;">'
+            '<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;'
+            'border-radius:10px;padding:28px;">'
+            '<h2 style="margin:0 0 12px 0;font-size:20px;color:#0f172a;">'
+            "Reset Your ERP Password</h2>"
+            '<p style="margin:0 0 16px 0;font-size:14px;line-height:1.6;">'
+            "We received a request to reset the password for your DRP IT Services ERP account. "
+            "Click the button below to choose a new password. This link expires in 1 hour.</p>"
+            f'<p style="margin:24px 0;"><a href="{reset_url}" '
+            'style="display:inline-block;background:#2b7bba;color:#ffffff;padding:12px 24px;'
+            'border-radius:6px;text-decoration:none;font-weight:600;font-size:14px;">'
+            "Reset Password</a></p>"
+            '<p style="margin:16px 0 0 0;font-size:12px;color:#64748b;">'
+            "If you did not request this, you can safely ignore this email.</p>"
+            "</div></body></html>"
+        )
+        fallback_text = (
+            "We received a request to reset your DRP IT Services ERP password.\n\n"
+            f"Reset link (expires in 1 hour): {reset_url}\n\n"
+            "If you did not request this, you can safely ignore this email."
+        )
+        with contextlib.suppress(Exception):
+            async with session_factory() as session:
+                tpl_res = await session.execute(
+                    select(EmailTemplateModel).where(
+                        EmailTemplateModel.slug == "password_reset",
+                        EmailTemplateModel.is_archived.is_(False),
+                    )
+                )
+                tpl = tpl_res.scalar_one_or_none()
+                if tpl is not None and (tpl.published_html or tpl.rendered_html):
+                    raw_subject = tpl.subject or fallback_subject
+                    raw_html = tpl.published_html or tpl.rendered_html
+                    raw_text = tpl.published_plain_text or tpl.plain_text or fallback_text
+                    _, rendered_subject = render_delivery_bodies(
+                        "", raw_subject, template_ctx
+                    )
+                    html_body, text_body = render_delivery_bodies(
+                        raw_html, raw_text, template_ctx
+                    )
+                    html_body = ensure_email_watermark(html_body)
+                    subject = rendered_subject
+                else:
+                    subject = fallback_subject
+                    html_body = fallback_html
+                    text_body = fallback_text
+
+                email_repo = SqlAlchemyEmailRepository(session)
+                providers = await email_repo.list_providers()
+                active = next((p for p in providers if p.is_default and p.is_active), None)
+                if active is not None and active.smtp_host and active.from_email:
+                    sender = build_provider_adapter(active)
+                    await sender.send(
+                        to_email=normalized_email,
+                        subject=subject,
+                        html_body=html_body,
+                        text_body=text_body,
+                    )
+
+    return ApiResponse(message=generic_msg)
+
+
+@auth_router.post(
+    "/reset-password",
+    response_model=ApiResponse[None],
+    dependencies=[Depends(rate_limit(max_requests=10, window_seconds=60))],
+)
+async def reset_password(payload: ResetPasswordRequest) -> ApiResponse[None]:
+    """Reset a user's password using a single-use hashed reset token."""
+    import hashlib
+    from datetime import UTC, datetime
+
+    from sqlalchemy import select
+
+    from drp.core.security import PasswordService
+    from drp.modules.auth.infrastructure.models.account_setup_token_model import (
+        AccountSetupTokenModel,
+    )
+    from drp.modules.auth.infrastructure.models.auth_model import UserModel
+    from drp.shared.database.session import get_session_factory
+
+    session_factory = get_session_factory()
+    if session_factory is None:
+        raise AppError(
+            "Database connection is not configured for password reset.",
+            details={"code": "DATABASE_UNAVAILABLE"},
+        )
+
+    token_hash = hashlib.sha256(payload.token.strip().encode("utf-8")).hexdigest()
+    now = datetime.now(UTC)
+    async with session_factory() as session:
+        result = await session.execute(
+            select(AccountSetupTokenModel)
+            .where(AccountSetupTokenModel.token_hash == token_hash)
+            .with_for_update()
+        )
+        token_row = result.scalar_one_or_none()
+        if (
+            token_row is None
+            or token_row.used_at is not None
+            or token_row.revoked_at is not None
+            or token_row.expires_at <= now
+        ):
+            raise DomainError("Invalid, expired, or already used password reset link.")
+
+        user_res = await session.execute(
+            select(UserModel).where(UserModel.id == token_row.user_id).with_for_update()
+        )
+        user_row = user_res.scalar_one_or_none()
+        if user_row is None:
+            raise DomainError("Invalid, expired, or already used password reset link.")
+
+        user_row.password_hash = PasswordService.hash_password(payload.new_password)
+        user_row.password_changed_at = now
+        token_row.used_at = now
+        await session.commit()
+
+    return ApiResponse(message="Password reset successfully. You can now sign in.")
 
 
 # --- Users Management ---
