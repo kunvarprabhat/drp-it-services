@@ -8,6 +8,8 @@
 
 from __future__ import annotations
 
+import html
+import re
 from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
@@ -24,6 +26,59 @@ from drp.modules.emails.domain.entities.email_entities import (
 )
 
 MAX_DELIVERY_ATTEMPTS = 3
+
+_VAR_PATTERN = re.compile(r"\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}")
+_SUBJECT_EMP_RE = re.compile(
+    r"(?:,\s*|:\s*)([^(]+?)\s*\(([A-Z0-9_-]{3,32})\)\s*$"
+)
+
+
+def build_delivery_context(item: Any) -> dict[str, str]:
+    """Build safe template substitution context for a queued EmailDelivery."""
+    subject = str(getattr(item, "subject_snapshot", "") or "")
+    email = str(getattr(item, "recipient_email", "") or "").strip()
+    emp_name = ""
+    emp_code = ""
+    match = _SUBJECT_EMP_RE.search(subject)
+    if match:
+        emp_name = match.group(1).strip()
+        emp_code = match.group(2).strip()
+    fallback_name = email.split("@", 1)[0].replace(".", " ").replace("_", " ").title()
+    recipient_name = emp_name or fallback_name or "Team Member"
+    base_site = "https://www.drpits.com" if settings.is_production else "http://localhost:3000"
+    return {
+        "company_name": "DRP IT Services",
+        "recipient_name": recipient_name,
+        "recipient_email": email,
+        "employee_name": emp_name or recipient_name,
+        "employee_code": emp_code or "—",
+        "login_url": f"{base_site}/erp/login",
+        "website_url": base_site,
+        "support_email": "contactdrpits@gmail.com",
+        "support_phone": "+91 88699 25907",
+        "current_date": datetime.now(UTC).strftime("%d %b %Y"),
+    }
+
+
+def render_delivery_bodies(
+    html_body: str, text_body: str, context: dict[str, str]
+) -> tuple[str, str]:
+    """Safely substitute ``{{var}}`` placeholders (HTML-escaped for HTML body)."""
+
+    def _replace_html(m: re.Match[str]) -> str:
+        key = m.group(1)
+        if key in context:
+            return html.escape(context[key], quote=True)
+        return m.group(0)
+
+    def _replace_text(m: re.Match[str]) -> str:
+        key = m.group(1)
+        return context.get(key, m.group(0))
+
+    return (
+        _VAR_PATTERN.sub(_replace_html, html_body),
+        _VAR_PATTERN.sub(_replace_text, text_body),
+    )
 
 
 def assert_production_sender_allowed(sender: EmailSenderBackend) -> None:
@@ -71,16 +126,18 @@ async def process_pending_deliveries(
                 if item.template_id is not None
                 else None
             )
-            html_body = (
+            raw_html = (
                 (tpl.published_html or tpl.rendered_html)
                 if tpl is not None
-                else f"<p>{item.subject_snapshot}</p>"
+                else f"<p>{html.escape(item.subject_snapshot)}</p>"
             )
-            text_body = (
+            raw_text = (
                 (tpl.published_plain_text or tpl.plain_text)
                 if tpl is not None
                 else item.subject_snapshot
             )
+            ctx = build_delivery_context(item)
+            html_body, text_body = render_delivery_bodies(raw_html, raw_text, ctx)
             res = await sender.send(
                 to_email=item.recipient_email,
                 subject=item.subject_snapshot,

@@ -144,3 +144,30 @@ def test_process_delivery_queue_requires_scheduler_secret(
         }
     finally:
         app.dependency_overrides = prev
+
+
+def test_queue_worker_substitutes_template_variables_safely():
+    from types import SimpleNamespace
+
+    from drp.modules.emails.application.services.queue_worker import (
+        build_delivery_context,
+        render_delivery_bodies,
+    )
+
+    item = SimpleNamespace(
+        subject_snapshot="Welcome to DRP IT Services, Radha Pal (DRP-EMP-0002)",
+        recipient_email="radhapal9450@gmail.com",
+    )
+    ctx = build_delivery_context(item)
+    assert ctx["employee_name"] == "Radha Pal"
+    assert ctx["employee_code"] == "DRP-EMP-0002"
+
+    html_out, text_out = render_delivery_bodies(
+        "<h1>Welcome aboard, {{employee_name}}</h1><p>Code: {{employee_code}}</p>",
+        "Welcome aboard, {{employee_name}} ({{employee_code}})",
+        ctx,
+    )
+    assert "{{employee_name}}" not in html_out
+    assert "Radha Pal" in html_out
+    assert "DRP-EMP-0002" in html_out
+    assert "Radha Pal (DRP-EMP-0002)" in text_out
