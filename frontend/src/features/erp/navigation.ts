@@ -66,41 +66,43 @@ export const ERP_NAV_ITEMS: readonly ErpNavItem[] = [
     href: ERP_ROUTES.emailDashboard,
     icon: 'email',
     requiredPermissions: ['emails:read'],
-  },
-  {
-    id: 'email-providers',
-    label: 'Email Providers',
-    href: ERP_ROUTES.emailProviders,
-    icon: 'email',
-    requiredPermissions: ['emails:read'],
-  },
-  {
-    id: 'email-templates',
-    label: 'Email Templates',
-    href: ERP_ROUTES.emailTemplates,
-    icon: 'email',
-    requiredPermissions: ['emails:read'],
-  },
-  {
-    id: 'email-recipients',
-    label: 'Email Recipients',
-    href: ERP_ROUTES.emailRecipients,
-    icon: 'email',
-    requiredPermissions: ['emails:read'],
-  },
-  {
-    id: 'email-compose',
-    label: 'Compose Email',
-    href: ERP_ROUTES.emailCompose,
-    icon: 'email',
-    requiredPermissions: ['emails:send'],
-  },
-  {
-    id: 'email-deliveries',
-    label: 'Delivery History',
-    href: ERP_ROUTES.emailDeliveries,
-    icon: 'email',
-    requiredPermissions: ['emails:read'],
+    children: [
+      {
+        id: 'email-providers',
+        label: 'Email Providers',
+        href: ERP_ROUTES.emailProviders,
+        icon: 'email',
+        requiredPermissions: ['emails:read'],
+      },
+      {
+        id: 'email-templates',
+        label: 'Email Templates',
+        href: ERP_ROUTES.emailTemplates,
+        icon: 'email',
+        requiredPermissions: ['emails:read'],
+      },
+      {
+        id: 'email-recipients',
+        label: 'Email Recipients',
+        href: ERP_ROUTES.emailRecipients,
+        icon: 'email',
+        requiredPermissions: ['emails:read'],
+      },
+      {
+        id: 'email-compose',
+        label: 'Compose Email',
+        href: ERP_ROUTES.emailCompose,
+        icon: 'email',
+        requiredPermissions: ['emails:send'],
+      },
+      {
+        id: 'email-deliveries',
+        label: 'Delivery History',
+        href: ERP_ROUTES.emailDeliveries,
+        icon: 'email',
+        requiredPermissions: ['emails:read'],
+      },
+    ],
   },
   { id: 'settings', label: 'Settings', href: ERP_ROUTES.settings, icon: 'settings' },
 ];
@@ -110,7 +112,7 @@ export function filterNavItemsForUser(
   user: Pick<AuthMe, 'is_company_admin' | 'permissions'> | null
 ): ErpNavItem[] {
   if (!user) return [];
-  return items.filter((item) => {
+  const isAllowed = (item: ErpNavItem) => {
     if (!item.requiredPermissions || item.requiredPermissions.length === 0) {
       return true;
     }
@@ -118,6 +120,13 @@ export function filterNavItemsForUser(
       return true;
     }
     return item.requiredPermissions.some((perm) => user.permissions.includes(perm));
+  };
+  return items.filter(isAllowed).map((item) => {
+    if (!item.children || item.children.length === 0) return item;
+    return {
+      ...item,
+      children: item.children.filter(isAllowed),
+    };
   });
 }
 

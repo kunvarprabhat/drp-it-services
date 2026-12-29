@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
+import ErpActionButton from '../../components/ErpActionButton';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
 import ErpEmptyState from '../../components/ErpEmptyState';
@@ -427,24 +428,20 @@ export default function ErpUsersPage() {
       header: 'Actions',
       className: 'text-right',
       render: (u) => (
-        <div className="flex items-center justify-end gap-2">
-          <button
-            type="button"
+        <div className="flex items-center justify-end gap-1.5">
+          <ErpActionButton
+            icon="roles"
+            label="Manage User, Roles & Branches"
+            variant="primary"
             onClick={() => void openUserDetails(u)}
-            className="text-xs font-medium text-[#2b7bba] hover:underline"
-          >
-            Manage
-          </button>
+          />
           {canManageUsers && u.id !== currentUser?.user_id && (
-            <button
-              type="button"
+            <ErpActionButton
+              icon={u.is_active ? 'deactivate' : 'reactivate'}
+              label={u.is_active ? 'Deactivate User' : 'Activate User'}
+              variant={u.is_active ? 'danger' : 'success'}
               onClick={() => setStatusTarget(u)}
-              className={`text-xs font-medium hover:underline ${
-                u.is_active ? 'text-rose-600' : 'text-emerald-700'
-              }`}
-            >
-              {u.is_active ? 'Deactivate' : 'Activate'}
-            </button>
+            />
           )}
         </div>
       ),

@@ -12,6 +12,7 @@ export interface ErpNavItem {
     | 'email'
     | 'settings';
   requiredPermissions?: readonly string[];
+  children?: readonly ErpNavItem[];
 }
 
 export interface ErpBreadcrumbItem {

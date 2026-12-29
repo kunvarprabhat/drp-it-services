@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
+import ErpActionButton from '../../components/ErpActionButton';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
 import ErpEmptyState from '../../components/ErpEmptyState';
@@ -298,9 +299,11 @@ export default function ErpRolesPage() {
       header: 'Actions',
       className: 'text-right',
       render: (r) => (
-        <div className="flex items-center justify-end gap-3">
-          <button
-            type="button"
+        <div className="flex items-center justify-end gap-1.5">
+          <ErpActionButton
+            icon="permissions"
+            label="Configure Permissions"
+            variant="primary"
             onClick={() => {
               setSelectedRole(r);
               setEditingRole(null);
@@ -320,14 +323,12 @@ export default function ErpRolesPage() {
                   );
                 });
             }}
-            className="text-xs font-medium text-[#2b7bba] hover:underline"
-          >
-            Configure Permissions
-          </button>
+          />
           {!r.is_system && (
             <>
-              <button
-                type="button"
+              <ErpActionButton
+                icon="edit"
+                label="Edit Role"
                 onClick={() => {
                   setSelectedRole(null);
                   setEditingRole(r);
@@ -335,18 +336,14 @@ export default function ErpRolesPage() {
                   setEditDescription(r.description ?? '');
                   setEditError(null);
                 }}
-                className="text-xs font-medium text-slate-600 hover:text-slate-900 hover:underline"
-              >
-                Edit
-              </button>
+              />
               {r.is_active && (
-                <button
-                  type="button"
+                <ErpActionButton
+                  icon="deactivate"
+                  label="Deactivate Role"
+                  variant="danger"
                   onClick={() => setDeactivateTarget(r)}
-                  className="text-xs font-medium text-rose-600 hover:underline"
-                >
-                  Deactivate
-                </button>
+                />
               )}
             </>
           )}

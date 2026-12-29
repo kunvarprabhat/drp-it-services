@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CloseIcon } from '@/components/Icons';
@@ -72,6 +72,7 @@ export default function ErpSidebar({
   const pathname = usePathname();
   const { user } = useAuth();
   const visibleNavItems = filterNavItemsForUser(ERP_NAV_ITEMS, user);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -82,44 +83,113 @@ export default function ErpSidebar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen, onCloseMobile]);
 
+  const isExactActive = (href: string) => pathname === href;
   const isActive = (href: string) =>
     href === ERP_ROUTES.dashboard ? pathname === ERP_ROUTES.dashboard : pathname.startsWith(href);
+
+  const toggleGroup = (id: string, currentlyOpen: boolean) => {
+    setExpandedGroups((prev) => ({ ...prev, [id]: !currentlyOpen }));
+  };
 
   const renderNavLinks = (isMobile: boolean) => (
     <nav aria-label="ERP Navigation" className="flex-1 space-y-1 px-2.5 py-4">
       {visibleNavItems.map((item) => {
-        const active = isActive(item.href);
+        const hasChildren = Boolean(item.children && item.children.length > 0);
+        const childActive = hasChildren && item.children!.some((c) => isActive(c.href));
+        const active = hasChildren ? isExactActive(item.href) : isActive(item.href);
+        const groupOpen =
+          hasChildren && (expandedGroups[item.id] ?? (active || childActive));
         const showText = isMobile || !collapsed;
-        return (
-          <Link
-            key={item.id}
-            href={item.href}
-            onClick={isMobile ? onCloseMobile : undefined}
-            title={!showText ? item.label : undefined}
-            className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-              active
-                ? 'bg-[#263238] text-white'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            } ${!showText ? 'justify-center px-2' : ''}`}
-          >
-            {active && (
-              <span
-                aria-hidden="true"
-                className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-[#e8533d]"
-              />
-            )}
-            <NavIcon icon={item.icon} />
-            {showText && <span className="truncate">{item.label}</span>}
 
-            {!showText && (
-              <span
-                role="tooltip"
-                className="pointer-events-none absolute left-full z-50 ml-2.5 hidden whitespace-nowrap rounded-md border border-slate-200 bg-slate-900 px-2.5 py-1 text-xs font-medium text-white shadow-md group-hover:block"
+        return (
+          <div key={item.id} className="space-y-1">
+            <div className="flex items-center">
+              <Link
+                href={item.href}
+                onClick={() => {
+                  if (hasChildren) {
+                    setExpandedGroups((prev) => ({ ...prev, [item.id]: true }));
+                  }
+                  if (isMobile) onCloseMobile();
+                }}
+                title={!showText ? item.label : undefined}
+                className={`group relative flex flex-1 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-[#263238] text-white'
+                    : childActive
+                      ? 'bg-slate-100 text-slate-900'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                } ${!showText ? 'justify-center px-2' : ''}`}
               >
-                {item.label}
-              </span>
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-[#e8533d]"
+                  />
+                )}
+                <NavIcon icon={item.icon} />
+                {showText && <span className="truncate">{item.label}</span>}
+
+                {!showText && (
+                  <span
+                    role="tooltip"
+                    className="pointer-events-none absolute left-full z-50 ml-2.5 hidden whitespace-nowrap rounded-md border border-slate-200 bg-slate-900 px-2.5 py-1 text-xs font-medium text-white shadow-md group-hover:block"
+                  >
+                    {item.label}
+                  </span>
+                )}
+              </Link>
+              {hasChildren && showText && (
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(item.id, groupOpen)}
+                  aria-label={groupOpen ? `Collapse ${item.label}` : `Expand ${item.label}`}
+                  aria-expanded={groupOpen}
+                  className="ml-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                >
+                  <svg
+                    className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                      groupOpen ? 'rotate-180' : ''
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+              )}
+            </div>
+
+            {hasChildren && showText && groupOpen && (
+              <div className="ml-4 space-y-0.5 border-l border-slate-200 pl-3">
+                {item.children!.map((child) => {
+                  const subActive = isActive(child.href);
+                  return (
+                    <Link
+                      key={child.id}
+                      href={child.href}
+                      onClick={isMobile ? onCloseMobile : undefined}
+                      className={`relative flex items-center rounded-md px-2.5 py-2 text-xs font-medium transition-colors ${
+                        subActive
+                          ? 'bg-[#263238] text-white'
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      }`}
+                    >
+                      {subActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-[#e8533d]"
+                        />
+                      )}
+                      <span className="truncate">{child.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
             )}
-          </Link>
+          </div>
         );
       })}
     </nav>

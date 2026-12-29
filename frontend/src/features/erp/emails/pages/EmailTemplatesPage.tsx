@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ErpActionButton from '@/features/erp/components/ErpActionButton';
 import ErpExportButtons from '@/features/erp/components/ErpExportButtons';
 import {
   emailApi,
@@ -1045,41 +1046,45 @@ export default function EmailTemplatesPage() {
                     <td className="px-3 py-2.5 text-xs text-slate-500">
                       {new Date(tpl.updated_at).toLocaleDateString()}
                     </td>
-                    <td className="space-x-2 px-3 py-2.5 text-right text-xs">
-                      <button type="button" onClick={() => openEditor(tpl)} className="text-blue-600">
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void openVersions(tpl)}
-                        className="text-slate-600"
-                      >
-                        History
-                      </button>
-                      {canManage && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await emailApi.duplicateTemplate(tpl.id);
-                              await loadList();
-                            }}
-                            className="text-slate-600"
-                          >
-                            Duplicate
-                          </button>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await emailApi.archiveTemplate(tpl.id);
-                              await loadList();
-                            }}
-                            className="text-red-600"
-                          >
-                            Archive
-                          </button>
-                        </>
-                      )}
+                    <td className="px-3 py-2.5 text-right text-xs">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <ErpActionButton
+                          icon="edit"
+                          label="Edit Template"
+                          variant="primary"
+                          onClick={() => openEditor(tpl)}
+                        />
+                        <ErpActionButton
+                          icon="history"
+                          label="Version History"
+                          onClick={() => void openVersions(tpl)}
+                        />
+                        {canManage && (
+                          <>
+                            <ErpActionButton
+                              icon="duplicate"
+                              label="Duplicate Template"
+                              onClick={() => {
+                                void (async () => {
+                                  await emailApi.duplicateTemplate(tpl.id);
+                                  await loadList();
+                                })();
+                              }}
+                            />
+                            <ErpActionButton
+                              icon="archive"
+                              label="Archive Template"
+                              variant="danger"
+                              onClick={() => {
+                                void (async () => {
+                                  await emailApi.archiveTemplate(tpl.id);
+                                  await loadList();
+                                })();
+                              }}
+                            />
+                          </>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
+import ErpActionButton from '../../components/ErpActionButton';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
 import ErpEmptyState from '../../components/ErpEmptyState';
@@ -287,31 +288,28 @@ export default function DepartmentsSection() {
       className: 'text-right',
       render: (d) =>
         canManage ? (
-          <div className="flex items-center justify-end gap-2">
-            <button
-              type="button"
+          <div className="flex items-center justify-end gap-1.5">
+            <ErpActionButton
+              icon="edit"
+              label="Edit Department"
+              variant="primary"
               onClick={() => openEdit(d)}
-              className="text-xs font-medium text-[#2b7bba] hover:underline"
-            >
-              Edit
-            </button>
+            />
             {d.is_active && (
-              <button
-                type="button"
+              <ErpActionButton
+                icon="deactivate"
+                label="Deactivate Department"
+                variant="danger"
                 onClick={() => setConfirmDeactivate(d)}
-                className="text-xs font-medium text-rose-600 hover:underline"
-              >
-                Deactivate
-              </button>
+              />
             )}
             {!d.is_active && (
-              <button
-                type="button"
+              <ErpActionButton
+                icon="reactivate"
+                label="Reactivate Department"
+                variant="success"
                 onClick={() => void handleReactivate(d)}
-                className="text-xs font-medium text-emerald-700 hover:underline"
-              >
-                Reactivate
-              </button>
+              />
             )}
           </div>
         ) : (

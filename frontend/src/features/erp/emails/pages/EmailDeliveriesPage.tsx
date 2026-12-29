@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ErpActionButton from '@/features/erp/components/ErpActionButton';
 import ErpExportButtons from '@/features/erp/components/ErpExportButtons';
 import { emailApi, type EmailDelivery } from '@/features/erp/emails/api/emailApi';
 import { useAuth } from '@/features/erp/auth/AuthContext';
@@ -97,21 +98,24 @@ export default function EmailDeliveriesPage() {
                     <td className="px-3 py-2.5 text-xs">{d.attempt_count}</td>
                     <td className="px-3 py-2.5 text-right text-xs">
                       {canSend && d.status === 'failed' && d.attempt_count < 3 && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            try {
-                              await emailApi.retryDelivery(d.id);
-                              setMessage(`Retried ${d.recipient_email}.`);
-                              await reload();
-                            } catch (err) {
-                              setError(err instanceof Error ? err.message : 'Retry failed.');
-                            }
-                          }}
-                          className="text-blue-600"
-                        >
-                          Retry
-                        </button>
+                        <div className="flex items-center justify-end">
+                          <ErpActionButton
+                            icon="retry"
+                            label="Retry Delivery"
+                            variant="primary"
+                            onClick={() => {
+                              void (async () => {
+                                try {
+                                  await emailApi.retryDelivery(d.id);
+                                  setMessage(`Retried ${d.recipient_email}.`);
+                                  await reload();
+                                } catch (err) {
+                                  setError(err instanceof Error ? err.message : 'Retry failed.');
+                                }
+                              })();
+                            }}
+                          />
+                        </div>
                       )}
                     </td>
                   </tr>

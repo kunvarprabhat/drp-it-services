@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
+import ErpActionButton from '../../components/ErpActionButton';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
 import ErpEmptyState from '../../components/ErpEmptyState';
@@ -267,40 +268,35 @@ export default function BranchesSection() {
       header: 'Actions',
       className: 'text-right',
       render: (b) => (
-        <div className="flex items-center justify-end gap-2">
-          <button
-            type="button"
+        <div className="flex items-center justify-end gap-1.5">
+          <ErpActionButton
+            icon="view"
+            label="View Branch"
             onClick={() => setSelectedBranch(b)}
-            className="text-xs font-medium text-slate-600 hover:text-slate-900"
-          >
-            View
-          </button>
+          />
           {canUpdate && (
-            <button
-              type="button"
+            <ErpActionButton
+              icon="edit"
+              label="Edit Branch"
+              variant="primary"
               onClick={() => openEdit(b)}
-              className="text-xs font-medium text-[#2b7bba] hover:underline"
-            >
-              Edit
-            </button>
+            />
           )}
           {canUpdate && b.is_active && (
-            <button
-              type="button"
+            <ErpActionButton
+              icon="deactivate"
+              label="Deactivate Branch"
+              variant="danger"
               onClick={() => setConfirmDeactivate(b)}
-              className="text-xs font-medium text-rose-600 hover:underline"
-            >
-              Deactivate
-            </button>
+            />
           )}
           {canUpdate && !b.is_active && (
-            <button
-              type="button"
+            <ErpActionButton
+              icon="reactivate"
+              label="Reactivate Branch"
+              variant="success"
               onClick={() => void handleReactivate(b)}
-              className="text-xs font-medium text-emerald-700 hover:underline"
-            >
-              Reactivate
-            </button>
+            />
           )}
         </div>
       ),

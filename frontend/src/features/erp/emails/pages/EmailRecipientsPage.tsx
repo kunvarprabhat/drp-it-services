@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ErpActionButton from '@/features/erp/components/ErpActionButton';
 import ErpExportButtons from '@/features/erp/components/ErpExportButtons';
 import {
   emailApi,
@@ -324,43 +325,46 @@ export default function EmailRecipientsPage() {
                     <td className="px-3 py-2.5">{c.email}</td>
                     <td className="px-3 py-2.5">{c.company_name ?? '—'}</td>
                     <td className="px-3 py-2.5 capitalize">{c.status}</td>
-                    <td className="space-x-2 px-3 py-2.5 text-right text-xs">
+                    <td className="px-3 py-2.5 text-right text-xs">
                       {canManage && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await emailApi.updateConsent(c.id, 'subscribed');
-                              setMessage(`Subscribed ${c.email}.`);
+                        <div className="flex items-center justify-end gap-1.5">
+                          <ErpActionButton
+                            icon="subscribe"
+                            label="Subscribe Contact"
+                            variant="success"
+                            onClick={() => {
+                              void (async () => {
+                                await emailApi.updateConsent(c.id, 'subscribed');
+                                setMessage(`Subscribed ${c.email}.`);
+                              })();
                             }}
-                            className="text-emerald-600"
-                          >
-                            Subscribe
-                          </button>
+                          />
                           {c.status === 'active' ? (
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                await emailApi.archiveRecipient(c.id);
-                                await loadData();
+                            <ErpActionButton
+                              icon="archive"
+                              label="Archive Contact"
+                              variant="danger"
+                              onClick={() => {
+                                void (async () => {
+                                  await emailApi.archiveRecipient(c.id);
+                                  await loadData();
+                                })();
                               }}
-                              className="text-red-600"
-                            >
-                              Archive
-                            </button>
+                            />
                           ) : (
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                await emailApi.restoreRecipient(c.id);
-                                await loadData();
+                            <ErpActionButton
+                              icon="reactivate"
+                              label="Restore Contact"
+                              variant="primary"
+                              onClick={() => {
+                                void (async () => {
+                                  await emailApi.restoreRecipient(c.id);
+                                  await loadData();
+                                })();
                               }}
-                              className="text-blue-600"
-                            >
-                              Restore
-                            </button>
+                            />
                           )}
-                        </>
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -692,16 +696,19 @@ export default function EmailRecipientsPage() {
                     <td className="px-3 py-2.5">{s.source}</td>
                     <td className="px-3 py-2.5 text-right text-xs">
                       {canManage && (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            await emailApi.deleteSuppression(s.id);
-                            await loadData();
-                          }}
-                          className="text-red-600"
-                        >
-                          Remove
-                        </button>
+                        <div className="flex items-center justify-end">
+                          <ErpActionButton
+                            icon="delete"
+                            label="Remove Suppression"
+                            variant="danger"
+                            onClick={() => {
+                              void (async () => {
+                                await emailApi.deleteSuppression(s.id);
+                                await loadData();
+                              })();
+                            }}
+                          />
+                        </div>
                       )}
                     </td>
                   </tr>

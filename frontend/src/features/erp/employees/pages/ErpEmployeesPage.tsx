@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '../../auth/AuthContext';
+import ErpActionButton from '../../components/ErpActionButton';
 import ErpConfirmDialog from '../../components/ErpConfirmDialog';
 import ErpDataTable, { type ErpColumn } from '../../components/ErpDataTable';
 import ErpEmptyState from '../../components/ErpEmptyState';
@@ -375,35 +376,31 @@ export default function ErpEmployeesPage() {
       header: 'Actions',
       className: 'text-right',
       render: (e) => (
-        <div className="flex items-center justify-end gap-2">
-          <button
-            type="button"
+        <div className="flex items-center justify-end gap-1.5">
+          <ErpActionButton
+            icon="view"
+            label="View Employee"
             onClick={() => void handleViewEmployee(e)}
-            className="text-xs font-medium text-slate-600 hover:text-slate-900"
-          >
-            View
-          </button>
+          />
           {canUpdate && (
-            <button
-              type="button"
+            <ErpActionButton
+              icon="edit"
+              label="Edit Employee"
+              variant="primary"
               onClick={() => {
                 setSelectedEmployee(null);
                 setShowCreate(false);
                 setEditingEmployee(e);
               }}
-              className="text-xs font-medium text-[#2b7bba] hover:underline"
-            >
-              Edit
-            </button>
+            />
           )}
           {canManage && e.is_active && e.employment_status !== 'terminated' && (
-            <button
-              type="button"
+            <ErpActionButton
+              icon="deactivate"
+              label="Deactivate Employee"
+              variant="danger"
               onClick={() => setConfirmDeactivate(e)}
-              className="text-xs font-medium text-rose-600 hover:underline"
-            >
-              Deactivate
-            </button>
+            />
           )}
         </div>
       ),

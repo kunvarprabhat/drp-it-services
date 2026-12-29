@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ErpActionButton from '@/features/erp/components/ErpActionButton';
 import ErpExportButtons from '@/features/erp/components/ErpExportButtons';
 import {
   emailApi,
@@ -234,61 +235,61 @@ export default function EmailProvidersPage() {
                     <td className="px-3 py-2.5 text-xs">{p.from_email}</td>
                     <td className="px-3 py-2.5 text-xs">{p.has_credentials ? 'Encrypted' : 'Not set'}</td>
                     <td className="px-3 py-2.5 text-xs">{p.is_active ? 'Active' : 'Inactive'}</td>
-                    <td className="space-x-2 px-3 py-2.5 text-right text-xs">
+                    <td className="px-3 py-2.5 text-right text-xs">
                       {canManage && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              const res = await emailApi.testProviderConnection(p.id);
-                              setMessage(res.message);
+                        <div className="flex items-center justify-end gap-1.5">
+                          <ErpActionButton
+                            icon="test"
+                            label="Test Connection"
+                            variant="primary"
+                            onClick={() => {
+                              void (async () => {
+                                const res = await emailApi.testProviderConnection(p.id);
+                                setMessage(res.message);
+                              })();
                             }}
-                            className="text-blue-600"
-                          >
-                            Test
-                          </button>
-                          <button
-                            type="button"
+                          />
+                          <ErpActionButton
+                            icon="edit"
+                            label="Edit Provider"
                             onClick={() => setEditProvider({ ...p })}
-                            className="text-slate-700"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
+                          />
+                          <ErpActionButton
+                            icon="secret"
+                            label="Update Password / Secret"
+                            variant="warning"
                             onClick={() => {
                               setCredentialTarget(p.id);
                               setNewPassword('');
                             }}
-                            className="text-slate-700"
-                          >
-                            Secret
-                          </button>
+                          />
                           {!p.is_default && (
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                await emailApi.activateProvider(p.id);
-                                await reload();
+                            <ErpActionButton
+                              icon="default"
+                              label="Set as Default Provider"
+                              variant="success"
+                              onClick={() => {
+                                void (async () => {
+                                  await emailApi.activateProvider(p.id);
+                                  await reload();
+                                })();
                               }}
-                              className="text-emerald-600"
-                            >
-                              Set Default
-                            </button>
+                            />
                           )}
                           {!p.is_default && (
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                await emailApi.deleteProvider(p.id);
-                                await reload();
+                            <ErpActionButton
+                              icon="delete"
+                              label="Delete Provider"
+                              variant="danger"
+                              onClick={() => {
+                                void (async () => {
+                                  await emailApi.deleteProvider(p.id);
+                                  await reload();
+                                })();
                               }}
-                              className="text-red-600"
-                            >
-                              Delete
-                            </button>
+                            />
                           )}
-                        </>
+                        </div>
                       )}
                     </td>
                   </tr>
