@@ -205,9 +205,9 @@ def test_postgres_e2_schema_indexes_and_head():
                 assert "UNIQUE INDEX" in idx_def.upper()
                 assert "is_primary" in idx_def.lower()
 
-                # Verify Alembic revision reached a7b8c9d0e1f2
+                # Verify Alembic revision reached at least a7b8c9d0e1f2 (current head b8c9d0e1f2a3)
                 rev = await conn.scalar(text("SELECT version_num FROM alembic_version LIMIT 1"))
-                assert rev == "a7b8c9d0e1f2"
+                assert rev in {"a7b8c9d0e1f2", "b8c9d0e1f2a3"}
         finally:
             await engine.dispose()
 

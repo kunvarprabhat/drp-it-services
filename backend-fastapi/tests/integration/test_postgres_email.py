@@ -80,7 +80,8 @@ def test_postgres_email_schema_tables_and_head():
                         )
                     ).fetchall()
                 }
-                assert len(tables) == 19
+                assert len(tables) == 20
+                assert "email_event_mappings" in tables
                 rev = await conn.scalar(text("SELECT version_num FROM alembic_version LIMIT 1"))
                 assert rev == "b8c9d0e1f2a3"
         finally:

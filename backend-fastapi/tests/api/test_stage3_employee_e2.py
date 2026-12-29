@@ -15,6 +15,7 @@ import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
+from drp.core.config import settings
 from drp.core.security import PasswordService
 from drp.core.sensitive_data import decrypt_sensitive_value
 from drp.main import app
@@ -393,6 +394,7 @@ def test_identity_encryption_masking_rbac_and_fail_closed(
 
     # Fail closed (503) when FIELD_ENCRYPTION_KEY is missing
     monkeypatch.delenv("FIELD_ENCRYPTION_KEY", raising=False)
+    monkeypatch.setattr(settings, "field_encryption_key", "")
     fail = client.put(
         f"/api/v1/employees/{ho_emp['id']}/identity",
         json={"aadhaar_number": "999988887777"},

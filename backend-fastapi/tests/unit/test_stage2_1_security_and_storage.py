@@ -6,6 +6,7 @@ from uuid import uuid4
 import pytest
 from cryptography.fernet import Fernet
 
+from drp.core.config import settings
 from drp.core.exceptions import AppError, DomainError
 from drp.core.sensitive_data import (
     decrypt_sensitive_value,
@@ -43,6 +44,7 @@ def test_masking_and_ifsc_validation():
 def test_fernet_encryption_roundtrip_nonce_invalid_key_and_tamper(monkeypatch):
     # Missing key fails closed
     monkeypatch.delenv("FIELD_ENCRYPTION_KEY", raising=False)
+    monkeypatch.setattr(settings, "field_encryption_key", "")
     with pytest.raises(AppError, match="FIELD_ENCRYPTION_KEY missing"):
         encrypt_sensitive_value("123456789012")
 
