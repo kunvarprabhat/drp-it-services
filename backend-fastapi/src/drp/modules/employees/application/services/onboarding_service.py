@@ -206,11 +206,17 @@ async def provision_employee_onboarding(
     if not send_notifications:
         return summary
 
-    # 3. Queue idempotent greeting & notification emails
+    # 3. Queue idempotent greeting & role-specific notification emails
     queued_count = 0
     recipient_roles: list[str] = []
     full_name = f"{employee.first_name} {employee.last_name}".strip()
     emp_tpl_id, emp_tpl_ver = await _find_template_id(session, "employee_onboarding")
+    mgr_tpl_id, mgr_tpl_ver = await _find_template_id(session, "employee_onboarding_manager")
+    if mgr_tpl_id is None:
+        mgr_tpl_id, mgr_tpl_ver = emp_tpl_id, emp_tpl_ver
+    adm_tpl_id, adm_tpl_ver = await _find_template_id(session, "employee_onboarding_admin")
+    if adm_tpl_id is None:
+        adm_tpl_id, adm_tpl_ver = emp_tpl_id, emp_tpl_ver
 
     # (a) New employee welcome + setup notification
     if await _queue_delivery_if_absent(
@@ -244,8 +250,8 @@ async def provision_employee_onboarding(
                     subject_snapshot=(
                         f"New Team Member Joined: {full_name} ({employee.employee_code})"
                     ),
-                    template_id=emp_tpl_id,
-                    template_version_number=emp_tpl_ver,
+                    template_id=mgr_tpl_id,
+                    template_version_number=mgr_tpl_ver,
                     recipient_source_type="manager",
                     recipient_source_id=manager.id,
                 )
@@ -271,8 +277,8 @@ async def provision_employee_onboarding(
             idempotency_key=f"employee-onboard:{employee.id}:ceo:{clean_admin}",
             recipient_email=clean_admin,
             subject_snapshot=f"New Employee Onboarded: {full_name} ({employee.employee_code})",
-            template_id=emp_tpl_id,
-            template_version_number=emp_tpl_ver,
+            template_id=adm_tpl_id,
+            template_version_number=adm_tpl_ver,
             recipient_source_type="company_admin",
             recipient_source_id=admin_id,
         ):

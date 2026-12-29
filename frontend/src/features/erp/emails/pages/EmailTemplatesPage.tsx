@@ -69,7 +69,7 @@ export default function EmailTemplatesPage() {
   const [newSocialKey, setNewSocialKey] = useState('');
   const [newSocialUrl, setNewSocialUrl] = useState('');
   const [newCatName, setNewCatName] = useState('');
-  const [testEmail, setTestEmail] = useState('');
+  const [testEmail, setTestEmail] = useState(user?.email ?? '');
   const [varSearch, setVarSearch] = useState('');
   const blockSeq = useRef(0);
 

@@ -25,7 +25,7 @@ def test_gmail_provider_and_16_templates_seed_is_idempotent():
         res1 = await seed_email_defaults(repo, uow)
         assert res1["providers_created"] == 1
         assert res1["templates_created"] == len(DEFAULT_SYSTEM_TEMPLATES)
-        assert res1["templates_created"] == 30
+        assert res1["templates_created"] == 32
         assert res1["templates_preserved"] == 0
 
         providers = await repo.list_providers()
@@ -57,7 +57,7 @@ def test_gmail_provider_and_16_templates_seed_is_idempotent():
         res2 = await seed_email_defaults(repo, uow)
         assert res2["providers_created"] == 0
         assert res2["templates_created"] == 0
-        assert res2["templates_preserved"] == 30
+        assert res2["templates_preserved"] == 32
 
         gmail_after = (await repo.list_providers())[0]
         assert gmail_after.password_encrypted == "fernet-ciphertext-stub"

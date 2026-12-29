@@ -519,7 +519,7 @@ def test_event_mapping_persistence_validation_reset_and_rbac(email_env):
     # Seed defaults via API (idempotent)
     seeded = client.post("/api/v1/email/seed-defaults", headers=admin)
     assert seeded.status_code == 200
-    assert seeded.json()["data"]["templates_created"] == 30
+    assert seeded.json()["data"]["templates_created"] == 32
 
     # Staff cannot modify event mappings
     draft_tpl = client.post(

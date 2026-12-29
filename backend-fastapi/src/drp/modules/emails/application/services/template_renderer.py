@@ -308,9 +308,11 @@ def render_email(
             body_rows.append(
                 f'<tr><td style="padding:{pad}px 24px;">'
                 f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
-                f'<td width="50%" valign="top" style="padding-right:8px;font-family:{font};'
+                f'<td class="drp-col-stack" width="50%" valign="top" '
+                f'style="padding-right:8px;font-family:{font};'
                 f'font-size:{size}px;color:{color};">{left}</td>'
-                f'<td width="50%" valign="top" style="padding-left:8px;font-family:{font};'
+                f'<td class="drp-col-stack" width="50%" valign="top" '
+                f'style="padding-left:8px;font-family:{font};'
                 f'font-size:{size}px;color:{color};">{right}</td>'
                 f"</tr></table></td></tr>"
             )
@@ -320,19 +322,35 @@ def render_email(
             )
         elif btype == "social_links":
             links = blk.get("links") or b["social_links"]
+            icon_styles: dict[str, tuple[str, str]] = {
+                "linkedin": ("#0a66c2", "in"),
+                "instagram": ("#e1306c", "ig"),
+                "facebook": ("#1877f2", "f"),
+                "youtube": ("#ff0000", "&#9654;"),
+                "twitter": ("#111827", "&#120143;"),
+                "x": ("#111827", "&#120143;"),
+                "github": ("#24292f", "gh"),
+            }
             rendered_links: list[str] = []
             if isinstance(links, dict):
                 for name, raw_href in links.items():
                     safe_href = validate_safe_url(str(raw_href))
+                    key = str(name).strip().lower()
+                    bg_badge, glyph = icon_styles.get(key, (primary, key[:2].upper()))
+                    label = html.escape(str(name).title())
                     rendered_links.append(
                         f'<a href="{html.escape(safe_href, quote=True)}" '
-                        f'style="color:{primary};text-decoration:none;margin:0 8px;">'
-                        f"{html.escape(str(name).title())}</a>"
+                        f'title="{label}" aria-label="{label}" '
+                        f'style="display:inline-block;width:30px;height:30px;line-height:30px;'
+                        f'border-radius:50%;background-color:{bg_badge};color:#ffffff;'
+                        f'text-align:center;text-decoration:none;font-family:{font};'
+                        f'font-size:12px;font-weight:700;margin:0 5px;">{glyph}</a>'
                     )
-            body_rows.append(
-                f'<tr><td style="padding:{pad}px 24px;text-align:center;font-family:{font};'
-                f'font-size:13px;">{" ".join(rendered_links)}</td></tr>'
-            )
+            if rendered_links:
+                body_rows.append(
+                    f'<tr><td style="padding:{pad}px 24px;text-align:center;">'
+                    f'{"".join(rendered_links)}</td></tr>'
+                )
         elif btype == "header":
             title = str(blk.get("content", b["company_name"]))
             body_rows.append(
@@ -343,10 +361,20 @@ def render_email(
             plain_lines.append(_substitute_plain(title, ctx))
         elif btype == "footer":
             ftext = str(blk.get("content", b["footer_text"]))
+            site_base = str(b["website_url"]).rstrip("/")
+            legal_html = (
+                f'<div style="margin-top:8px;font-size:11px;">'
+                f'<a href="{html.escape(site_base, quote=True)}/privacy-policy" '
+                f'style="color:#6b7280;text-decoration:underline;margin:0 6px;">'
+                f"Privacy Policy</a>&bull;"
+                f'<a href="{html.escape(site_base, quote=True)}/terms-and-conditions" '
+                f'style="color:#6b7280;text-decoration:underline;margin:0 6px;">'
+                f"Terms &amp; Conditions</a></div>"
+            )
             body_rows.append(
-                f'<tr><td style="padding:16px 24px;background-color:#f9fafb;color:#6b7280;'
-                f'font-family:{font};font-size:12px;text-align:center;line-height:1.5;">'
-                f"{_substitute_escaped(ftext, ctx)}</td></tr>"
+                f'<tr><td class="drp-footer" style="padding:16px 24px;background-color:#f9fafb;'
+                f'color:#6b7280;font-family:{font};font-size:12px;text-align:center;'
+                f'line-height:1.6;">{_substitute_escaped(ftext, ctx)}{legal_html}</td></tr>'
             )
             plain_lines.append(_substitute_plain(ftext, ctx))
 
@@ -356,12 +384,30 @@ def render_email(
         if preheader
         else ""
     )
+    responsive_css = (
+        "<style>"
+        "@media only screen and (max-width:600px){"
+        ".drp-email-container{width:100%!important;border-radius:0!important;}"
+        ".drp-col-stack{display:block!important;width:100%!important;"
+        "padding-left:0!important;padding-right:0!important;padding-bottom:12px!important;}"
+        "}"
+        "@media (prefers-color-scheme:dark){"
+        "body{background-color:#0f172a!important;}"
+        ".drp-email-container{background-color:#1e293b!important;border-color:#334155!important;}"
+        ".drp-footer{background-color:#0f172a!important;color:#cbd5e1!important;}"
+        "}"
+        "</style>"
+    )
     full_html = (
-        "<!DOCTYPE html><html><head><meta charset=\"utf-8\"/>"
-        '<meta name="viewport" content="width=device-width,initial-scale=1"/></head>'
+        '<!DOCTYPE html><html><head><meta charset="utf-8"/>'
+        '<meta name="viewport" content="width=device-width,initial-scale=1"/>'
+        '<meta name="color-scheme" content="light dark"/>'
+        '<meta name="supported-color-schemes" content="light dark"/>'
+        f"{responsive_css}</head>"
         f'<body style="margin:0;padding:24px 0;background-color:{bg};">'
         f"{preheader_html}"
-        '<table role="presentation" width="600" cellpadding="0" cellspacing="0" '
+        '<table role="presentation" class="drp-email-container" width="600" '
+        'cellpadding="0" cellspacing="0" '
         'style="margin:0 auto;max-width:600px;width:100%;background-color:#ffffff;'
         'border-radius:8px;overflow:hidden;border:1px solid #e5e7eb;">'
         f"{''.join(body_rows)}"

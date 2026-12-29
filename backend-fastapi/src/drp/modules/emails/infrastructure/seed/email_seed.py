@@ -35,10 +35,17 @@ GMAIL_PROVIDER_NAME = "Gmail"
 GMAIL_DEFAULT_EMAIL = "contactdrpits@gmail.com"
 
 
+COMPANY_ADDRESS_FOOTER = (
+    "© {{company_name}} • Noida / Delhi NCR, India • "
+    "Support: {{support_email}} • {{support_phone}} • {{website_url}}"
+)
+
+
 def _simple_blocks(
     heading: str, body: str, cta: tuple[str, str] | None = None
 ) -> list[dict[str, Any]]:
     blocks: list[dict[str, Any]] = [
+        {"type": "company_logo", "align": "center", "width": 160},
         {"type": "header", "content": "{{company_name}}"},
         {"type": "heading", "content": heading, "font_size": 22},
         {"type": "paragraph", "content": body, "font_size": 15},
@@ -47,12 +54,8 @@ def _simple_blocks(
         label, url = cta
         blocks.append({"type": "button", "label": label, "url": url, "align": "center"})
     blocks.append({"type": "divider", "padding": 12})
-    blocks.append(
-        {
-            "type": "footer",
-            "content": "© {{company_name}} • Support: {{support_email}}",
-        }
-    )
+    blocks.append({"type": "social_links"})
+    blocks.append({"type": "footer", "content": COMPANY_ADDRESS_FOOTER})
     return blocks
 
 
@@ -78,6 +81,7 @@ DEFAULT_SYSTEM_TEMPLATES: tuple[dict[str, Any], ...] = (
         "subject": "Welcome to {{company_name}} — {{employee_name}} ({{employee_code}})",
         "preheader": "Your DRP IT Services employee onboarding details are ready.",
         "blocks": [
+            {"type": "company_logo", "align": "center", "width": 160},
             {"type": "header", "content": "{{company_name}}"},
             {"type": "heading", "content": "Welcome aboard, {{employee_name}}!", "font_size": 22},
             {
@@ -114,14 +118,37 @@ DEFAULT_SYSTEM_TEMPLATES: tuple[dict[str, Any], ...] = (
                 "align": "center",
             },
             {"type": "divider", "padding": 12},
-            {
-                "type": "footer",
-                "content": (
-                    "© {{company_name}} • Website: {{website_url}} • "
-                    "Support: {{support_email}} • {{support_phone}}"
-                ),
-            },
+            {"type": "social_links"},
+            {"type": "footer", "content": COMPANY_ADDRESS_FOOTER},
         ],
+    },
+    {
+        "slug": "employee_onboarding_manager",
+        "name": "Employee Onboarding (Manager Alert)",
+        "category": "employee_onboarding",
+        "description": "Notification sent to the reporting manager when a new team member joins.",
+        "subject": "New Team Member Joined — {{employee_name}} ({{employee_code}})",
+        "preheader": "A new employee has been assigned to your team.",
+        "blocks": _simple_blocks(
+            "New Team Member Joined",
+            "{{employee_name}} ({{employee_code}}) has joined {{company_name}} on "
+            "{{current_date}} and has been assigned under your reporting.",
+            ("Open DRP ERP", "{{login_url}}"),
+        ),
+    },
+    {
+        "slug": "employee_onboarding_admin",
+        "name": "Employee Onboarding (CEO / Admin Summary)",
+        "category": "employee_onboarding",
+        "description": "Summary alert sent to Company Admin / CEO on new employee onboarding.",
+        "subject": "New Employee Onboarded — {{employee_name}} ({{employee_code}})",
+        "preheader": "A new employee record has been created in DRP ERP.",
+        "blocks": _simple_blocks(
+            "New Employee Onboarded",
+            "{{employee_name}} ({{employee_code}}) was successfully onboarded on "
+            "{{current_date}}. Review their profile and branch access inside the ERP.",
+            ("Review in ERP", "{{login_url}}"),
+        ),
     },
     {
         "slug": "employee_account_setup",
