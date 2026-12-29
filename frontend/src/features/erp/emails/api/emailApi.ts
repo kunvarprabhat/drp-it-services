@@ -425,6 +425,12 @@ export const emailApi = {
     erpFetch<ApiEnvelope<EmailDelivery>>(`/email/deliveries/${id}/retry`, {
       method: 'POST',
     }).then((r) => r.data),
+  processQueueNow: (batchSize = 50) =>
+    erpFetch<
+      ApiEnvelope<{ processed: number; sent: number; failed: number; suppressed: number }>
+    >(`/email/deliveries/process-queue-now?batch_size=${batchSize}`, {
+      method: 'POST',
+    }).then((r) => r.data),
   getDashboard: () =>
     erpFetch<ApiEnvelope<EmailDashboardMetrics>>('/email/dashboard').then((r) => r.data),
   previewImportCsv: async (file: File) => {

@@ -12,7 +12,9 @@ export default function EmailDeliveriesPage() {
   const [deliveries, setDeliveries] = useState<EmailDelivery[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [processingQueue, setProcessingQueue] = useState(false);
   const tableRef = useRef<HTMLTableElement>(null);
+  const queuedCount = deliveries.filter((d) => d.status === 'queued').length;
 
   const reload = useCallback(async () => {
     try {
@@ -21,6 +23,24 @@ export default function EmailDeliveriesPage() {
       setError(err instanceof Error ? err.message : 'Failed to load deliveries.');
     }
   }, []);
+
+  const handleProcessQueue = async () => {
+    if (processingQueue) return;
+    setError(null);
+    setMessage(null);
+    setProcessingQueue(true);
+    try {
+      const res = await emailApi.processQueueNow(50);
+      setMessage(
+        `Queue processed: ${res.sent} sent, ${res.failed} failed, ${res.suppressed} suppressed.`
+      );
+      await reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to process email queue.');
+    } finally {
+      setProcessingQueue(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -39,11 +59,27 @@ export default function EmailDeliveriesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Delivery History</h1>
-        <p className="text-sm text-slate-500">
-          Immutable delivery records with locked template version snapshots and bounded retries.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Delivery History</h1>
+          <p className="text-sm text-slate-500">
+            Immutable delivery records with locked template version snapshots and bounded retries.
+          </p>
+        </div>
+        {canSend && (
+          <button
+            type="button"
+            onClick={() => void handleProcessQueue()}
+            disabled={processingQueue || queuedCount === 0}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#2b7bba] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#236599] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {processingQueue
+              ? 'Sending Queued...'
+              : queuedCount > 0
+                ? `Send Queued Now (${queuedCount})`
+                : 'No Queued Emails'}
+          </button>
+        )}
       </div>
 
       {error && (

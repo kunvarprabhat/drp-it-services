@@ -2199,6 +2199,30 @@ async def process_delivery_queue(
     return ApiResponse(data=summary)
 
 
+@email_router.post(
+    "/deliveries/process-queue-now",
+    response_model=ApiResponse[dict[str, int]],
+    dependencies=[
+        Depends(require_permissions("emails:send")),
+        Depends(rate_limit(max_requests=10, window_seconds=60)),
+    ],
+)
+async def process_delivery_queue_from_ui(
+    batch_size: int = Query(default=50, ge=1, le=100),
+    repo=Depends(get_email_repo),
+    uow: UnitOfWork = Depends(get_email_uow),
+    sender: EmailSenderBackend = Depends(get_email_sender),
+) -> ApiResponse[dict[str, int]]:
+    """RBAC-protected UI trigger to send currently queued emails immediately."""
+    summary = await process_pending_deliveries(
+        repo=repo,
+        uow=uow,
+        sender=sender,
+        batch_size=batch_size,
+    )
+    return ApiResponse(data=summary)
+
+
 MAX_DELIVERY_ATTEMPTS = 3
 
 
