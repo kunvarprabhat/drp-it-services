@@ -194,33 +194,40 @@ export default function EmailRecipientsPage() {
       </div>
 
       {tab === 'all' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
-                <th className="py-2">Name</th>
-                <th>Email</th>
-                <th>Origin</th>
-                <th>Status</th>
+                <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>
+                <th className="px-3 py-2.5">Name</th>
+                <th className="px-3 py-2.5">Email</th>
+                <th className="px-3 py-2.5">Origin</th>
+                <th className="px-3 py-2.5">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {internal.map((item) => (
-                <tr key={`int-${item.source_id}`}>
-                  <td className="py-2 font-medium">{item.name}</td>
-                  <td>{item.email}</td>
-                  <td className="capitalize">Internal ({item.source_type})</td>
-                  <td>Active</td>
+              {internal.map((item, index) => (
+                <tr key={`int-${item.source_id}`} className="hover:bg-slate-50/70">
+                  <td className="px-3 py-2.5 text-center font-mono text-xs tabular-nums text-slate-500">
+                    {index + 1}
+                  </td>
+                  <td className="px-3 py-2.5 font-medium">{item.name}</td>
+                  <td className="px-3 py-2.5">{item.email}</td>
+                  <td className="px-3 py-2.5 capitalize">Internal ({item.source_type})</td>
+                  <td className="px-3 py-2.5">Active</td>
                 </tr>
               ))}
-              {contacts.map((c) => (
-                <tr key={`ext-${c.id}`}>
-                  <td className="py-2 font-medium">
+              {contacts.map((c, index) => (
+                <tr key={`ext-${c.id}`} className="hover:bg-slate-50/70">
+                  <td className="px-3 py-2.5 text-center font-mono text-xs tabular-nums text-slate-500">
+                    {internal.length + index + 1}
+                  </td>
+                  <td className="px-3 py-2.5 font-medium">
                     {c.first_name} {c.last_name ?? ''}
                   </td>
-                  <td>{c.email}</td>
-                  <td>External</td>
-                  <td className="capitalize">{c.status}</td>
+                  <td className="px-3 py-2.5">{c.email}</td>
+                  <td className="px-3 py-2.5">External</td>
+                  <td className="px-3 py-2.5 capitalize">{c.status}</td>
                 </tr>
               ))}
             </tbody>
@@ -276,25 +283,29 @@ export default function EmailRecipientsPage() {
           )}
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
-                  <th className="py-2">Name</th>
-                  <th>Email</th>
-                  <th>Company</th>
-                  <th>Status</th>
-                  <th className="text-right">Actions</th>
+                  <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>
+                  <th className="px-3 py-2.5">Name</th>
+                  <th className="px-3 py-2.5">Email</th>
+                  <th className="px-3 py-2.5">Company</th>
+                  <th className="px-3 py-2.5">Status</th>
+                  <th className="px-3 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {contacts.map((c) => (
-                  <tr key={c.id}>
-                    <td className="py-2 font-medium">
+                {contacts.map((c, index) => (
+                  <tr key={c.id} className="hover:bg-slate-50/70">
+                    <td className="px-3 py-2.5 text-center font-mono text-xs tabular-nums text-slate-500">
+                      {index + 1}
+                    </td>
+                    <td className="px-3 py-2.5 font-medium">
                       {c.first_name} {c.last_name ?? ''}
                     </td>
-                    <td>{c.email}</td>
-                    <td>{c.company_name ?? '—'}</td>
-                    <td className="capitalize">{c.status}</td>
-                    <td className="space-x-2 text-right text-xs">
+                    <td className="px-3 py-2.5">{c.email}</td>
+                    <td className="px-3 py-2.5">{c.company_name ?? '—'}</td>
+                    <td className="px-3 py-2.5 capitalize">{c.status}</td>
+                    <td className="space-x-2 px-3 py-2.5 text-right text-xs">
                       {canManage && (
                         <>
                           <button
@@ -342,23 +353,27 @@ export default function EmailRecipientsPage() {
       )}
 
       {tab === 'internal' && (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
-                <th className="py-2">Employee Code</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Source</th>
+                <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>
+                <th className="px-3 py-2.5">Employee Code</th>
+                <th className="px-3 py-2.5">Name</th>
+                <th className="px-3 py-2.5">Email</th>
+                <th className="px-3 py-2.5">Source</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {internal.map((item) => (
-                <tr key={item.source_id}>
-                  <td className="py-2 font-mono text-xs">{item.employee_code}</td>
-                  <td>{item.name}</td>
-                  <td>{item.email}</td>
-                  <td className="capitalize">{item.source_type}</td>
+              {internal.map((item, index) => (
+                <tr key={item.source_id} className="hover:bg-slate-50/70">
+                  <td className="px-3 py-2.5 text-center font-mono text-xs tabular-nums text-slate-500">
+                    {index + 1}
+                  </td>
+                  <td className="px-3 py-2.5 font-mono text-xs">{item.employee_code}</td>
+                  <td className="px-3 py-2.5">{item.name}</td>
+                  <td className="px-3 py-2.5">{item.email}</td>
+                  <td className="px-3 py-2.5 capitalize">{item.source_type}</td>
                 </tr>
               ))}
             </tbody>
@@ -622,39 +637,45 @@ export default function EmailRecipientsPage() {
               </button>
             </div>
           )}
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="py-2">Email</th>
-                <th>Type</th>
-                <th>Source</th>
-                <th className="text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {suppressions.map((s) => (
-                <tr key={s.id}>
-                  <td className="py-2">{s.email}</td>
-                  <td className="capitalize">{s.suppression_type}</td>
-                  <td>{s.source}</td>
-                  <td className="text-right text-xs">
-                    {canManage && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await emailApi.deleteSuppression(s.id);
-                          await loadData();
-                        }}
-                        className="text-red-600"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>
+                  <th className="px-3 py-2.5">Email</th>
+                  <th className="px-3 py-2.5">Type</th>
+                  <th className="px-3 py-2.5">Source</th>
+                  <th className="px-3 py-2.5 text-right">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {suppressions.map((s, index) => (
+                  <tr key={s.id} className="hover:bg-slate-50/70">
+                    <td className="px-3 py-2.5 text-center font-mono text-xs tabular-nums text-slate-500">
+                      {index + 1}
+                    </td>
+                    <td className="px-3 py-2.5">{s.email}</td>
+                    <td className="px-3 py-2.5 capitalize">{s.suppression_type}</td>
+                    <td className="px-3 py-2.5">{s.source}</td>
+                    <td className="px-3 py-2.5 text-right text-xs">
+                      {canManage && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await emailApi.deleteSuppression(s.id);
+                            await loadData();
+                          }}
+                          className="text-red-600"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

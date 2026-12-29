@@ -60,31 +60,37 @@ export default function EmailDeliveriesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
-                  <th className="py-2">Recipient</th>
-                  <th>Subject Snapshot</th>
-                  <th>Version</th>
-                  <th>Status</th>
-                  <th>Attempts</th>
-                  <th className="text-right">Actions</th>
+                  <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>
+                  <th className="px-3 py-2.5">Recipient</th>
+                  <th className="px-3 py-2.5">Subject Snapshot</th>
+                  <th className="px-3 py-2.5">Version</th>
+                  <th className="px-3 py-2.5">Status</th>
+                  <th className="px-3 py-2.5">Attempts</th>
+                  <th className="px-3 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {deliveries.map((d) => (
-                  <tr key={d.id}>
-                    <td className="py-2.5 text-xs">{d.recipient_email}</td>
-                    <td className="text-xs font-medium text-slate-900">{d.subject_snapshot}</td>
-                    <td className="text-xs">
+                {deliveries.map((d, index) => (
+                  <tr key={d.id} className="hover:bg-slate-50/70">
+                    <td className="px-3 py-2.5 text-center font-mono text-xs tabular-nums text-slate-500">
+                      {index + 1}
+                    </td>
+                    <td className="px-3 py-2.5 text-xs">{d.recipient_email}</td>
+                    <td className="px-3 py-2.5 text-xs font-medium text-slate-900">
+                      {d.subject_snapshot}
+                    </td>
+                    <td className="px-3 py-2.5 text-xs">
                       {d.template_version_number ? `v${d.template_version_number}` : '—'}
                     </td>
-                    <td>
+                    <td className="px-3 py-2.5">
                       <span className="rounded bg-slate-100 px-2 py-0.5 text-xs capitalize">
                         {d.status}
                       </span>
                     </td>
-                    <td className="text-xs">{d.attempt_count}</td>
-                    <td className="text-right text-xs">
+                    <td className="px-3 py-2.5 text-xs">{d.attempt_count}</td>
+                    <td className="px-3 py-2.5 text-right text-xs">
                       {canSend && d.status === 'failed' && d.attempt_count < 3 && (
                         <button
                           type="button"

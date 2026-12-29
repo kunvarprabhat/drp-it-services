@@ -523,6 +523,7 @@ export default function BranchesSection() {
             columns={columns}
             rows={filteredRows}
             getRowKey={(b) => b.id}
+            serialOffset={(data.page - 1) * data.page_size}
             emptyState={
               <ErpEmptyState
                 icon={<ErpBuildingIcon className="h-5 w-5" />}

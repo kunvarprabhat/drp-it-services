@@ -487,6 +487,7 @@ export default function DepartmentsSection() {
             columns={columns}
             rows={filteredRows}
             getRowKey={(d) => d.id}
+            serialOffset={(data.page - 1) * data.page_size}
             emptyState={
               <ErpEmptyState
                 icon={<ErpBuildingIcon className="h-5 w-5" />}

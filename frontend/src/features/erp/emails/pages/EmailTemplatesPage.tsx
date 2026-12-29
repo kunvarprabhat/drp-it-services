@@ -1012,31 +1012,35 @@ export default function EmailTemplatesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
-                  <th className="py-2">Name</th>
-                  <th>Category</th>
-                  <th>Status</th>
-                  <th>Version</th>
-                  <th>Last Updated</th>
-                  <th className="text-right">Actions</th>
+                  <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>
+                  <th className="px-3 py-2.5">Name</th>
+                  <th className="px-3 py-2.5">Category</th>
+                  <th className="px-3 py-2.5">Status</th>
+                  <th className="px-3 py-2.5">Version</th>
+                  <th className="px-3 py-2.5">Last Updated</th>
+                  <th className="px-3 py-2.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {templates.map((tpl) => (
-                  <tr key={tpl.id}>
-                    <td className="py-2.5 font-medium text-slate-900">{tpl.name}</td>
-                    <td>{tpl.category}</td>
-                    <td>
+                {templates.map((tpl, index) => (
+                  <tr key={tpl.id} className="hover:bg-slate-50/70">
+                    <td className="px-3 py-2.5 text-center font-mono text-xs tabular-nums text-slate-500">
+                      {index + 1}
+                    </td>
+                    <td className="px-3 py-2.5 font-medium text-slate-900">{tpl.name}</td>
+                    <td className="px-3 py-2.5">{tpl.category}</td>
+                    <td className="px-3 py-2.5">
                       <span className="rounded bg-slate-100 px-2 py-0.5 text-xs capitalize">
                         {tpl.status}
                       </span>
                     </td>
-                    <td>v{tpl.current_version}</td>
-                    <td className="text-xs text-slate-500">
+                    <td className="px-3 py-2.5">v{tpl.current_version}</td>
+                    <td className="px-3 py-2.5 text-xs text-slate-500">
                       {new Date(tpl.updated_at).toLocaleDateString()}
                     </td>
-                    <td className="space-x-2 text-right text-xs">
+                    <td className="space-x-2 px-3 py-2.5 text-right text-xs">
                       <button type="button" onClick={() => openEditor(tpl)} className="text-blue-600">
                         Edit
                       </button>

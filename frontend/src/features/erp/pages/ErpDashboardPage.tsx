@@ -253,6 +253,7 @@ export default function ErpDashboardPage() {
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500">
+                    <th className="w-14 pb-2.5 pr-3 text-center font-semibold">Sr. No.</th>
                     <th className="pb-2.5 pr-3 font-semibold">Code</th>
                     <th className="pb-2.5 pr-3 font-semibold">Employee</th>
                     <th className="pb-2.5 pr-3 font-semibold">Joining Date</th>
@@ -260,8 +261,11 @@ export default function ErpDashboardPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {data.recentEmployees.map((emp) => (
-                    <tr key={emp.id} className="text-slate-700">
+                  {data.recentEmployees.map((emp, index) => (
+                    <tr key={emp.id} className="text-slate-700 hover:bg-slate-50/70">
+                      <td className="py-3 pr-3 text-center font-mono text-[11px] tabular-nums text-slate-500">
+                        {index + 1}
+                      </td>
                       <td className="py-3 pr-3 font-mono font-medium text-slate-900">
                         {emp.employee_code}
                       </td>

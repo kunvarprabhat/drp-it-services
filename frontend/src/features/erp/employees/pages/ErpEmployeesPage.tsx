@@ -598,6 +598,7 @@ export default function ErpEmployeesPage() {
               columns={columns}
               rows={listData.items}
               getRowKey={(e) => e.id}
+              serialOffset={(listData.page - 1) * listData.page_size}
               emptyState={
                 <ErpEmptyState
                   icon={<ErpUsersIcon className="h-5 w-5" />}

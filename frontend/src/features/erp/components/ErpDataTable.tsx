@@ -14,6 +14,8 @@ export interface ErpDataTableProps<T> {
   rows: readonly T[];
   getRowKey: (row: T) => string;
   emptyState?: ReactNode;
+  showSerialNumber?: boolean;
+  serialOffset?: number;
 }
 
 export default function ErpDataTable<T>({
@@ -21,6 +23,8 @@ export default function ErpDataTable<T>({
   rows,
   getRowKey,
   emptyState,
+  showSerialNumber = true,
+  serialOffset = 0,
 }: ErpDataTableProps<T>) {
   if (rows.length === 0 && emptyState) {
     return <>{emptyState}</>;
@@ -31,6 +35,14 @@ export default function ErpDataTable<T>({
       <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
         <thead className="bg-slate-50">
           <tr>
+            {showSerialNumber && (
+              <th
+                scope="col"
+                className="w-14 whitespace-nowrap px-4 py-3 text-center font-semibold uppercase tracking-wider text-slate-600"
+              >
+                Sr. No.
+              </th>
+            )}
             {columns.map((col) => (
               <th
                 key={col.key}
@@ -43,8 +55,13 @@ export default function ErpDataTable<T>({
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 bg-white">
-          {rows.map((row) => (
-            <tr key={getRowKey(row)} className="hover:bg-slate-50/70">
+          {rows.map((row, index) => (
+            <tr key={getRowKey(row)} className="transition-colors hover:bg-slate-50/80">
+              {showSerialNumber && (
+                <td className="w-14 whitespace-nowrap px-4 py-3 text-center align-middle font-mono text-[11px] font-medium tabular-nums text-slate-500">
+                  {serialOffset + index + 1}
+                </td>
+              )}
               {columns.map((col) => (
                 <td
                   key={col.key}

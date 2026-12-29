@@ -122,28 +122,34 @@ export default function EmailDashboardPage() {
                 No deliveries recorded yet.
               </p>
             ) : (
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <tr>
-                    <th className="py-2">Recipient</th>
-                    <th>Subject</th>
-                    <th>Version</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {recent.map((d) => (
-                    <tr key={d.id}>
-                      <td className="py-2 text-xs">{d.recipient_email}</td>
-                      <td className="text-xs font-medium">{d.subject_snapshot}</td>
-                      <td className="text-xs">
-                        {d.template_version_number ? `v${d.template_version_number}` : '—'}
-                      </td>
-                      <td className="text-xs capitalize">{d.status}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                    <tr>
+                      <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>
+                      <th className="px-3 py-2.5">Recipient</th>
+                      <th className="px-3 py-2.5">Subject</th>
+                      <th className="px-3 py-2.5">Version</th>
+                      <th className="px-3 py-2.5">Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {recent.map((d, index) => (
+                      <tr key={d.id} className="hover:bg-slate-50/70">
+                        <td className="px-3 py-2.5 text-center font-mono text-xs tabular-nums text-slate-500">
+                          {index + 1}
+                        </td>
+                        <td className="px-3 py-2.5 text-xs">{d.recipient_email}</td>
+                        <td className="px-3 py-2.5 text-xs font-medium">{d.subject_snapshot}</td>
+                        <td className="px-3 py-2.5 text-xs">
+                          {d.template_version_number ? `v${d.template_version_number}` : '—'}
+                        </td>
+                        <td className="px-3 py-2.5 text-xs capitalize">{d.status}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
         </>
