@@ -476,6 +476,7 @@ export default function ErpAuditLogsPage() {
               rows={visibleRows}
               getRowKey={(l) => l.id}
               serialOffset={(listData.page - 1) * listData.page_size}
+              exportTitle="Audit Logs"
               emptyState={
                 <ErpEmptyState
                   icon={<ErpAuditIcon className="h-5 w-5" />}

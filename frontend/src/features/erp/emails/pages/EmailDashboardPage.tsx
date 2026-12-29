@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import ErpExportButtons from '@/features/erp/components/ErpExportButtons';
 import {
   emailApi,
   type EmailDashboardMetrics,
@@ -14,6 +15,7 @@ export default function EmailDashboardPage() {
   const [recent, setRecent] = useState<EmailDelivery[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const recentTableRef = useRef<HTMLTableElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -122,8 +124,11 @@ export default function EmailDashboardPage() {
                 No deliveries recorded yet.
               </p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
+              <div className="space-y-2 overflow-x-auto">
+                <div className="flex justify-end">
+                  <ErpExportButtons tableRef={recentTableRef} title="Recent Email Deliveries" />
+                </div>
+                <table ref={recentTableRef} className="w-full text-left text-sm">
                   <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
                     <tr>
                       <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>

@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import ErpExportButtons from '@/features/erp/components/ErpExportButtons';
 import {
   emailApi,
   type EmailContact,
@@ -39,6 +40,10 @@ export default function EmailRecipientsPage() {
   const [suppressions, setSuppressions] = useState<EmailSuppression[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const allTableRef = useRef<HTMLTableElement>(null);
+  const externalTableRef = useRef<HTMLTableElement>(null);
+  const internalTableRef = useRef<HTMLTableElement>(null);
+  const suppressionsTableRef = useRef<HTMLTableElement>(null);
 
   // Quick-add forms
   const [newContact, setNewContact] = useState({ first_name: '', last_name: '', email: '', company_name: '' });
@@ -194,8 +199,15 @@ export default function EmailRecipientsPage() {
       </div>
 
       {tab === 'all' && (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <table className="w-full text-left text-sm">
+        <div className="space-y-2 overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex justify-end">
+            <ErpExportButtons
+              tableRef={allTableRef}
+              title="All Email Contacts"
+              disabled={internal.length + contacts.length === 0}
+            />
+          </div>
+          <table ref={allTableRef} className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>
@@ -281,8 +293,15 @@ export default function EmailRecipientsPage() {
               </button>
             </div>
           )}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <div className="space-y-2 overflow-x-auto">
+            <div className="flex justify-end">
+              <ErpExportButtons
+                tableRef={externalTableRef}
+                title="External Email Contacts"
+                disabled={contacts.length === 0}
+              />
+            </div>
+            <table ref={externalTableRef} className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>
@@ -353,8 +372,15 @@ export default function EmailRecipientsPage() {
       )}
 
       {tab === 'internal' && (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <table className="w-full text-left text-sm">
+        <div className="space-y-2 overflow-x-auto rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex justify-end">
+            <ErpExportButtons
+              tableRef={internalTableRef}
+              title="Internal Email Recipients"
+              disabled={internal.length === 0}
+            />
+          </div>
+          <table ref={internalTableRef} className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>
@@ -637,8 +663,15 @@ export default function EmailRecipientsPage() {
               </button>
             </div>
           )}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <div className="space-y-2 overflow-x-auto">
+            <div className="flex justify-end">
+              <ErpExportButtons
+                tableRef={suppressionsTableRef}
+                title="Email Suppression List"
+                disabled={suppressions.length === 0}
+              />
+            </div>
+            <table ref={suppressionsTableRef} className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import ErpExportButtons from '@/features/erp/components/ErpExportButtons';
 import {
   emailApi,
   type EmailBlock,
@@ -43,6 +44,7 @@ export default function EmailTemplatesPage() {
   const [filterCat, setFilterCat] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [loading, setLoading] = useState(true);
+  const templatesTableRef = useRef<HTMLTableElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -1010,8 +1012,11 @@ export default function EmailTemplatesPage() {
         ) : templates.length === 0 ? (
           <p className="py-6 text-center text-sm text-slate-500">No templates yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <div className="space-y-2 overflow-x-auto">
+            <div className="flex justify-end">
+              <ErpExportButtons tableRef={templatesTableRef} title="Email Templates" />
+            </div>
+            <table ref={templatesTableRef} className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>

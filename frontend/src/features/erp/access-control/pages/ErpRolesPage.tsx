@@ -607,6 +607,7 @@ export default function ErpRolesPage() {
             columns={roleColumns}
             rows={filteredRoles}
             getRowKey={(r) => r.id}
+            exportTitle="Roles List"
             emptyState={
               <ErpEmptyState
                 icon={<ErpShieldIcon className="h-5 w-5" />}

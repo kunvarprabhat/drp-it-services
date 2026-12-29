@@ -370,6 +370,7 @@ export default function DesignationsSection() {
             rows={filteredRows}
             getRowKey={(d) => d.id}
             serialOffset={(data.page - 1) * data.page_size}
+            exportTitle="Designations List"
             emptyState={
               <ErpEmptyState
                 icon={<ErpBuildingIcon className="h-5 w-5" />}

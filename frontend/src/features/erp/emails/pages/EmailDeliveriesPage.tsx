@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import ErpExportButtons from '@/features/erp/components/ErpExportButtons';
 import { emailApi, type EmailDelivery } from '@/features/erp/emails/api/emailApi';
 import { useAuth } from '@/features/erp/auth/AuthContext';
 
@@ -10,6 +11,7 @@ export default function EmailDeliveriesPage() {
   const [deliveries, setDeliveries] = useState<EmailDelivery[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
 
   const reload = useCallback(async () => {
     try {
@@ -58,8 +60,11 @@ export default function EmailDeliveriesPage() {
         {deliveries.length === 0 ? (
           <p className="py-6 text-center text-sm text-slate-500">No deliveries recorded yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <div className="space-y-2 overflow-x-auto">
+            <div className="flex justify-end">
+              <ErpExportButtons tableRef={tableRef} title="Email Delivery History" />
+            </div>
+            <table ref={tableRef} className="w-full text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
                   <th className="w-16 whitespace-nowrap px-3 py-2.5 text-center">Sr. No.</th>

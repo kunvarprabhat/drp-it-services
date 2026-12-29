@@ -976,6 +976,7 @@ export default function ErpUsersPage() {
               rows={filteredUsers}
               getRowKey={(u) => u.id}
               serialOffset={(listData.page - 1) * listData.page_size}
+              exportTitle="Users List"
               emptyState={
                 <ErpEmptyState
                   icon={<ErpUserCogIcon className="h-5 w-5" />}

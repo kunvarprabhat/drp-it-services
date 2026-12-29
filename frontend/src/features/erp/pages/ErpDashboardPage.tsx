@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useAuth } from '@/features/erp/auth/AuthContext';
 import ErpEmptyState from '@/features/erp/components/ErpEmptyState';
+import ErpExportButtons from '@/features/erp/components/ErpExportButtons';
 import {
   ErpAuditIcon,
   ErpBuildingIcon,
@@ -52,6 +53,7 @@ export default function ErpDashboardPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const requestSeqRef = useRef(0);
+  const recentEmployeesTableRef = useRef<HTMLTableElement>(null);
 
   const handleRefresh = useCallback(async () => {
     if (!user) return;
@@ -249,8 +251,11 @@ export default function ErpDashboardPage() {
               description="No employee records match the selected branch context."
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-xs">
+            <div className="space-y-2 overflow-x-auto">
+              <div className="flex justify-end">
+                <ErpExportButtons tableRef={recentEmployeesTableRef} title="Recent Employees" />
+              </div>
+              <table ref={recentEmployeesTableRef} className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500">
                     <th className="w-14 pb-2.5 pr-3 text-center font-semibold">Sr. No.</th>
