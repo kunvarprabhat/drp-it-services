@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response, status
 
 from drp.core.config import settings
 from drp.core.exceptions import AppError, DomainError, ForbiddenError, UnauthorizedError
+from drp.core.logging import get_logger
 from drp.modules.access_control.domain.interfaces.rbac_repository import (
     AccessControlRepository,
 )
@@ -57,6 +58,7 @@ from drp.shared.pagination.pagination_schema import PaginatedResponse, Paginatio
 from drp.shared.permissions.rbac import AuthPrincipal
 from drp.shared.responses.api_response import ApiResponse
 
+logger = get_logger(__name__)
 auth_router = APIRouter(prefix="/auth", tags=["Auth"])
 users_router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -319,7 +321,6 @@ async def setup_account(payload: SetupAccountRequest) -> ApiResponse[None]:
 )
 async def forgot_password(payload: ForgotPasswordRequest) -> ApiResponse[None]:
     """Issue a single-use password reset link without disclosing account existence."""
-    import contextlib
     import hashlib
     import secrets
     from datetime import UTC, datetime, timedelta
@@ -355,7 +356,7 @@ async def forgot_password(payload: ForgotPasswordRequest) -> ApiResponse[None]:
             select(UserModel).where(UserModel.email == normalized_email)
         )
         user_row = user_res.scalar_one_or_none()
-        if user_row is not None and user_row.is_active:
+        if user_row is not None:
             session.add(
                 AccountSetupTokenModel(
                     user_id=user_row.id,
@@ -415,12 +416,12 @@ async def forgot_password(payload: ForgotPasswordRequest) -> ApiResponse[None]:
             f"Reset link (expires in 1 hour): {reset_url}\n\n"
             "If you did not request this, you can safely ignore this email."
         )
-        with contextlib.suppress(Exception):
+        try:
             async with session_factory() as session:
                 tpl_res = await session.execute(
                     select(EmailTemplateModel).where(
                         EmailTemplateModel.slug == "password_reset",
-                        EmailTemplateModel.is_archived.is_(False),
+                        EmailTemplateModel.status != "archived",
                     )
                 )
                 tpl = tpl_res.scalar_one_or_none()
@@ -446,12 +447,19 @@ async def forgot_password(payload: ForgotPasswordRequest) -> ApiResponse[None]:
                 active = next((p for p in providers if p.is_default and p.is_active), None)
                 if active is not None and active.smtp_host and active.from_email:
                     sender = build_provider_adapter(active)
-                    await sender.send(
+                    send_res = await sender.send(
                         to_email=normalized_email,
                         subject=subject,
                         html_body=html_body,
                         text_body=text_body,
                     )
+                    if not send_res.success:
+                        logger.warning(
+                            "Forgot password email send failed: %s",
+                            send_res.error,
+                        )
+        except Exception:
+            logger.exception("Forgot password email dispatch error")
 
     return ApiResponse(message=generic_msg)
 
@@ -507,6 +515,7 @@ async def reset_password(payload: ResetPasswordRequest) -> ApiResponse[None]:
             raise DomainError("Invalid, expired, or already used password reset link.")
 
         user_row.password_hash = PasswordService.hash_password(payload.new_password)
+        user_row.is_active = True
         user_row.password_changed_at = now
         token_row.used_at = now
         await session.commit()

@@ -10,7 +10,6 @@ SECURITY INVARIANTS:
 
 from __future__ import annotations
 
-import contextlib
 import hashlib
 import html
 import secrets
@@ -350,11 +349,11 @@ async def provision_employee_onboarding(
             f"Set your password & activate your account (expires in 24 hours):\n{setup_url}\n\n"
             "For your security, we never send passwords by email."
         )
-        with contextlib.suppress(Exception):
+        try:
             tpl_res = await session.execute(
                 select(EmailTemplateModel).where(
                     EmailTemplateModel.slug == "account_activation",
-                    EmailTemplateModel.is_archived.is_(False),
+                    EmailTemplateModel.status != "archived",
                 )
             )
             tpl = tpl_res.scalar_one_or_none()
@@ -362,7 +361,7 @@ async def provision_employee_onboarding(
                 tpl_res = await session.execute(
                     select(EmailTemplateModel).where(
                         EmailTemplateModel.slug == "employee_onboarding",
-                        EmailTemplateModel.is_archived.is_(False),
+                        EmailTemplateModel.status != "archived",
                     )
                 )
                 tpl = tpl_res.scalar_one_or_none()
@@ -391,6 +390,10 @@ async def provision_employee_onboarding(
                     text_body=setup_text,
                 )
                 summary["setup_email_sent"] = bool(res.success)
+                if not res.success:
+                    logger.warning("Onboarding setup email send failed: %s", res.error)
+        except Exception:
+            logger.exception("Onboarding setup email dispatch error")
 
     summary["queued_emails"] = queued_count
     summary["recipients"] = recipient_roles
