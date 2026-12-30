@@ -32,18 +32,19 @@ test.describe('ERP CRUD, Search, Filters & Settings Workflows (Test DB Only)', (
     await expect(branchRow).toHaveCount(1);
     await expect(branchRow.getByText(`E2E Branch ${code}`, { exact: true })).toBeVisible();
 
-    await branchRow.getByRole('button', { name: /^deactivate$/i }).click();
+    await branchRow.getByRole('button', { name: /deactivate branch/i }).click();
     await page.getByRole('dialog').getByRole('button', { name: /^deactivate$/i }).click();
-    await expect(branchRow.getByRole('button', { name: /^reactivate$/i })).toBeVisible();
+    await expect(branchRow.getByRole('button', { name: /reactivate branch/i })).toBeVisible();
 
-    await branchRow.getByRole('button', { name: /^reactivate$/i }).click();
+    await branchRow.getByRole('button', { name: /reactivate branch/i }).click();
     await expect(page.getByText(/reactivated/i).first()).toBeVisible();
-    await expect(branchRow.getByRole('button', { name: /^deactivate$/i })).toBeVisible();
+    await expect(branchRow.getByRole('button', { name: /deactivate branch/i })).toBeVisible();
   });
 
   test('settings change password form validates mismatch cleanly', async ({ page }) => {
     await loginAs(page, E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD);
     await page.goto('/erp/settings');
+    await page.getByRole('button', { name: /^security$/i }).click();
 
     await page.locator('#settings-current-pw').fill('CurrentPass#1');
     await page.locator('#settings-new-pw').fill('NewStrongPass#2');
@@ -67,14 +68,14 @@ test.describe('ERP CRUD, Search, Filters & Settings Workflows (Test DB Only)', (
     await expect(page.getByText(`E2E Role ${code}`)).toBeVisible();
 
     const row = page.locator('tr', { hasText: code });
-    await row.getByRole('button', { name: /^edit$/i }).click();
+    await row.getByRole('button', { name: /edit role/i }).click();
     await page.locator('#edit-role-name').fill(`Updated ${code}`);
     await page.getByRole('button', { name: /save changes/i }).click();
     await expect(page.getByText(`Updated ${code}`)).toBeVisible();
 
     const updatedRow = page.locator('tr', { hasText: code });
-    await updatedRow.getByRole('button', { name: /deactivate/i }).click();
-    await page.getByRole('button', { name: /deactivate role/i }).click();
+    await updatedRow.getByRole('button', { name: /deactivate role/i }).click();
+    await page.getByRole('dialog').getByRole('button', { name: /deactivate role/i }).click();
     await expect(page.getByText(/deactivated/i).first()).toBeVisible();
   });
 
