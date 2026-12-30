@@ -1,4 +1,3 @@
-import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import {
   SectionReveal,
   StaggerGroup,
@@ -22,8 +21,7 @@ const PILLARS = [
 
 export default function WhyChooseUs() {
   return (
-    <section id="solutions" className="relative overflow-hidden bg-white py-10 sm:py-12 lg:py-14">
-      <SectionGridBackdrop />
+    <section id="solutions" className="relative overflow-hidden py-7 sm:py-8 lg:py-10">
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#e8533d]">

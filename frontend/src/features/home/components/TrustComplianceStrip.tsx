@@ -37,9 +37,9 @@ export default function TrustComplianceStrip() {
   return (
     <section
       aria-label="Enterprise and Institutional Readiness"
-      className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] py-10"
+      className="relative overflow-hidden border-b border-[var(--color-border)] bg-slate-50/45 py-7 sm:py-8"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink)]">
             Enterprise &amp; Institutional Readiness

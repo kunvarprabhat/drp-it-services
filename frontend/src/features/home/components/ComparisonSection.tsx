@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { ArrowRightIcon, CheckIcon, ClockIcon, CloseIcon } from '@/components/Icons';
 import { SectionReveal } from '@/components/motion/MotionPrimitives';
-import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 
 const COMPARISON_ROWS = [
   {
@@ -51,8 +50,7 @@ const RAPID_TRACK = [
 
 export default function ComparisonSection() {
   return (
-    <section className="relative overflow-hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] py-10 sm:py-12 lg:py-14">
-      <SectionGridBackdrop subtle />
+    <section className="relative overflow-hidden border-t border-[var(--color-border)] bg-slate-50/45 py-7 sm:py-8 lg:py-10">
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Comparison Table */}

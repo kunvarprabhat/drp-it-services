@@ -1,5 +1,5 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import {
   SectionReveal,
   StaggerGroup,
@@ -14,20 +14,21 @@ export default function PortfolioShowcase({
 }: {
   projects: PortfolioItem[];
 }) {
+  const liveClients = projects.filter((project) => project.logo && project.liveUrl);
+
   return (
-    <section id="portfolio" className="relative overflow-hidden bg-white py-10 sm:py-12 lg:py-14">
-      <SectionGridBackdrop />
+    <section id="portfolio" className="relative overflow-hidden py-7 sm:py-8 lg:py-10">
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#2b7bba]">
-              Sample Case Studies (Demo Showcase)
+              Case Studies
             </p>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Featured Solutions &amp; Architecture
+              Featured Solutions &amp; Real Outcomes
             </h2>
             <p className="mt-3 text-base text-slate-600">
-              Representative architectures engineered by DRP IT Services for growing businesses.
+              Production systems engineered by DRP IT Services for growing businesses across India and globally.
             </p>
           </div>
           <Link
@@ -38,7 +39,38 @@ export default function PortfolioShowcase({
           </Link>
         </SectionReveal>
 
-        <StaggerGroup className="mt-12 grid gap-6 md:grid-cols-3">
+        {liveClients.length > 0 && (
+          <div className="mt-8 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-xs">
+            <p className="text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Live Client Launches
+            </p>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-6 sm:gap-10">
+              {liveClients.map((client) => (
+                <a
+                  key={client.id}
+                  href={client.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={client.client}
+                  className="group flex items-center gap-2.5 text-xs font-semibold text-slate-700 transition hover:text-[#2b7bba]"
+                >
+                  <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white p-1 transition group-hover:border-[#3b8fd4]/50">
+                    <Image
+                      src={client.logo!}
+                      alt={client.client}
+                      fill
+                      sizes="40px"
+                      className="object-contain p-0.5"
+                    />
+                  </div>
+                  <span className="hidden sm:inline">{client.client.split(' • ')[0]}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <StaggerGroup className="mt-8 grid gap-6 md:grid-cols-3">
           {projects.map((project, idx) => (
             <StaggerItem key={project.id} className="flex">
               <ProjectCard project={project} index={idx} />

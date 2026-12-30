@@ -51,7 +51,7 @@ export default function ServicesPage() {
         }}
       />
 
-      <section className="border-b border-[var(--color-border)] bg-[var(--color-surface)] py-12 sm:py-16 lg:py-24">
+      <section className="border-b border-[var(--color-border)] py-10 sm:py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-primary)]">
             Our Services
@@ -68,7 +68,7 @@ export default function ServicesPage() {
 
       <ServicesOverview services={SERVICES_CATALOG} fromApi={false} />
 
-      <section className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-12 sm:py-16 lg:py-24">
+      <section className="border-t border-[var(--color-border)] py-10 sm:py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-wider text-[var(--color-secondary-dark)]">

@@ -10,8 +10,8 @@ import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function IndustriesOverview() {
   return (
-    <section className="bg-slate-50 py-10 sm:py-12 lg:py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden bg-slate-50/45 py-7 sm:py-8 lg:py-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-[#e8533d]">

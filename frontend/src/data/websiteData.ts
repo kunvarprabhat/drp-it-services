@@ -33,10 +33,165 @@ export const SERVICES_DATA = SERVICES_CATALOG;
 
 export const PORTFOLIO_DATA: PortfolioItem[] = [
   {
+    id: 'iskcon-hamirpur',
+    slug: 'iskcon-hamirpur-seva-puja-portal',
+    title: 'ISKCON Hamirpur — Seva Donations & Online Puja Portal',
+    client: 'ISKCON Hamirpur • Himachal Pradesh',
+    category: 'Non-Profit & Donations',
+    filterCategory: 'E-Commerce & Payments',
+    formService: 'E-Commerce & Payment Platforms',
+    liveUrl: 'https://iskconhamirpur.com/',
+    logo: '/clients/iskcon-hamirpur.png',
+    summary:
+      'Custom spiritual center & donation platform for ISKCON Hamirpur featuring 7 seva donation categories (Anna Daan, Gau Seva, Gita Daan, Vidya Daan & more), online puja booking, daily temple timings, live darshan links, and festival updates.',
+    challenge:
+      'Devotees needed a simple, trustworthy digital destination to check daily arati timings, book online pujas, and contribute directly to specific temple seva programs.',
+    solution:
+      'DRP IT Services built a custom PHP portal with category-based seva donation flows, a floating quick-donate sidebar, online puja booking, event & festival pages, newsletter signup, and appointment/enquiry forms.',
+    impact: '7 structured seva donation flows & online puja booking for devotees',
+    impactMetric: 'Live Seva & Puja Portal',
+    stack: ['Custom PHP', 'Online Donations', 'Puja Booking', 'Festival CMS'],
+    architecture: [
+      { stage: 'Client', label: 'Temple Site & Quick-Donate UI' },
+      { stage: 'API', label: 'PHP Seva & Puja Flows' },
+      { stage: 'Database', label: 'Donations & Enquiries' },
+      { stage: 'Integrations', label: 'Payment, Video & Newsletter' },
+    ],
+    securityHighlights: [
+      'Category-specific donation routing across 7 seva causes',
+      'Online puja booking workflow with direct devotee enquiry forms',
+      'Daily temple schedule bar with one-tap call and live watch links',
+    ],
+  },
+  {
+    id: 'cipc-paramedical-council',
+    slug: 'cipc-paramedical-council-portal',
+    title: 'CIPC Paramedical Council — Admission & Verification Portal',
+    client: 'CIPC Paramedical Council • Varanasi, UP',
+    category: 'Education & Healthcare',
+    filterCategory: 'Enterprise ERP & Portals',
+    formService: 'Web & Mobile App Development',
+    liveUrl: 'https://cipcvns.org/#/',
+    logo: '/clients/cipc-paramedical.png',
+    summary:
+      'Complete digital portal for an ISO 9001:2015 certified paramedical council covering online student admissions, registration, result verification, affiliated institute directory, and WhatsApp helpdesk.',
+    challenge:
+      'Managing admissions, student records, certificate verification, and affiliated center inquiries manually across courses like DMLT, BMLT, X-Ray, and OT Technology was slow and difficult to scale.',
+    solution:
+      'DRP IT Services built a unified SPA portal with online admission & registration forms, result verification lookup, notice ticker, course catalog, login portal, and integrated WhatsApp/enquiry support.',
+    impact: 'Centralized admissions, result verification & 24/7 WhatsApp student helpdesk',
+    impactMetric: 'Live Client Portal',
+    stack: ['SPA Portal', 'Admission System', 'Result Verification', 'WhatsApp API'],
+    architecture: [
+      { stage: 'Client', label: 'Public Site & Login Portal' },
+      { stage: 'API', label: 'Admissions & Verification Layer' },
+      { stage: 'Database', label: 'Student & Center Records' },
+      { stage: 'Integrations', label: 'WhatsApp Helpdesk & Maps' },
+    ],
+    securityHighlights: [
+      'Structured online admission, registration & result verification workflows',
+      'Dedicated affiliated institution directory & policy pages',
+      'Role-based login entry for portal users and administrators',
+    ],
+  },
+  {
+    id: 'bholanath-ayurveda',
+    slug: 'bholanath-ayurveda-ecommerce-store',
+    title: 'Bholanath Ayurveda — Multi-Language E-Commerce & B2B Store',
+    client: 'Bholanath Ayurveda • Chandauli, UP',
+    category: 'E-Commerce & Payments',
+    filterCategory: 'E-Commerce & Payments',
+    formService: 'E-Commerce & Payment Platforms',
+    liveUrl: 'https://bholanath.org/',
+    logo: '/clients/bholanath-ayurveda.png',
+    summary:
+      'KVIC-registered, ISO 9001:2015 & GMP certified Ayurvedic manufacturer storefront featuring INR shopping cart, wishlist, product compare, 13-language translation, B2B distributorship inquiries, and WhatsApp support.',
+    challenge:
+      'Taking a traditional 1980-rooted Ayurvedic brand online required serving both regional D2C buyers in multiple Indian languages and pan-India wholesale/distributorship partners.',
+    solution:
+      'DRP IT Services delivered a WooCommerce-powered D2C & B2B storefront with department filtering, cart/wishlist/compare flows, multi-language switcher (13 languages), partner onboarding page, and floating WhatsApp support.',
+    impact: 'Live D2C & B2B storefront across 13 Indian & global languages',
+    impactMetric: 'Live E-Commerce Store',
+    stack: ['WordPress', 'WooCommerce', 'Multi-Language', 'WhatsApp API'],
+    architecture: [
+      { stage: 'Client', label: 'D2C Store & 13-Lang UI' },
+      { stage: 'API', label: 'WooCommerce Engine' },
+      { stage: 'Database', label: 'Catalog & Customer Orders' },
+      { stage: 'Integrations', label: 'WhatsApp, Maps & Policies' },
+    ],
+    securityHighlights: [
+      'Complete e-commerce policy pages (Privacy, Returns, Shipping)',
+      'Structured B2B distributorship, bulk order & drop-shipping intake',
+      'Department-based catalog, product compare & wishlist support',
+    ],
+  },
+  {
+    id: 'sahyog-pranic-healing',
+    slug: 'sahyog-pranic-healing-booking-ai-platform',
+    title: 'Sahyog Pranic Healing — Booking Calendar & AI Assistant',
+    client: 'Sahyog Pranic Healing • Saharanpur, UP & Global',
+    category: 'AI & WhatsApp Automation',
+    filterCategory: 'AI & WhatsApp Automation',
+    formService: 'AI Chatbots & Workflow Automation',
+    liveUrl: 'https://sahyogg.org/',
+    logo: '/clients/sahyog-pranic.png',
+    summary:
+      'Wellness practice website with interactive 30-minute Discovery Call slot booking, AI Healing Assistant chat widget, Prosperity Quiz lead funnel, verified certifications gallery, and WhatsApp support.',
+    challenge:
+      'Managing distant healing inquiries, discovery call scheduling, and explaining healing services to global visitors manually over chat slowed down client onboarding.',
+    solution:
+      'DRP IT Services designed a serene, trust-focused multi-page site featuring an interactive date/time booking calendar, floating AI assistant widget, Prosperity Audit lead-capture flow, and direct WhatsApp handoff.',
+    impact: 'Automated discovery-call slot booking & 24/7 AI + WhatsApp inquiry handling',
+    impactMetric: 'Live Client Platform',
+    stack: ['Booking Calendar', 'AI Chat Widget', 'Lead Funnel', 'WhatsApp API'],
+    architecture: [
+      { stage: 'Client', label: 'Wellness Site & Quiz UI' },
+      { stage: 'API', label: 'Slot Booking & AI Chat' },
+      { stage: 'Database', label: 'Leads & Appointments' },
+      { stage: 'Integrations', label: 'WhatsApp & Email Funnel' },
+    ],
+    securityHighlights: [
+      'Interactive date & time slot selection for 30-min video discovery calls',
+      'Authentic practitioner credentials gallery with clear medical disclaimer',
+      'Mobile-first performance with floating AI assistant & WhatsApp support',
+    ],
+  },
+  {
+    id: 'sahyog-and-support',
+    slug: 'sahyog-and-support-bhu-donation-platform',
+    title: 'Sahyog & Support (MMV, BHU) — Donation Platform',
+    client: 'Sahyog & Support • MMV, BHU, Varanasi',
+    category: 'Non-Profit & Donations',
+    filterCategory: 'Enterprise ERP & Portals',
+    formService: 'Web & Mobile App Development',
+    liveUrl: 'https://sahyogandsupport.com/',
+    logo: '/clients/sahyog-and-support.png',
+    summary:
+      'Charitable donation platform affiliated with Mahila Mahavidyalaya, Banaras Hindu University (MMV, BHU) connecting donors of reusable items (books, clothes, food aid, handicapped & electronic equipment) to verified needs.',
+    challenge:
+      'Coordinating item donations across books, clothing, food drives, and functioning equipment needed a structured online intake and login-protected management portal.',
+    solution:
+      'DRP IT Services developed a custom PHP donation portal with category-specific intake pages (Discarded Items & Human Charitable Trust), user/admin login portal, and newsletter updates.',
+    impact: 'Structured community donation routing across 5+ social aid categories',
+    impactMetric: 'Live BHU Initiative',
+    stack: ['Custom PHP', 'Bootstrap', 'Login Portal', 'Newsletter'],
+    architecture: [
+      { stage: 'Client', label: 'Donor Site & Category Pages' },
+      { stage: 'API', label: 'PHP Portal & Auth Flow' },
+      { stage: 'Database', label: 'Donations & Subscribers' },
+      { stage: 'Integrations', label: 'BHU Contact & Updates' },
+    ],
+    securityHighlights: [
+      'Login-protected portal route for administrators and donors',
+      'Organized category routing across food, books, clothes & equipment',
+      'Verified institutional affiliation (MMV, Banaras Hindu University)',
+    ],
+  },
+  {
     id: 'medflow-erp',
     slug: 'unified-healthcare-and-clinic-erp',
-    title: 'Multi-Branch Clinic & Lab Management Blueprint',
-    client: 'Solution Blueprint • Healthcare',
+    title: 'Multi-Branch Clinic & Lab Management System',
+    client: 'Healthcare • Multi-Branch ERP',
     category: 'Healthcare & Labs',
     filterCategory: 'Healthcare & Labs',
     formService: 'Web & Mobile App Development',
@@ -47,6 +202,7 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
     solution:
       'DRP IT Services architects a centralized cloud portal with role-based access, automated GST invoicing, and real-time branch reporting.',
     impact: 'Unified multi-branch billing & zero manual sheet reconciliation',
+    impactMetric: 'Zero Manual Reconciliation',
     stack: ['Next.js', 'Node.js', 'PostgreSQL', 'AWS'],
     architecture: [
       { stage: 'Client', label: 'Next.js Branch Portal' },
@@ -58,146 +214,6 @@ export const PORTFOLIO_DATA: PortfolioItem[] = [
       'Role-based access for doctors, lab techs & admins',
       'Encrypted patient report links with expiry',
       'Automated daily cloud backups on AWS',
-    ],
-  },
-  {
-    id: 'vastra-commerce',
-    slug: 'omnichannel-d2c-fashion-storefront',
-    title: 'Omnichannel D2C Commerce Blueprint',
-    client: 'Solution Blueprint • Retail',
-    category: 'E-Commerce & Payments',
-    filterCategory: 'E-Commerce & Payments',
-    formService: 'E-Commerce & Payment Platforms',
-    summary:
-      'High-conversion storefront architecture with Razorpay checkout, shipping sync, WhatsApp order alerts, and technical SEO.',
-    challenge:
-      'Slow legacy store pages and manual order confirmation reduce mobile checkout conversions.',
-    solution:
-      'We engineer a fast React/Next.js storefront with instant product filtering, automated shipping labels, and WhatsApp order tracking.',
-    impact: 'Fast mobile checkout & automated order-to-dispatch sync',
-    stack: ['React', 'Tailwind CSS', 'Express', 'Razorpay'],
-    architecture: [
-      { stage: 'Client', label: 'React / Next.js Store' },
-      { stage: 'API', label: 'Express Order Engine' },
-      { stage: 'Database', label: 'PostgreSQL Inventory' },
-      { stage: 'Integrations', label: 'Razorpay & Shipping API' },
-    ],
-    securityHighlights: [
-      'Server-side webhook payment signature verification',
-      'Sub-1.5s Core Web Vitals mobile rendering',
-      'GST-compliant invoice PDF generation',
-    ],
-  },
-  {
-    id: 'finassist-ai',
-    slug: 'ai-whatsapp-lead-and-support-agent',
-    title: 'Automated Lead & Support Workflow Blueprint',
-    client: 'Solution Blueprint • Advisory',
-    category: 'AI & WhatsApp Automation',
-    filterCategory: 'AI & WhatsApp Automation',
-    formService: 'AI Chatbots & Workflow Automation',
-    summary:
-      'Automated WhatsApp workflow that qualifies client inquiries, collects documents, and routes leads directly to your CRM.',
-    challenge:
-      'High inquiry volume outside business hours leads to missed opportunities and slow response times.',
-    solution:
-      'We deploy a 24/7 WhatsApp workflow that captures requirements, answers FAQs, and routes qualified leads straight to advisors.',
-    impact: 'Instant 24/7 lead capture & structured CRM routing',
-    stack: ['TypeScript', 'Next.js', 'WhatsApp API', 'Webhooks'],
-    architecture: [
-      { stage: 'Client', label: 'WhatsApp & Web Widget' },
-      { stage: 'API', label: 'Webhook Orchestrator' },
-      { stage: 'Database', label: 'Lead State Store' },
-      { stage: 'Integrations', label: 'CRM & Email Alerts' },
-    ],
-    securityHighlights: [
-      'Signed webhook validation & rate limiting',
-      'Human handoff fallback for complex queries',
-      'Full inquiry audit trail and timestamps',
-    ],
-  },
-  {
-    id: 'studio-erp',
-    slug: 'photography-media-studio-erp',
-    title: 'Photography & Media Studio ERP & Smart Photo Selection Portal',
-    client: 'Solution Blueprint • Media & Events',
-    category: 'Enterprise ERP & Portals',
-    filterCategory: 'Enterprise ERP & Portals',
-    formService: 'Web & Mobile App Development',
-    summary:
-      'Event booking, crew scheduling, GST billing, and password-protected client photo selection galleries with album proofing.',
-    challenge:
-      'Studios lose weeks collecting client photo selections over chats and tracking shoots, payments, and freelancers manually.',
-    solution:
-      'A unified ERP & gallery portal where clients shortlist photos online while teams manage shoots, invoices, and album production.',
-    impact: 'Streamlined client proofing & real-time shoot tracking',
-    stack: ['.NET Web API', 'Angular / React', 'MS SQL Server', 'Cloud Storage'],
-    architecture: [
-      { stage: 'Client', label: 'Studio Admin & Gallery' },
-      { stage: 'API', label: '.NET Web API' },
-      { stage: 'Database', label: 'MS SQL Server' },
-      { stage: 'Integrations', label: 'CDN Thumbnails & Alerts' },
-    ],
-    securityHighlights: [
-      'Signed gallery access tokens & watermark previews',
-      'JWT auth with studio/client role isolation',
-      'Structured relational ledger for shoot milestones',
-    ],
-  },
-  {
-    id: 'edtech-admission',
-    slug: 'institutional-edtech-admission-fee-system',
-    title: 'Institutional & EdTech Admission + Fee Management System',
-    client: 'Solution Blueprint • Education',
-    category: 'Enterprise ERP & Portals',
-    filterCategory: 'Enterprise ERP & Portals',
-    formService: 'Web & Mobile App Development',
-    summary:
-      'Online admission forms, document verification, installment fee collection, automated receipts, and student/admin dashboards.',
-    challenge:
-      'Institutes face long queues, manual receipt books, and reconciliation headaches during peak admission seasons.',
-    solution:
-      'A responsive self-service portal for students with online Razorpay payments, instant receipt PDFs, and live fee defaulters reporting.',
-    impact: 'Paperless admissions & automated fee reconciliation',
-    stack: ['Next.js', 'Node.js', 'PostgreSQL', 'Razorpay'],
-    architecture: [
-      { stage: 'Client', label: 'Student & Admin Portal' },
-      { stage: 'API', label: 'Node.js API Layer' },
-      { stage: 'Database', label: 'PostgreSQL Ledger' },
-      { stage: 'Integrations', label: 'Razorpay & SMS / Email' },
-    ],
-    securityHighlights: [
-      'Transactional fee ledger preventing duplicate charges',
-      'Document upload validation & access-controlled storage',
-      'Role-scoped dashboards for accountants & principals',
-    ],
-  },
-  {
-    id: 'manufacturing-vendor',
-    slug: 'manufacturing-vendor-dispatch-tracking-portal',
-    title: 'Manufacturing Vendor & Dispatch Tracking Portal',
-    client: 'Solution Blueprint • Manufacturing',
-    category: 'Enterprise ERP & Portals',
-    filterCategory: 'Enterprise ERP & Portals',
-    formService: 'Dedicated Tech Teams & Consulting',
-    summary:
-      'Purchase order workflows, vendor invoice matching, gate-pass dispatch logs, and automated WhatsApp shipment alerts.',
-    challenge:
-      'Delayed supplier updates and paper dispatch slips reduce plant visibility and cause avoidable fulfillment bottlenecks.',
-    solution:
-      'An enterprise .NET 10 portal giving procurement, warehouse, and vendors real-time PO status and instant dispatch notifications.',
-    impact: 'End-to-end vendor visibility & faster dispatch clearance',
-    stack: ['.NET 10', 'MS SQL Server', 'AWS', 'WhatsApp Alerts'],
-    architecture: [
-      { stage: 'Client', label: 'Vendor & Plant Portal' },
-      { stage: 'API', label: '.NET 10 Web API' },
-      { stage: 'Database', label: 'MS SQL Server' },
-      { stage: 'Integrations', label: 'AWS & WhatsApp Alerts' },
-    ],
-    securityHighlights: [
-      'OWASP-hardened endpoints with strict RBAC',
-      'Immutable audit logs for PO & dispatch updates',
-      'SSL/TLS encryption and automated AWS snapshots',
     ],
   },
 ];
@@ -333,29 +349,29 @@ export const BLOG_DATA: BlogPost[] = [
 export const TESTIMONIALS_DATA: TestimonialItem[] = [
   {
     id: 't1',
-    name: 'Rajesh Sharma',
-    role: 'Founder & Director',
-    company: 'MedFlow Diagnostics',
+    name: 'Jitendra Narayan Sharma',
+    role: 'Managing Director',
+    company: 'Bholanath Ayurveda',
     quote:
-      'DRP IT Services replaced three separate vendors for us. Their team built our entire ERP and cloud setup on time with rock-solid support.',
+      'Taking our Ayurvedic brand online with multi-language support and B2B distributorship inquiries made it much easier for customers and partners across India to reach us.',
     rating: 5,
   },
   {
     id: 't2',
-    name: 'Ananya Verma',
-    role: 'Co-Founder',
-    company: 'Vastra Collective',
+    name: 'Deepak Kumar',
+    role: 'Founder & Practitioner',
+    company: 'Sahyog Pranic Healing',
     quote:
-      'From store design to payment gateway and performance ads, DRP IT Services handled everything seamlessly. Our conversion rate doubled.',
+      'The interactive discovery-call booking calendar, AI chat assistant, and WhatsApp support streamlined how we manage global healing inquiries every day.',
     rating: 5,
   },
   {
     id: 't3',
-    name: 'Vikram Patel',
-    role: 'Operations Head',
-    company: 'FinServe Advisory',
+    name: 'CIPC Management Team',
+    role: 'Administration',
+    company: 'CIPC Paramedical Council',
     quote:
-      'Their WhatsApp automation completely transformed how we capture and qualify leads. Super responsive and transparent team.',
+      'Having online admissions, student registration, result verification, and affiliated institute listings together on one portal simplified our entire workflow.',
     rating: 5,
   },
 ];
@@ -374,7 +390,7 @@ export const PRICING_DATA: PricingTier[] = [
       'SSL, Domain & Hosting Setup',
       '30 Days Free Maintenance',
     ],
-    cta: 'Choose Starter',
+    cta: 'Get a Free Quote',
   },
   {
     id: 'growth',
@@ -390,7 +406,7 @@ export const PRICING_DATA: PricingTier[] = [
       'Cloud Deployment + Automated Backups',
       '90 Days Priority Support & Analytics',
     ],
-    cta: 'Start Growth Plan',
+    cta: 'Book a Free 15-Min Call',
   },
   {
     id: 'enterprise',
@@ -405,6 +421,6 @@ export const PRICING_DATA: PricingTier[] = [
       'Dedicated Engineers & Weekly Sprints',
       '24/7 SLA Support & Monitoring',
     ],
-    cta: 'Book Consultation',
+    cta: 'Book a Free 15-Min Call',
   },
 ];

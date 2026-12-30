@@ -46,8 +46,8 @@ export default function FreeAuditBanner() {
   }
 
   return (
-    <section className="border-t border-[var(--color-border)] bg-slate-50 py-8 sm:py-10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-t border-[var(--color-border)] bg-slate-50/45 py-8 sm:py-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[#e8533d]/10 px-3 py-1 text-xs font-semibold text-[#e8533d]">
@@ -89,19 +89,19 @@ export default function FreeAuditBanner() {
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
-                onClick={handleWhatsAppAudit}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                onClick={handleFormAudit}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#e8533d] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#d6432e]"
               >
-                <WhatsAppIcon className="h-4 w-4" />
-                <span>Get Audit on WhatsApp</span>
+                <span>Get a Free Quote</span>
+                <ArrowRightIcon className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
-                onClick={handleFormAudit}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
+                onClick={handleWhatsAppAudit}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
               >
-                <span>Send via Form</span>
-                <ArrowRightIcon className="h-3.5 w-3.5" />
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>Chat on WhatsApp</span>
               </button>
             </div>
           </div>

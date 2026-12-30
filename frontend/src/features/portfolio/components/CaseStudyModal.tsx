@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowRightIcon, CheckIcon, ShieldIcon } from '@/components/Icons';
 import Dialog from '@/components/ui/Dialog';
@@ -41,6 +42,25 @@ export default function CaseStudyModal({
     >
       {project && (
         <div className="max-h-[calc(92dvh-7rem)] space-y-5 overflow-y-auto pr-1">
+          {project.logo && (
+            <div className="flex items-center gap-3 rounded-xl border border-[var(--color-border)] bg-white p-3">
+              <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white p-1">
+                <Image
+                  src={project.logo}
+                  alt={project.client}
+                  fill
+                  sizes="48px"
+                  className="object-contain p-0.5"
+                />
+              </div>
+              <div>
+                <div className="text-sm font-bold text-slate-900">{project.client}</div>
+                {project.impactMetric && (
+                  <div className="text-xs font-semibold text-[#e8533d]">{project.impactMetric}</div>
+                )}
+              </div>
+            </div>
+          )}
           <p className="text-sm leading-relaxed text-[var(--color-text-muted)]">
             {project.summary}
           </p>
@@ -56,7 +76,7 @@ export default function CaseStudyModal({
             </div>
             <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--color-ink)]">
-                Solution Blueprint
+                Solution Architecture
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-text-muted)]">
                 {project.solution}
@@ -98,6 +118,16 @@ export default function CaseStudyModal({
           </div>
 
           <div className="flex flex-col-reverse gap-2 border-t border-[var(--color-border)] pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-3">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#3b8fd4]/40 bg-[#3b8fd4]/10 px-4 py-2.5 text-xs font-semibold text-[#2a7ab8] transition hover:bg-[#3b8fd4]/15 sm:mr-auto sm:w-auto"
+              >
+                Visit Live Site ↗
+              </a>
+            )}
             <button
               type="button"
               onClick={onClose}

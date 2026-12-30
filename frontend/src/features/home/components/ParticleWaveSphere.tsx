@@ -69,7 +69,7 @@ export default function ParticleWaveSphere() {
 
       const cx = width / 2;
       const cy = height / 2;
-      const baseRadius = Math.min(width, height) * 0.38;
+      const baseRadius = Math.min(width, height) * 0.42;
       const fov = baseRadius * 3.4;
 
       const projected: {
@@ -159,7 +159,7 @@ export default function ParticleWaveSphere() {
   }, []);
 
   return (
-    <div className="relative mx-auto flex aspect-square w-full max-w-[220px] items-center justify-center sm:max-w-[320px] lg:max-w-[440px]">
+    <div className="relative mx-auto flex aspect-square w-full max-w-[220px] items-center justify-center sm:max-w-[310px] lg:max-w-[390px]">
       {/* Subtle transparent ambient halo */}
       <div
         aria-hidden="true"

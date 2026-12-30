@@ -8,7 +8,7 @@ import { WEBSITE_ROUTES } from '@/routes/routes';
 export default function IndustriesPage() {
   return (
     <WebsiteLayout>
-      <section className="border-b border-slate-200 bg-slate-50 py-12 sm:py-16 lg:py-24">
+      <section className="border-b border-slate-200 bg-slate-50/45 py-10 sm:py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold uppercase tracking-wide text-[#e8533d]">
             Industries We Serve
@@ -22,7 +22,7 @@ export default function IndustriesPage() {
         </div>
       </section>
 
-      <section className="bg-white py-12 sm:py-16 lg:py-24">
+      <section className="py-10 sm:py-12 lg:py-16">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8">
           {INDUSTRIES_DATA.map((ind) => (
             <div

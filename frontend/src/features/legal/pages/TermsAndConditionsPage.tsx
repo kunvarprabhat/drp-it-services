@@ -5,7 +5,7 @@ import WebsiteLayout from '@/layouts/WebsiteLayout';
 export default function TermsAndConditionsPage() {
   return (
     <WebsiteLayout>
-      <section className="bg-white py-16">
+      <section className="py-16">
         <div className="mx-auto max-w-4xl space-y-10 px-4 sm:px-6 lg:px-8">
           <header className="border-b border-slate-200 pb-6">
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">

@@ -6,7 +6,7 @@ import { CAREERS_DATA } from '@/data/websiteData';
 export default function CareersPage() {
   return (
     <WebsiteLayout>
-      <section className="border-b border-slate-200 bg-slate-50 py-12 sm:py-16 lg:py-24">
+      <section className="border-b border-slate-200 bg-slate-50/45 py-10 sm:py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold uppercase tracking-wide text-[#e8533d]">
             Careers at DRP IT Services
@@ -20,7 +20,7 @@ export default function CareersPage() {
         </div>
       </section>
 
-      <section className="bg-white py-12 sm:py-16 lg:py-24">
+      <section className="py-10 sm:py-12 lg:py-16">
         <CareersList jobs={CAREERS_DATA} />
       </section>
 

@@ -7,6 +7,7 @@ import ServicesOverview from '@/features/services/components/ServicesOverview';
 import TechnologyStack from '@/features/home/components/TechnologyStack';
 import IndustriesOverview from '@/features/home/components/IndustriesOverview';
 import PortfolioShowcase from '@/features/home/components/PortfolioShowcase';
+import ClientTestimonials from '@/features/home/components/ClientTestimonials';
 import WorkProcess from '@/features/home/components/WorkProcess';
 import PricingSection from '@/features/home/components/PricingSection';
 import FaqSection from '@/features/home/components/FaqSection';
@@ -20,6 +21,7 @@ import {
   fetchPricing,
   fetchServices,
 } from '@/services/websiteService';
+import { TESTIMONIALS_DATA } from '@/data/websiteData';
 
 export default async function HomePage() {
   const [{ services, fromApi }, projects, tiers] = await Promise.all([
@@ -46,6 +48,7 @@ export default async function HomePage() {
       </RevealOnScroll>
 
       <PortfolioShowcase projects={projects} />
+      <ClientTestimonials testimonials={TESTIMONIALS_DATA} />
       <WorkProcess />
       <PricingSection tiers={tiers} />
       <FaqSection />

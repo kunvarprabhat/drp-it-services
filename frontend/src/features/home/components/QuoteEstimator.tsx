@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
+import { ArrowRightIcon, WhatsAppIcon } from '@/components/Icons';
+import { SITE_CONFIG } from '@/lib/site-config';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
 const PROJECT_TYPES = [
@@ -40,8 +41,7 @@ export default function QuoteEstimator() {
   }
 
   return (
-    <section id="estimator" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-slate-50 py-10 sm:py-12 lg:py-14">
-      <SectionGridBackdrop subtle />
+    <section id="estimator" className="relative scroll-mt-20 overflow-hidden border-t border-slate-200 bg-slate-50/45 py-7 sm:py-8 lg:py-10">
       <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#e8533d]">
@@ -128,12 +128,26 @@ export default function QuoteEstimator() {
               </p>
             </div>
 
-            <Link
-              href={WEBSITE_ROUTES.contactUs}
-              className="mt-6 flex min-h-[44px] w-full items-center justify-center rounded-lg bg-[#e8533d] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#d6432e]"
-            >
-              Request Exact Quote
-            </Link>
+            <div className="mt-6 flex flex-col gap-2.5">
+              <Link
+                href={WEBSITE_ROUTES.contactUs}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#e8533d] px-5 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#d6432e]"
+              >
+                <span>Get a Free Quote</span>
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+              <a
+                href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
+                  `Hi ${SITE_CONFIG.name}! My estimated scope is ${currentType.label} (₹${minEstimate.toLocaleString('en-IN')} – ₹${maxEstimate.toLocaleString('en-IN')}). Please share next steps.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-5 py-2.5 text-center text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>Chat on WhatsApp</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>

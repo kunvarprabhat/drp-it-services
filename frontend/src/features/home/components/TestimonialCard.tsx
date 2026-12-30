@@ -19,12 +19,15 @@ export default function TestimonialCard({ item }: { item: TestimonialItem }) {
       </div>
 
       <div className="mt-6 flex items-center gap-3 border-t border-slate-200/80 pt-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#3b8fd4] text-xs font-bold text-white">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#3b8fd4] text-xs font-bold text-white">
           {item.name
+            .replace(/[\[\]]/g, '')
             .split(' ')
+            .filter(Boolean)
             .map((n) => n[0])
             .join('')
-            .slice(0, 2)}
+            .slice(0, 2)
+            .toUpperCase()}
         </div>
         <div>
           <div className="text-sm font-bold text-slate-900">{item.name}</div>

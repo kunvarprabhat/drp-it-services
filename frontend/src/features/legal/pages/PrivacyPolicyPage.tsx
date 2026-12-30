@@ -4,7 +4,7 @@ import { COMPANY_INFO } from '@/data/websiteData';
 export default function PrivacyPolicyPage() {
   return (
     <WebsiteLayout>
-      <section className="bg-white py-16">
+      <section className="py-16">
         <div className="mx-auto max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Privacy Policy

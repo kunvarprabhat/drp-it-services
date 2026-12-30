@@ -6,7 +6,6 @@ import { ArrowRightIcon, LayersIcon } from '@/components/Icons';
 import ArchitectureDiagram from '@/features/portfolio/components/ArchitectureDiagram';
 import CaseStudyModal from '@/features/portfolio/components/CaseStudyModal';
 import ProjectCategoryFilter from '@/features/portfolio/components/ProjectCategoryFilter';
-import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import type { PortfolioItem } from '@/types/website';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
@@ -39,9 +38,8 @@ export default function PortfolioGrid({
   return (
     <section
       id="portfolio"
-      className="relative overflow-hidden bg-[var(--color-surface)] py-12 sm:py-16 lg:py-24"
+      className="relative overflow-hidden py-10 sm:py-12 lg:py-16"
     >
-      <SectionGridBackdrop />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-secondary-dark)]">

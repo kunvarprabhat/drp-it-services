@@ -1,6 +1,5 @@
 import JsonLd from '@/components/JsonLd';
 import Accordion, { type AccordionItem } from '@/components/ui/Accordion';
-import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import { SectionReveal } from '@/components/motion/MotionPrimitives';
 
 const FAQ_ITEMS: AccordionItem[] = [
@@ -34,9 +33,8 @@ export default function FaqSection() {
   return (
     <section
       id="faq"
-      className="relative overflow-hidden border-t border-[var(--color-border)] bg-[var(--color-surface)] py-10 sm:py-12 lg:py-14"
+      className="relative overflow-hidden border-t border-[var(--color-border)] py-7 sm:py-8 lg:py-10"
     >
-      <SectionGridBackdrop />
       <JsonLd
         schema={{
           type: 'FAQPage',

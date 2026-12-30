@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import type { ServiceItem } from '@/types/website';
-import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import ServicesGrid from '@/features/services/components/ServicesGrid';
 
 const CATEGORIES = [
@@ -13,6 +12,12 @@ const CATEGORIES = [
   'Business Solutions',
 ] as const;
 
+const CORE_SERVICE_ORDER = [
+  'web-mobile-app-development',
+  'ecommerce-payment-platforms',
+  'ai-chatbots-workflow-automation',
+];
+
 export default function ServicesOverview({
   services,
   fromApi,
@@ -22,14 +27,20 @@ export default function ServicesOverview({
 }) {
   const [selected, setSelected] = useState<(typeof CATEGORIES)[number]>('All');
 
+  const coreServices = CORE_SERVICE_ORDER.map((slug) =>
+    services.find((item) => item.slug === slug)
+  ).filter((item): item is ServiceItem => Boolean(item));
+
+  const coreSlugs = new Set(coreServices.map((item) => item.slug));
+  const additionalServices = services.filter((item) => !coreSlugs.has(item.slug));
+
   const filtered =
     selected === 'All'
       ? services
       : services.filter((item) => item.category === selected);
 
   return (
-    <section id="services" className="relative scroll-mt-20 overflow-hidden bg-slate-50 py-10 sm:py-12 lg:py-14">
-      <SectionGridBackdrop subtle />
+    <section id="services" className="relative scroll-mt-20 overflow-hidden bg-slate-50/45 py-7 sm:py-8 lg:py-10">
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -46,8 +57,8 @@ export default function ServicesOverview({
               Everything Your Business Needs Under One Roof
             </h2>
             <p className="mt-3 max-w-2xl text-base text-slate-600">
-              From custom software and workflow automation to cloud infrastructure and digital
-              growth, DRP IT Services delivers end-to-end execution.
+              Focused on high-impact web apps, commerce platforms, and AI automation—backed by
+              cloud, marketing, and dedicated engineering support.
             </p>
           </div>
         </div>
@@ -73,7 +84,33 @@ export default function ServicesOverview({
           ))}
         </div>
 
-        <ServicesGrid services={filtered} />
+        {selected === 'All' && coreServices.length > 0 ? (
+          <div className="mt-10 space-y-10">
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+                  Core Services
+                </h3>
+                <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+              </div>
+              <ServicesGrid services={coreServices} featured />
+            </div>
+
+            {additionalServices.length > 0 && (
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-slate-600">
+                    Additional Capabilities
+                  </h3>
+                  <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+                </div>
+                <ServicesGrid services={additionalServices} />
+              </div>
+            )}
+          </div>
+        ) : (
+          <ServicesGrid services={filtered} />
+        )}
       </div>
     </section>
   );

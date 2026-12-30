@@ -25,8 +25,8 @@ const TECH_GROUPS = [
 
 export default function TechnologyStack() {
   return (
-    <section className="border-y border-[var(--color-border)] bg-[var(--color-surface)] py-10 sm:py-12 lg:py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-y border-[var(--color-border)] py-7 sm:py-8 lg:py-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionReveal className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-secondary-dark)]">
             Technology Stack

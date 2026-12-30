@@ -1,11 +1,9 @@
-import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import ContactForm from '@/features/contact-us/components/ContactForm';
 import ContactInformation from '@/features/contact-us/components/ContactInformation';
 
 export default function ContactPreview() {
   return (
-    <section id="contact" className="relative scroll-mt-20 overflow-hidden bg-white py-10 sm:py-12 lg:py-14">
-      <SectionGridBackdrop />
+    <section id="contact" className="relative scroll-mt-20 overflow-hidden py-7 sm:py-8 lg:py-10">
       <div className="relative z-10 mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8">
         <div className="flex flex-col justify-center">
           <span className="text-xs font-semibold uppercase tracking-wider text-[#e8533d]">

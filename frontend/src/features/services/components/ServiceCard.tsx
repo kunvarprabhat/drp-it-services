@@ -3,14 +3,34 @@ import { ArrowRightIcon, CheckIcon } from '@/components/Icons';
 import type { ServiceItem } from '@/types/website';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
-export default function ServiceCard({ service }: { service: ServiceItem }) {
+export default function ServiceCard({
+  service,
+  featured = false,
+}: {
+  service: ServiceItem;
+  featured?: boolean;
+}) {
   return (
-    <div className="hover-lift group flex w-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+    <div
+      className={`hover-lift group flex w-full flex-col justify-between rounded-xl bg-white p-6 transition ${
+        featured
+          ? 'border-2 border-[#e8533d]/30 shadow-sm ring-1 ring-[#e8533d]/10 hover:border-[#e8533d]/60'
+          : 'border border-slate-200 shadow-xs'
+      }`}
+    >
       <div>
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-block rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
-            {service.category}
-          </span>
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-block rounded-md px-2.5 py-1 text-xs font-semibold ${
+                featured
+                  ? 'bg-[#e8533d]/10 text-[#c73c27]'
+                  : 'bg-slate-100 text-slate-700'
+              }`}
+            >
+              {featured ? 'Core Service' : service.category}
+            </span>
+          </div>
           <span className="text-xs font-medium text-slate-400">{service.timeline}</span>
         </div>
 

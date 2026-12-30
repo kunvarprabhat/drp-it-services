@@ -31,6 +31,9 @@ export interface PortfolioItem {
   challenge: string;
   solution: string;
   impact: string;
+  impactMetric?: string;
+  liveUrl?: string;
+  logo?: string;
   stack: string[];
   architecture: ArchitectureNode[];
   securityHighlights: string[];

@@ -7,7 +7,7 @@ import DiscoveryCallCard from '@/features/contact-us/components/DiscoveryCallCar
 export default function ContactUsPage() {
   return (
     <WebsiteLayout>
-      <section className="border-b border-slate-200 bg-slate-50 py-12 sm:py-16 lg:py-24">
+      <section className="border-b border-slate-200 bg-slate-50/45 py-10 sm:py-12 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-sm font-semibold uppercase tracking-wide text-[#e8533d]">
             Contact Us
@@ -21,7 +21,7 @@ export default function ContactUsPage() {
         </div>
       </section>
 
-      <section className="bg-white py-12 sm:py-16 lg:py-24">
+      <section className="py-10 sm:py-12 lg:py-16">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-slate-900">Direct Contact Channels</h2>

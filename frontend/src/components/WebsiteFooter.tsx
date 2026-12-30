@@ -5,6 +5,7 @@ import FooterNavigation from '@/components/layout/FooterNavigation';
 import FooterContactInfo from '@/components/layout/FooterContactInfo';
 import SocialLinks from '@/components/layout/SocialLinks';
 import NewsletterForm from '@/components/NewsletterForm';
+import { SITE_CONFIG } from '@/lib/site-config';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function WebsiteFooter() {
@@ -42,7 +43,12 @@ export default function WebsiteFooter() {
 
         {/* Bottom Legal & Domain Bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800/90 pt-6 text-xs text-slate-500 sm:flex-row">
-          <p>© 2026 DRP IT Services (drpits.com). All rights reserved.</p>
+          <div className="flex flex-col items-center gap-1.5 sm:items-start">
+            <p>© 2026 DRP IT Services (drpits.com). All rights reserved.</p>
+            <p className="text-[11px] text-slate-500/90">
+              CIN: {SITE_CONFIG.compliance.cin} &bull; Udyam Reg: {SITE_CONFIG.compliance.udyam}
+            </p>
+          </div>
           <div className="flex items-center gap-5">
             <Link href={WEBSITE_ROUTES.privacyPolicy} className="transition hover:text-slate-300">
               Privacy Policy

@@ -5,7 +5,7 @@ import { WEBSITE_ROUTES } from '@/routes/routes';
 export default function NotFoundPage() {
   return (
     <WebsiteLayout>
-      <section className="bg-white py-24 text-center">
+      <section className="py-24 text-center">
         <div className="mx-auto max-w-xl px-4">
           <p className="text-sm font-bold uppercase tracking-wider text-[#e8533d]">404</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">

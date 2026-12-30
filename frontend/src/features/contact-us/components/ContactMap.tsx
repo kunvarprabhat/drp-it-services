@@ -9,10 +9,11 @@ export default function ContactMap() {
         <span>Service Coverage</span>
       </div>
       <p className="mt-2 text-sm text-slate-600">
-        Based in Noida / Delhi NCR — delivering remote &amp; on-site software engineering across
-        India and worldwide.
+        {SITE_CONFIG.location}
       </p>
-      <p className="mt-2 text-xs font-medium text-slate-500">{SITE_CONFIG.location}</p>
+      <p className="mt-2 text-xs font-medium text-slate-500">
+        Delivering remote &amp; on-site software engineering across India and worldwide.
+      </p>
     </div>
   );
 }
