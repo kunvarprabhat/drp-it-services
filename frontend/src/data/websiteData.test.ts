@@ -9,7 +9,10 @@ import {
 
 test('COMPANY_INFO has required non-empty brand fields', () => {
   assert.equal(COMPANY_INFO.name, 'DRP IT Services');
-  assert.ok(COMPANY_INFO.email.includes('@'));
+  assert.equal(COMPANY_INFO.email, 'contact@drpits.com');
+  assert.equal(COMPANY_INFO.emails.ceo, 'ceo@drpits.com');
+  assert.equal(COMPANY_INFO.emails.info, 'info@drpits.com');
+  assert.equal(COMPANY_INFO.emails.contact, 'contact@drpits.com');
   assert.ok(COMPANY_INFO.phone.length > 5);
 });
 

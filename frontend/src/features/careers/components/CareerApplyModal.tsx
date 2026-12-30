@@ -2,6 +2,7 @@
 
 import { useState, FormEvent } from 'react';
 import { CheckIcon, CloseIcon } from '@/components/Icons';
+import { COMPANY_INFO } from '@/data/websiteData';
 import type { CareerOpening } from '@/types/website';
 import { isValidEmail } from '@/utils/formatters';
 
@@ -68,7 +69,13 @@ export default function CareerApplyModal({
             </div>
             <p className="mt-2 text-sm text-emerald-800">
               Thank you, {fullName}. Please also email your resume to{' '}
-              <span className="font-semibold">contactdrpits@gmail.com</span> with subject &ldquo;
+              <a
+                href={`mailto:${COMPANY_INFO.email}`}
+                className="font-semibold underline hover:text-emerald-950"
+              >
+                {COMPANY_INFO.email}
+              </a>{' '}
+              with subject &ldquo;
               {job.title}&rdquo;.
             </p>
             <button

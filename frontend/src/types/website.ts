@@ -90,6 +90,11 @@ export interface CompanyProfile {
   name: string;
   tagline: string;
   email: string;
+  emails: {
+    ceo: string;
+    info: string;
+    contact: string;
+  };
   phone: string;
   whatsapp: string;
   location: string;

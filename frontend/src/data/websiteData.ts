@@ -16,6 +16,7 @@ export const COMPANY_INFO: CompanyProfile = {
   name: SITE_CONFIG.name,
   tagline: 'All-in-One Technology, Cloud & Digital Solutions',
   email: SITE_CONFIG.email,
+  emails: SITE_CONFIG.emails,
   phone: SITE_CONFIG.phone,
   whatsapp: SITE_CONFIG.whatsapp,
   location: SITE_CONFIG.location,
