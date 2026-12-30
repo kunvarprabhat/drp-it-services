@@ -11,11 +11,11 @@ export const SITE_CONFIG = {
   },
   phone: '+91 88699 25907',
   whatsapp: '918869925907',
-  location: '[Sector XX], Noida, Uttar Pradesh — Serving Pan-India & Global Clients',
+  location: 'Wazidpur, Sector-63, Noida, Uttar Pradesh — Serving Pan-India & Global Clients',
   hours: 'Mon – Sat, 9:30 AM – 7:30 PM IST (24/7 Enterprise SLA)',
   compliance: {
-    udyam: '[YOUR_UDYAM_NUMBER]',
-    gstin: '[YOUR_GSTIN]',
+    udyam: 'Pending Registration',
+    gstin: 'Pending Registration',
   },
   founder: {
     name: '[Partner Name]',
