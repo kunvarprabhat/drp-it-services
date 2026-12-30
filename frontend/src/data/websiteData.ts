@@ -380,7 +380,7 @@ export const PRICING_DATA: PricingTier[] = [
   {
     id: 'starter',
     name: 'Starter Launch',
-    tagline: 'Ideal for startups & local businesses going digital',
+    tagline: 'Starter Launch Website • 7–10 Days delivery',
     price: '₹24,999',
     period: 'one-time',
     features: [

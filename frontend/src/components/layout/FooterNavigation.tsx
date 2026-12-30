@@ -40,6 +40,11 @@ export default function FooterNavigation() {
               Contact Us
             </Link>
           </li>
+          <li>
+            <Link href="/erp/login" className="transition hover:text-white">
+              ERP Staff Login
+            </Link>
+          </li>
         </ul>
       </div>
 

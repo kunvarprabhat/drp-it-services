@@ -24,7 +24,7 @@ const INDUSTRY_PACKAGES = [
     id: 'pkg-business',
     name: 'Business Profile Website',
     badge: 'Corporate & SME',
-    timeline: '7 – 14 Days',
+    timeline: '7 – 10 Days',
     price: '₹24,999',
     summary: 'High-converting 6–10 page company website with technical SEO and WhatsApp lead capture.',
     features: [

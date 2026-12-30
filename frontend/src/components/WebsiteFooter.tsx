@@ -46,10 +46,10 @@ export default function WebsiteFooter() {
           <div className="flex flex-col items-center gap-1.5 sm:items-start">
             <p>© 2026 DRP IT Services (drpits.com). All rights reserved.</p>
             <p className="text-[11px] text-slate-500/90">
-              CIN: {SITE_CONFIG.compliance.cin} &bull; Udyam Reg: {SITE_CONFIG.compliance.udyam}
+              Udyam Reg: {SITE_CONFIG.compliance.udyam} &bull; GSTIN: {SITE_CONFIG.compliance.gstin}
             </p>
           </div>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-5 sm:justify-end">
             <Link href={WEBSITE_ROUTES.privacyPolicy} className="transition hover:text-slate-300">
               Privacy Policy
             </Link>
@@ -58,6 +58,12 @@ export default function WebsiteFooter() {
               className="transition hover:text-slate-300"
             >
               Terms &amp; Conditions
+            </Link>
+            <Link
+              href={`${WEBSITE_ROUTES.termsAndConditions}#refund-cancellation-policy`}
+              className="transition hover:text-slate-300"
+            >
+              Refund &amp; Cancellation Policy
             </Link>
           </div>
         </div>

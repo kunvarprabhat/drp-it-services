@@ -5,7 +5,7 @@ export const SITE_CONFIG = {
   bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || '/#contact',
   email: 'contact@drpits.com',
   emails: {
-    ceo: 'ceo@drpits.com',
+    //ceo: 'ceo@drpits.com',
     info: 'info@drpits.com',
     contact: 'contact@drpits.com',
   },
@@ -14,12 +14,12 @@ export const SITE_CONFIG = {
   location: '[Sector XX], Noida, Uttar Pradesh — Serving Pan-India & Global Clients',
   hours: 'Mon – Sat, 9:30 AM – 7:30 PM IST (24/7 Enterprise SLA)',
   compliance: {
-    cin: '[YOUR_CIN_NUMBER]',
     udyam: '[YOUR_UDYAM_NUMBER]',
+    gstin: '[YOUR_GSTIN]',
   },
   founder: {
-    name: '[Founder Name]',
-    title: 'Founder & Lead Architect',
+    name: '[Partner Name]',
+    title: 'Managing Partner & Lead Architect',
     bio: 'Architecting scalable web, cloud, and automation systems for growing businesses across India and global markets. Focused on clean code, security, and predictable sprint delivery.',
     linkedin: 'https://www.linkedin.com/company/drpits/',
     avatar: '/drp-logo-mark.png',
@@ -27,6 +27,8 @@ export const SITE_CONFIG = {
   social: {
     linkedin: 'https://www.linkedin.com/company/drpits/',
     instagram: 'https://www.instagram.com/drpits.in',
+    github: 'https://github.com/[YOUR_GITHUB_HANDLE]',
+    googleBusiness: 'https://g.page/r/[YOUR_GOOGLE_BUSINESS_ID]',
     facebook: 'https://www.facebook.com/profile.php?id=61566950137697',
     youtube: 'https://www.youtube.com/@drpits_in',
   },

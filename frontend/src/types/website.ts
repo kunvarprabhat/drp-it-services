@@ -94,7 +94,7 @@ export interface CompanyProfile {
   tagline: string;
   email: string;
   emails: {
-    ceo: string;
+    ceo?: string;
     info: string;
     contact: string;
   };

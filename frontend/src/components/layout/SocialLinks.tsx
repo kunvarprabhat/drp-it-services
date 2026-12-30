@@ -1,9 +1,10 @@
 import {
   FacebookIcon,
+  GitHubIcon,
+  GoogleBusinessIcon,
   InstagramIcon,
   LinkedInIcon,
   WhatsAppIcon,
-  YouTubeIcon,
 } from '@/components/Icons';
 import { COMPANY_INFO, SOCIAL_LINKS } from '@/data/websiteData';
 
@@ -25,9 +26,14 @@ export default function SocialLinks() {
       icon: <FacebookIcon className="h-4 w-4" />,
     },
     {
-      label: 'YouTube',
-      href: SOCIAL_LINKS.youtube,
-      icon: <YouTubeIcon className="h-4 w-4" />,
+      label: 'GitHub',
+      href: SOCIAL_LINKS.github,
+      icon: <GitHubIcon className="h-4 w-4" />,
+    },
+    {
+      label: 'Google Business Profile',
+      href: SOCIAL_LINKS.googleBusiness,
+      icon: <GoogleBusinessIcon className="h-4 w-4" />,
     },
     {
       label: 'WhatsApp',

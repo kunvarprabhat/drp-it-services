@@ -25,7 +25,7 @@ const FAQ_ITEMS: AccordionItem[] = [
     id: 'timeline-sprint-demos',
     question: 'What is your typical delivery timeline and demo process?',
     answer:
-      'Company websites typically launch in 2–3 weeks, while custom web apps and enterprise portals range from 4–10 weeks. You receive weekly sprint demos on a staging link so you can review progress, request feedback, and track delivery continuously.',
+      'Starter Launch websites go live in 7–10 days (starting at ₹24,999). Custom Company Websites typically launch in 2–3 weeks (₹35,000+), while custom web apps and enterprise portals range from 4–10 weeks. You receive weekly sprint demos on a staging link so you can review progress, request feedback, and track delivery continuously.',
   },
 ];
 

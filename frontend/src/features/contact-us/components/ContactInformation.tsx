@@ -23,12 +23,14 @@ export default function ContactInformation() {
             >
               Info: {COMPANY_INFO.emails.info}
             </a>
-            <a
-              href={`mailto:${COMPANY_INFO.emails.ceo}`}
-              className="text-slate-700 transition hover:text-[#2b7bba] hover:underline"
-            >
-              CEO: {COMPANY_INFO.emails.ceo}
-            </a>
+            {COMPANY_INFO.emails.ceo && (
+              <a
+                href={`mailto:${COMPANY_INFO.emails.ceo}`}
+                className="text-slate-700 transition hover:text-[#2b7bba] hover:underline"
+              >
+                CEO: {COMPANY_INFO.emails.ceo}
+              </a>
+            )}
           </div>
         </div>
       </div>

@@ -21,9 +21,10 @@ const TIMELINE_OPTIONS = [
 ] as const;
 
 const BUDGET_OPTIONS = [
-  '₹25k–₹70k',
-  '₹70k–₹2L',
-  '₹2L+ / Enterprise',
+  '₹25k – ₹50k',
+  '₹50k – ₹1.5L',
+  '₹1.5L – ₹3L',
+  '₹3L+ / Enterprise',
 ] as const;
 
 export default function ProjectAssistant() {
@@ -80,10 +81,7 @@ export default function ProjectAssistant() {
   }
 
   return (
-    <div
-      className="fixed right-4 z-40 flex flex-col items-end gap-3 sm:right-5"
-      style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }}
-    >
+    <div className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex flex-col items-end gap-3 sm:right-5 md:bottom-5">
       {open && (
         <div
           id="drp-project-assistant"

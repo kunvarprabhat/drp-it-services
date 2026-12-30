@@ -12,8 +12,8 @@ import {
 
 const TRUST_CREDENTIALS = [
   {
-    title: 'Registered Private Limited IT & Software Partner',
-    detail: 'Structured corporate entity built for long-term delivery.',
+    title: 'Registered Partnership IT & Software Firm',
+    detail: 'Structured partnership entity built for long-term delivery.',
     icon: <BuildingIcon className="h-4 w-4 text-[var(--color-primary)]" />,
   },
   {

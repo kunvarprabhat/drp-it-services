@@ -11,7 +11,6 @@ import ClientTestimonials from '@/features/home/components/ClientTestimonials';
 import WorkProcess from '@/features/home/components/WorkProcess';
 import PricingSection from '@/features/home/components/PricingSection';
 import FaqSection from '@/features/home/components/FaqSection';
-import WhyChooseUs from '@/features/home/components/WhyChooseUs';
 import ComparisonSection from '@/features/home/components/ComparisonSection';
 import QuoteEstimator from '@/features/home/components/QuoteEstimator';
 import FreeAuditBanner from '@/features/home/components/FreeAuditBanner';
@@ -53,9 +52,6 @@ export default async function HomePage() {
       <PricingSection tiers={tiers} />
       <FaqSection />
 
-      <RevealOnScroll>
-        <WhyChooseUs />
-      </RevealOnScroll>
       <ComparisonSection />
       <RevealOnScroll>
         <QuoteEstimator />

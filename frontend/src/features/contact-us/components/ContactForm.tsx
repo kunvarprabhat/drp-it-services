@@ -138,10 +138,10 @@ export default function ContactForm() {
                 onChange={(e) => setters.setBudget(e.target.value)}
                 className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-[#3b8fd4] focus:ring-2 focus:ring-[#3b8fd4]/15 sm:text-sm"
               >
-                <option>Under ₹25k</option>
-                <option>₹25k–₹70k</option>
-                <option>₹70k–₹2L</option>
-                <option>₹2L+ / Enterprise</option>
+                <option>₹25k – ₹50k</option>
+                <option>₹50k – ₹1.5L</option>
+                <option>₹1.5L – ₹3L</option>
+                <option>₹3L+ / Enterprise</option>
               </select>
             </div>
           </div>

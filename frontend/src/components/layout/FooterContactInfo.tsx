@@ -21,12 +21,14 @@ export default function FooterContactInfo() {
           >
             {COMPANY_INFO.emails.info}
           </a>
-          <a
-            href={`mailto:${COMPANY_INFO.emails.ceo}`}
-            className="transition hover:text-white"
-          >
-            {COMPANY_INFO.emails.ceo}
-          </a>
+          {COMPANY_INFO.emails.ceo && (
+            <a
+              href={`mailto:${COMPANY_INFO.emails.ceo}`}
+              className="transition hover:text-white"
+            >
+              {COMPANY_INFO.emails.ceo}
+            </a>
+          )}
         </div>
       </div>
       <a

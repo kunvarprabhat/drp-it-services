@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { WhatsAppIcon } from '@/components/Icons';
 import WebsiteLogo from '@/components/layout/WebsiteLogo';
 import DesktopNavigation from '@/components/navigation/DesktopNavigation';
 import MobileNavToggle from '@/components/navigation/MobileNavToggle';
 import MobileMenuDrawer from '@/components/navigation/MobileMenuDrawer';
+import { SITE_CONFIG } from '@/lib/site-config';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
 export default function WebsiteHeader() {
@@ -31,28 +33,17 @@ export default function WebsiteHeader() {
         <DesktopNavigation />
 
         <div className="hidden items-center gap-2.5 lg:flex">
-          <Link
-            href="/erp/login"
-            aria-label="ERP Staff Login"
-            title="ERP Staff Login"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3b8fd4]"
+          <a
+            href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
+              `Hi ${SITE_CONFIG.name}! I would like to discuss a project.`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.9}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4 text-slate-600"
-            >
-              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-              <polyline points="10 17 15 12 10 7" />
-              <line x1="15" y1="12" x2="3" y2="12" />
-            </svg>
-            <span>Login</span>
-          </Link>
+            <WhatsAppIcon className="h-4 w-4" />
+            <span>WhatsApp Us</span>
+          </a>
           <Link
             href={WEBSITE_ROUTES.contactUs}
             className="rounded-lg bg-[#e8533d] px-4 py-2 text-sm font-semibold text-white transition-transform duration-200 hover:bg-[#d6432e] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8533d]"

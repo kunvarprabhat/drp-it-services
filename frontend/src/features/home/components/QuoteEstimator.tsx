@@ -7,10 +7,10 @@ import { SITE_CONFIG } from '@/lib/site-config';
 import { WEBSITE_ROUTES } from '@/routes/routes';
 
 const PROJECT_TYPES = [
-  { id: 'website', label: 'Company Website', basePrice: 25000, weeks: '2–3 Weeks' },
-  { id: 'webapp', label: 'Custom Web App / Portal', basePrice: 65000, weeks: '4–8 Weeks' },
+  { id: 'starter', label: 'Starter Launch Website', basePrice: 24999, weeks: '7–10 Days' },
+  { id: 'website', label: 'Custom Company Website', basePrice: 35000, weeks: '2–3 Weeks' },
   { id: 'ecommerce', label: 'E-Commerce Platform', basePrice: 55000, weeks: '4–6 Weeks' },
-  { id: 'automation', label: 'Workflow & WhatsApp Automation', basePrice: 35000, weeks: '2–4 Weeks' },
+  { id: 'webapp', label: 'Custom Web App / Portal', basePrice: 69999, weeks: '4–8 Weeks' },
 ] as const;
 
 const ADDON_FEATURES = [

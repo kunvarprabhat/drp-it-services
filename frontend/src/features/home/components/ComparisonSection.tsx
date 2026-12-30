@@ -30,6 +30,21 @@ const COMPARISON_ROWS = [
   },
 ] as const;
 
+const PILLARS = [
+  {
+    title: 'Single Partner, Zero Friction',
+    desc: 'Engineering, cloud, automation, and growth aligned in one accountable team.',
+  },
+  {
+    title: 'Modern Scalable Stack',
+    desc: 'Next.js, React, Node.js, .NET, TypeScript, and cloud-native infrastructure.',
+  },
+  {
+    title: 'Transparent Execution',
+    desc: 'Clear milestones, weekly demos, full code ownership, and post-launch SLA.',
+  },
+] as const;
+
 const RAPID_TRACK = [
   {
     days: 'Day 1 – 2',
@@ -37,12 +52,12 @@ const RAPID_TRACK = [
     detail: 'Logo-matched design tokens, sitemap, and mobile-first wireframe approval.',
   },
   {
-    days: 'Day 3 – 5',
+    days: 'Day 3 – 6',
     title: 'Engineering & SEO Setup',
     detail: 'Responsive pages, WhatsApp lead capture, schema markup, and speed tuning.',
   },
   {
-    days: 'Day 6 – 7',
+    days: 'Day 7 – 10',
     title: 'QA, SSL & Live Launch',
     detail: 'Cross-device testing, domain DNS/SSL setup, and handover with training.',
   },
@@ -50,7 +65,7 @@ const RAPID_TRACK = [
 
 export default function ComparisonSection() {
   return (
-    <section className="relative overflow-hidden border-t border-[var(--color-border)] bg-slate-50/45 py-7 sm:py-8 lg:py-10">
+    <section id="solutions" className="relative scroll-mt-20 overflow-hidden border-t border-[var(--color-border)] bg-slate-50/45 py-7 sm:py-8 lg:py-10">
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Comparison Table */}
@@ -95,21 +110,32 @@ export default function ComparisonSection() {
                 </tbody>
               </table>
             </div>
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {PILLARS.map((pillar) => (
+                <div
+                  key={pillar.title}
+                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                >
+                  <div className="text-xs font-bold text-slate-900">{pillar.title}</div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-600">{pillar.desc}</p>
+                </div>
+              ))}
+            </div>
           </SectionReveal>
 
-          {/* Right: 7-Day Rapid Launch Track */}
+          {/* Right: Starter Launch Sprint Track */}
           <SectionReveal className="lg:col-span-5">
             <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-6 shadow-xs">
               <div>
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-[#3b8fd4]/10 px-3 py-1 text-xs font-semibold text-[#2a7ab8]">
                   <ClockIcon className="h-3.5 w-3.5" />
-                  <span>7-Day Rapid Launch Track</span>
+                  <span>7–10 Day Starter Launch Track</span>
                 </div>
                 <h3 className="mt-3 text-xl font-bold text-slate-900">
-                  Go Live in 7 Days for Business Websites
+                  Go Live in 7–10 Days (₹24,999)
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                  Need a fast, credible company presence without sacrificing code quality or SEO? Our Starter Launch follows a tight 7-day sprint.
+                  Need a fast, credible Starter Launch Website without sacrificing code quality or SEO? Custom Company Websites with deeper integrations take 2–3 weeks (₹35,000+).
                 </p>
 
                 <div className="mt-5 space-y-3">
@@ -136,7 +162,7 @@ export default function ComparisonSection() {
                 href="/#contact"
                 className="mt-6 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[#e8533d] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#d6432e]"
               >
-                <span>Book Your 7-Day Launch</span>
+                <span>Book a Free 15-Min Call</span>
                 <ArrowRightIcon className="h-4 w-4" />
               </Link>
             </div>
