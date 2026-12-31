@@ -5,6 +5,7 @@ import ProjectAssistant from '@/components/ui/ProjectAssistant';
 import SmoothScrollProvider from '@/components/SmoothScrollProvider';
 import SectionGridBackdrop from '@/components/ui/SectionGridBackdrop';
 import MobileStickyCta from '@/components/layout/MobileStickyCta';
+import NewYearCelebration from '@/components/ui/NewYearCelebration';
 
 export default function WebsiteLayout({ children }: { children: ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export default function WebsiteLayout({ children }: { children: ReactNode }) {
       </div>
       <div className="relative z-10 flex min-h-screen flex-col">
         <SmoothScrollProvider />
+        <NewYearCelebration />
         <WebsiteHeader />
         <main className="page-enter flex-1">{children}</main>
         <WebsiteFooter />

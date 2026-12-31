@@ -406,6 +406,58 @@
   animation: splashProgress 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* New Year Celebration Banner Shimmer */
+@keyframes newYearShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.new-year-shimmer {
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(251, 191, 36, 0.12) 45%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(251, 191, 36, 0.12) 55%,
+    transparent 80%
+  );
+  animation: newYearShimmer 6s ease-in-out infinite;
+}
+
+@keyframes newYearPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.new-year-pop {
+  animation: newYearPop 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes newYearCountdown {
+  0% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.new-year-countdown {
+  animation-name: newYearCountdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
